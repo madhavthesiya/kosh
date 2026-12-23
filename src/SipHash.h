@@ -21,10 +21,12 @@
 // SipHash-2-4, the paper's recommendation, is checked against the reference
 // test vectors; 1-3, against CPython's string hash.
 
+#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <random>
 #include <string_view>
+#include <system_error>
 
 namespace siphash_detail {
 
@@ -100,6 +102,21 @@ struct SipKey {
         key.k1 = word();
         return key;
     }
+
+    // From 32 hexadecimal digits: k0, then k1. False if that isn't what it is.
+    static bool parse(std::string_view text, SipKey& key) {
+        if(text.size() != 32) return false;
+        SipKey parsed;
+        const char* middle = text.data() + 16;
+        const auto first = std::from_chars(text.data(), middle, parsed.k0, 16);
+        const auto second = std::from_chars(middle, middle + 16, parsed.k1, 16);
+        if(first.ec != std::errc() || first.ptr != middle) return false;
+        if(second.ec != std::errc() || second.ptr != middle + 16) return false;
+        key = parsed;
+        return true;
+    }
+
+    bool operator==(const SipKey& other) const { return k0 == other.k0 && k1 == other.k1; }
 };
 
 // The key table's hash: SipHash-1-3 under a key chosen when the table is made

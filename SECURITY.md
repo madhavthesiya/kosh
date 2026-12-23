@@ -29,4 +29,5 @@ Kosh has no releases yet; fixes go to the `main` branch.
 - **Guessing the password by trying many.** There is no limit on failed `AUTH` attempts (Redis has none either). Use a long random password, for example `openssl rand -hex 32`.
 - **Authenticated clients.** There is one password and no per-user permissions: a client that has it can read, change and delete every key, and run `BGREWRITEAOF`, which blocks the server while it runs.
 - **Access to the machine.** The AOF holds every key in plain text; protect it, and the password file, with file permissions. Another user on the machine can read `--requirepass` from the process list.
+- **A known `--routing-seed`.** By default a random key decides which thread owns a key. Someone who knows the seed can choose keys that all land on one thread and overload it, so use the option for tests only. Kosh never logs the seed, but other users on the machine can read it in the process list, and the AOF manifest holds it, as it holds a random one. The hash tables inside each thread keep their own random key.
 - **IPv6.** Kosh listens on IPv4 only.

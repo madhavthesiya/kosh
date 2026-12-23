@@ -168,6 +168,9 @@ void EventLoop::processBatches() {
 void EventLoop::runBatch(Batch& batch) {
     CommandContext ctx{storage_, aof_, server_.connectedClients()};
     batch.replies.clear();
+    // INFO's own messages carry no bytes and aren't counted: looking must not
+    // change what it shows
+    if(!batch.requests.empty()) stats_.batches_in++;
     size_t pos = 0;
     const auto nextCommand = [&] {
         auto parsed = RespParser::parseInto(std::string_view(batch.requests).substr(pos), args_);
@@ -188,6 +191,7 @@ void EventLoop::runBatch(Batch& batch) {
             // The home thread queued and checked it. Running it here through
             // EXEC makes it one task on this thread, and logs it between
             // MULTI and EXEC in this thread's file, as with one thread.
+            stats_.ran_for_others += item.commands;
             Transaction transaction;
             transaction.active = true;
             transaction.writes = item.writes;
@@ -200,6 +204,7 @@ void EventLoop::runBatch(Batch& batch) {
             executeCommand(ctx, kExec, batch.replies);
             ctx.transaction = nullptr;
         } else {
+            stats_.ran_for_others++;
             const size_t argc = nextCommand();
             executeCommand(ctx, Args(args_.data(), argc), batch.replies);
             releaseLargeArgs(argc);
@@ -254,7 +259,10 @@ EventLoop::Batch& EventLoop::openBatch(size_t owner) {
 void EventLoop::sendPart(size_t owner, Gather* gather, uint32_t part, const std::vector<std::string>& command,
                          ItemKind kind) {
     Batch& batch = openBatch(owner);
-    if(kind == ItemKind::Command) RespParser::appendArray(batch.requests, command);
+    if(kind == ItemKind::Command) {
+        RespParser::appendArray(batch.requests, command);
+        stats_.forwarded_out++;
+    }
     Item item;
     item.kind = kind;
     item.gather = gather;
@@ -280,6 +288,7 @@ void EventLoop::applyPart(Gather& gather, uint32_t part, std::string_view reply)
         InfoData info;
         std::memcpy(static_cast<void*>(&info), reply.data(), sizeof(info));
         mergeInfo(gather.info, info);
+        gather.threads[part] = info;
         return;
     }
     if(!reply.empty() && reply[0] == '-') {
@@ -339,7 +348,7 @@ void EventLoop::partDone(Gather& gather) {
     stats_.commands_processed++;
     std::string reply;
     if(gather.merge == Merge::Info) {
-        appendInfo(gather.info, Args(gather.args), gather.protocol, reply);
+        appendInfo(gather.info, gather.threads, Args(gather.args), gather.protocol, reply);
     } else if(!gather.error.empty()) {
         reply = gather.error;
     } else if(gather.merge == Merge::Sum) {
@@ -404,6 +413,8 @@ void EventLoop::fanOut(Client& client, CommandContext& ctx, const Command& cmd, 
     if(cmd.merge == Merge::Info) {
         gather->args = command;
         gather->info = localInfo(ctx);
+        gather->threads.resize(loops_);
+        gather->threads[index_] = gather->info;
     } else {
         runPartHere(gather, 0, ctx, command);
     }
@@ -522,6 +533,7 @@ void EventLoop::forwardTransaction(Client& client, int protocol) {
     item.commands = static_cast<uint32_t>(transaction.queued.size());
     item.writes = transaction.writes;
     batch.items.push_back(item);
+    stats_.forwarded_out += item.commands;
     reserveSlot(client);
     transaction = Transaction{};
 }
@@ -561,6 +573,7 @@ void EventLoop::publishRequests() {
     for(size_t to = 0; to < open_batches_.size(); to++) {
         if(!open_batches_[to] || batches_out_[to] >= kMaxBatchesOut) continue;
         open_batches_[to]->owner = to;
+        if(!open_batches_[to]->requests.empty()) stats_.batches_out++;
         sendBatch(to, open_batches_[to]);
         open_batches_[to] = nullptr;
         batches_out_[to]++;
@@ -630,6 +643,7 @@ void EventLoop::forward(Client& client, size_t owner, std::string_view command, 
     item.number = client.slots_tail;
     item.protocol = protocol;
     batch.items.push_back(item);
+    stats_.forwarded_out++;
     reserveSlot(client);
 }
 
@@ -710,6 +724,7 @@ void EventLoop::addClient(socket_t fd, uint64_t id) {
     added.fd = fd;
     added.authenticated = !server_.password();
     added.id = id;
+    stats_.clients = clients_.size();
     poller_->add(fd);
 }
 
@@ -717,6 +732,7 @@ void EventLoop::removeClient(socket_t fd) {
     poller_->remove(fd);
     CLOSE_SOCKET(fd);
     clients_.erase(fd);
+    stats_.clients = clients_.size();
     // One string, so that lines from different threads can't interleave
     std::cout << ("Client disconnected (remaining: " + std::to_string(server_.clientRemoved()) + ")\n");
 }

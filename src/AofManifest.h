@@ -64,7 +64,7 @@ inline bool parseManifest(const std::string& text, size_t& shards, SipKey& key) 
 struct AofLayout {
     std::string error;          // why the server must not start; empty if it may
     bool fresh = false;         // nothing on disk yet: write a manifest once the files exist
-    SipKey routing_key;         // from the manifest, or a new one if fresh
+    SipKey routing_key;         // from the manifest; not set if fresh
 };
 
 // What the files on disk allow a server with this many threads to do. Reads only.
@@ -96,7 +96,6 @@ inline AofLayout checkAofLayout(const std::string& aof, size_t threads) {
             }
         }
         layout.fresh = true;
-        layout.routing_key = SipKey::random();
         return layout;
     }
 

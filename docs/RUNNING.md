@@ -64,6 +64,7 @@ Ctrl+C (or `SIGTERM`) stops the server cleanly: it closes the connections, write
 | `--appendfilename <path>` | appendonly.aof | AOF file; the server refuses to start if it can't be opened |
 | `--appendfsync <always\|everysec\|no>` | everysec | When the AOF reaches the disk: before every reply, once a second, or when the OS decides |
 | `--threads <1-256>` | 1 | Event loops, one per thread, each owning a share of the keys and of `--maxkeys`. Above 1 needs Linux and `epoll`. See [Architecture](ARCHITECTURE.md#several-threads) |
+| `--routing-seed <hex>` | random | 32 hexadecimal digits that fix which thread owns each key, so that a benchmark can be repeated with the same placement. Needs `--threads` above 1. For tests only: see [SECURITY.md](../SECURITY.md) |
 | `--maxclients <n>` | 10000 | Clients served at once; more get an error and are disconnected |
 | `--poller <epoll\|select>` | epoll on Linux, else select | How the event loop waits for sockets (`select()` serves about 1,000 clients) |
 
@@ -179,7 +180,7 @@ kosh/
     │   ├── test_server.py         # Integration tests against the real server binary
     │   ├── test_clients.py        # redis-py and node-redis against it
     │   └── node_redis_check.cjs   # The node-redis half, run by test_clients.py
-    ├── mutation/                  # Plants bugs in kosh-loadgen and checks that the tests catch them
+    ├── mutation/                  # Plants bugs in kosh-loadgen and INFO threads and checks that the tests catch them
     ├── fuzz/                      # Fuzz target for the parser and commands, its driver, seed corpus
     ├── compat/
     │   └── compare_with_redis.py  # The same commands to Redis and Kosh, replies compared
