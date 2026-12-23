@@ -48,6 +48,9 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
   server and generator can hold, as a laptop's first seconds are more than twice
   as fast, and names every run whose CPUs ran at another speed. If a check fails,
   it measures no capacity.
+- `bench/loadlab/skew.py`, a study of what hot keys do to the capacity, not run
+  yet. `bench/loadlab/sitting.sh` runs it or the calibration on an Ubuntu live
+  USB, from installing the tools to one file with the results.
 - The first capacity results on native Linux
   (`bench/results/loadlab-capacity/README.md`): 99% of requests within 5 ms at
   894,000 req/s for Kosh on one CPU and 808,000 for Redis 8.10.3. A second thread

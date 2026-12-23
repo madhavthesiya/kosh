@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Plants bugs in the LoadLab analysis, search and calibration, and checks that
-their tests notice.
+"""Plants bugs in the LoadLab analysis, search, calibration and hot-key study,
+and checks that their tests notice.
 
 Each bug goes into a copy of bench/, never into the working tree. The
 unmodified copy must pass first.
@@ -86,6 +86,20 @@ BUGS = [
     ("an interrupted calibration goes on", "calibrate.py", "                self.save()\n                return 130\n", "                self.save()\n                continue\n"),
     ("the generator gets the very slow cores", "calibrate.py", "    slow = [c for c in slow if int(about[\"max_khz\"].get(c) or 0) == top]\n", ""),
     ("one-CPU engines run on different CPUs", "calibrate.py", "self.server_cpus[-cpus:])", "self.server_cpus[-cpus:] if kind == 'kosh' else self.server_cpus[:cpus])"),
+    ("a new round forgets the ones before", "search.py", "self.result = analyze.analyze(self.bundles)", "self.result = analyze.analyze(self.bundles[-1:])"),
+    ("H1 forgets how even uniform keys were", "skew.py", "uniform[end] * uniform_share / share", "uniform[end] / share"),
+    ("overlapping bounds count as a difference", "skew.py", 'found["lower"] >= expected["upper"]', 'found["lower"] > expected["lower"]'),
+    ("a loss beyond H1 goes unnoticed", "skew.py", 'found["upper"] <= expected["lower"]', "False"),
+    ("a missing bound counts as agreement", "skew.py", '        return "undecided: a bound is missing"\n', '        return "as H1 predicts"\n'),
+    ("the quieter owner's share is used", "skew.py", 'max(r["owner_shares"])', 'min(r["owner_shares"])'),
+    ("one good second counts as recovered", "skew.py", "recovered = bad[-1] + 1 if bad else 0", "recovered = bad[0] + 1 if bad else 0"),
+    ("a run that ends badly counts as recovered", "skew.py", "recovered if recovered < len(after) else None", "recovered"),
+    ("one skew is measured after the other", "skew.py", "turn = [s for s in searches.values() if not s.settled]", "turn = [s for s in searches.values() if not s.settled][:1]"),
+    ("every turn has the same order", "skew.py", "            order.shuffle(turn)\n", ""),
+    ("the study has no end", "skew.py", "if minutes > MAX_MINUTES:", "if False:"),
+    ("an unfinished search looks finished", "skew.py", 'stage["settled"] = all(s.settled for s in searches.values())', 'stage["settled"] = True'),
+    ("the shift runs at the limit itself", "skew.py", "SHIFT_LOAD = 0.8", "SHIFT_LOAD = 1.0"),
+    ("both targets are judged by 5 ms", "skew.py", "deadline_us=target, zipf_s=zipf_s)\n                searches", "zipf_s=zipf_s)\n                searches"),
 ]
 
 
@@ -97,7 +111,7 @@ def tests_pass(bench):
                                   capture_output=True, timeout=60).returncode == 0
         except subprocess.TimeoutExpired:
             return False
-    return passes("test_analyze.py") and passes("test_search.py")
+    return passes("test_analyze.py") and passes("test_search.py") and passes("test_skew.py")
 
 
 def main():

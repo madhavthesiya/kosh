@@ -8,6 +8,8 @@ How much traffic can a server take while 99% of requests still finish within a d
 | `analyze.py` | Turns runs into verdicts, capacity bounds and a report |
 | `search.py` | Finds the capacity by itself: runs, analyses, and chooses the next rates |
 | `calibrate.py` | Before a study: is this machine steady today, and how many server threads can the generator load? |
+| `skew.py` | A study: what do hot keys do to the capacity? It has its hypotheses at the top, from before its first run |
+| `sitting.sh` | Runs one of the last two on an Ubuntu live USB, from an empty system to one file with the results |
 
 ## Run a scenario
 
@@ -88,4 +90,4 @@ A late generator can only make a server look worse, because latency counts from 
 - **A bad day gives no results.** `calibrate.py` stops before measuring any capacity if the machine freezes, or if five identical runs have p99s more than 10% apart.
 - **The generator must be shown not to matter.** The studies use the most server threads for which 6 generator threads and 3 find the same limit.
 
-Tests: [`tests/`](tests), part of `ctest`. `tests/mutation/loadlab_runner_bugs.py` plants 21 bugs in the runner and `loadlab_analyzer_bugs.py` 59 in the analysis, the search and the calibration; all are caught.
+Tests: [`tests/`](tests), part of `ctest`. `tests/mutation/loadlab_runner_bugs.py` plants 21 bugs in the runner and `loadlab_analyzer_bugs.py` 73 in the analysis, the search, the calibration and the hot-key study; all are caught.
