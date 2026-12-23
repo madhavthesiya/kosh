@@ -55,6 +55,11 @@ def choice(*allowed):
     return check
 
 
+def boolean(value):
+    if not isinstance(value, bool):
+        return "must be true or false"
+
+
 def list_of(check_item, at_least=1):
     def check(value):
         if not isinstance(value, list) or len(value) < at_least:
@@ -102,6 +107,7 @@ CLASS = {
     "tag": (a_name, None),
     "shift_at_s": (integer(1, 3600), None),
     "shift_by": (integer(1, 2**32 - 1), None),
+    "judged": (boolean, True),                  # false: it is only there to disturb the others
 }
 ENGINE = {
     "name": (a_name, REQUIRED),
@@ -203,6 +209,8 @@ def check(raw):
     tags = [c["tag"] for c in s["classes"]]
     if len(set(tags)) != len(tags):
         raise ManifestError("two classes would share their keys: give them different tags")
+    if not any(c["judged"] for c in s["classes"]):
+        raise ManifestError("at least one class must be judged")
     shares = [c["share"] for c in s["classes"] if c["share"] is not None]
     if not shares or abs(sum(shares) - 1) > 1e-9:
         raise ManifestError("the classes' shares of the offered rate must add up to 1")
@@ -215,7 +223,19 @@ def check(raw):
     return s
 
 
+def recheck(checked):
+    """Checks a scenario that has its defaults filled in: one changed since, or
+    one from a bundle. It says None where a file would leave the field out, and
+    names the options of the other kind of engine."""
+    def as_written(item, foreign=()):
+        return {k: v for k, v in item.items() if v is not None and k not in foreign}
+    return check({**checked, "classes": [as_written(c) for c in checked["classes"]],
+                  "engines": [as_written(e, REDIS_ONLY if e["kind"] == "kosh" else KOSH_ONLY)
+                              for e in checked["engines"]]})
+
+
 def load(path):
+    """A scenario file, or the manifest.json of a bundle, to run it again"""
     def no_duplicates(pairs):
         names = [name for name, _ in pairs]
         for name in names:
@@ -224,7 +244,10 @@ def load(path):
         return dict(pairs)
     try:
         with open(path, encoding="utf-8") as f:
-            return check(json.load(f, object_pairs_hook=no_duplicates))
+            raw = json.load(f, object_pairs_hook=no_duplicates)
+        if isinstance(raw, dict) and set(raw) == {"schema_version", "scenario", "runs"}:
+            return recheck(raw["scenario"])
+        return check(raw)
     except OSError as error:
         raise ManifestError(f"can't read {path}: {error.strerror}") from error
     except ValueError as error:
