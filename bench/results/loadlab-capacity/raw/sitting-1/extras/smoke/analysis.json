@@ -1,0 +1,986 @@
+{
+ "schema_version": 1,
+ "target": {
+  "good_fraction": 0.99,
+  "max_error_fraction": 0.001,
+  "deadline_us": 5000
+ },
+ "scenario": {
+  "schema_version": 1,
+  "name": "smoke",
+  "question": "Does the whole path work: both engines, one process and several, two traffic classes? Its numbers answer nothing else.",
+  "seed": 1,
+  "order_seed": null,
+  "deadline_us": 5000,
+  "warmup_s": 1,
+  "duration_s": 3,
+  "drain_s": 3,
+  "classes": [
+   {
+    "name": "small",
+    "share": 1.0,
+    "rate": null,
+    "connections": 16,
+    "threads": 1,
+    "keys": 10000,
+    "value_size": 64,
+    "set_ratio": 0.1,
+    "arrivals": "poisson",
+    "zipf_s": 0.99,
+    "tag": null,
+    "shift_at_s": null,
+    "shift_by": null,
+    "judged": true
+   },
+   {
+    "name": "large",
+    "share": null,
+    "rate": 50,
+    "connections": 2,
+    "threads": 1,
+    "keys": 20,
+    "value_size": 65536,
+    "set_ratio": 0,
+    "arrivals": "poisson",
+    "zipf_s": null,
+    "tag": "large",
+    "shift_at_s": null,
+    "shift_by": null,
+    "judged": true
+   }
+  ]
+ },
+ "environment": {
+  "schema_version": 1,
+  "started_utc": "2026-12-23T13:17:04Z",
+  "virtual_machine": null,
+  "kernel": "7.0.0-30-generic",
+  "os": "Ubuntu 26.04.1 LTS",
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "cpus_online": "0-1,3,6,8-17",
+  "fast_cores": "0-1,3,6",
+  "slow_cores": "8-17",
+  "smt": "off",
+  "turbo_off": "0",
+  "power_profile": "performance",
+  "governor": {
+   "3": "powersave",
+   "6": "powersave",
+   "9": "powersave",
+   "10": "powersave",
+   "11": "powersave",
+   "12": "powersave",
+   "13": "powersave",
+   "14": "powersave",
+   "15": "powersave"
+  },
+  "max_khz": {
+   "3": "4500000",
+   "6": "4500000",
+   "9": "3600000",
+   "10": "3600000",
+   "11": "3600000",
+   "12": "3600000",
+   "13": "3600000",
+   "14": "3600000",
+   "15": "3600000"
+  },
+  "on_mains_power": [
+   "1"
+  ],
+  "memory": "15776028 kB",
+  "load_average": "7.55 4.46 2.43 1/821 17017",
+  "clock_ticks_per_second": 100,
+  "git_commit": "f7aa9c264beae5f0809f325459077bd3cd5f36d0",
+  "uncommitted_changes": false,
+  "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "build_type": "RelWithDebInfo",
+  "build_flags": "-O2 -g -DNDEBUG",
+  "sanitizers": "",
+  "binaries": {
+   "kosh-loadgen": {
+    "version": "",
+    "sha256": "834fcf57bd8b7a98aa79bbb4ccf3620ac69bcab1f8139b626da0960f6af97623"
+   },
+   "redis": {
+    "version": "Redis server v=8.10.3 sha=00000000:1 malloc=jemalloc-5.3.0 bits=64 build=be09b8d75bcb5f60",
+    "sha256": "ae5fdd7d5d95c427053126685f9605a59d430811d569db7bcb9444fb4088375c"
+   },
+   "kosh": {
+    "version": "kosh-server 4.0.0",
+    "sha256": "33b31aaabca36ed66feb71b559653935001081ad982bd30db39c00c6132aedcf"
+   }
+  },
+  "warnings": []
+ },
+ "warnings": [],
+ "bundles": [
+  "smoke"
+ ],
+ "engines": {
+  "kosh-2": {
+   "config": {
+    "name": "kosh-2",
+    "kind": "kosh",
+    "server_cpus": "3,6",
+    "generator_cpus": "9,10,11,12,13,14,15",
+    "instances": 1,
+    "flags": [],
+    "threads": 2,
+    "maxkeys": 2000000,
+    "routing_seed": "6b6f73682d6c6f61646c61622d303031",
+    "io_threads": null
+   },
+   "ladder": [
+    {
+     "rate": 5000,
+     "state": "passes",
+     "repeats": 1,
+     "verdicts": {
+      "PASS": 1,
+      "FAIL": 0,
+      "INCONCLUSIVE": 0
+     },
+     "good_fraction": [
+      1.0,
+      1.0
+     ],
+     "busiest_thread": 0.034999503199551835,
+     "limits": [],
+     "largest_owner_share": 0.6839037882155381,
+     "classes": {
+      "small": {
+       "p50": {
+        "value_ns": 16383,
+        "low_ns": 16383,
+        "high_ns": 16383
+       },
+       "p99": {
+        "value_ns": 37631,
+        "low_ns": 37631,
+        "high_ns": 37631
+       },
+       "p99.9": {
+        "value_ns": 119295,
+        "low_ns": 119295,
+        "high_ns": 119295
+       }
+      },
+      "large": {
+       "p50": {
+        "value_ns": 42239,
+        "low_ns": 42239,
+        "high_ns": 42239
+       },
+       "p99": {
+        "value_ns": null,
+        "low_ns": null,
+        "high_ns": null
+       },
+       "p99.9": {
+        "value_ns": null,
+        "low_ns": null,
+        "high_ns": null
+       }
+      }
+     }
+    },
+    {
+     "rate": 10000,
+     "state": "passes",
+     "repeats": 1,
+     "verdicts": {
+      "PASS": 1,
+      "FAIL": 0,
+      "INCONCLUSIVE": 0
+     },
+     "good_fraction": [
+      1.0,
+      1.0
+     ],
+     "busiest_thread": 0.05000018147565867,
+     "limits": [],
+     "largest_owner_share": 0.6842833835961833,
+     "classes": {
+      "small": {
+       "p50": {
+        "value_ns": 15423,
+        "low_ns": 15423,
+        "high_ns": 15423
+       },
+       "p99": {
+        "value_ns": 35071,
+        "low_ns": 35071,
+        "high_ns": 35071
+       },
+       "p99.9": {
+        "value_ns": 667647,
+        "low_ns": 667647,
+        "high_ns": 667647
+       }
+      },
+      "large": {
+       "p50": {
+        "value_ns": 37887,
+        "low_ns": 37887,
+        "high_ns": 37887
+       },
+       "p99": {
+        "value_ns": null,
+        "low_ns": null,
+        "high_ns": null
+       },
+       "p99.9": {
+        "value_ns": null,
+        "low_ns": null,
+        "high_ns": null
+       }
+      }
+     }
+    }
+   ],
+   "capacity": {
+    "lower": 10000,
+    "upper": null,
+    "notes": [
+     "fewer than 3 repeats at some rates: a first look, not a result",
+     "nothing failed: the real limit is higher"
+    ],
+    "next_rates": [
+     12500
+    ]
+   }
+  },
+  "redis-2x": {
+   "config": {
+    "name": "redis-2x",
+    "kind": "redis",
+    "server_cpus": "3,6",
+    "generator_cpus": "9,10,11,12,13,14,15",
+    "instances": 2,
+    "flags": [],
+    "threads": 1,
+    "maxkeys": 2000000,
+    "routing_seed": null,
+    "io_threads": null
+   },
+   "ladder": [
+    {
+     "rate": 5000,
+     "state": "passes",
+     "repeats": 1,
+     "verdicts": {
+      "PASS": 1,
+      "FAIL": 0,
+      "INCONCLUSIVE": 0
+     },
+     "good_fraction": [
+      1.0,
+      1.0
+     ],
+     "busiest_thread": 0.029999928780169077,
+     "limits": [],
+     "largest_owner_share": 0.5821575325511164,
+     "classes": {
+      "small": {
+       "p50": {
+        "value_ns": 12671,
+        "low_ns": 12671,
+        "high_ns": 12671
+       },
+       "p99": {
+        "value_ns": 26239,
+        "low_ns": 26239,
+        "high_ns": 26239
+       },
+       "p99.9": {
+        "value_ns": 63487,
+        "low_ns": 63487,
+        "high_ns": 63487
+       }
+      },
+      "large": {
+       "p50": {
+        "value_ns": 33791,
+        "low_ns": 33791,
+        "high_ns": 33791
+       },
+       "p99": {
+        "value_ns": null,
+        "low_ns": null,
+        "high_ns": null
+       },
+       "p99.9": {
+        "value_ns": null,
+        "low_ns": null,
+        "high_ns": null
+       }
+      }
+     }
+    },
+    {
+     "rate": 10000,
+     "state": "passes",
+     "repeats": 1,
+     "verdicts": {
+      "PASS": 1,
+      "FAIL": 0,
+      "INCONCLUSIVE": 0
+     },
+     "good_fraction": [
+      1.0,
+      1.0
+     ],
+     "busiest_thread": 0.04000032582265399,
+     "limits": [],
+     "largest_owner_share": 0.576077265973254,
+     "classes": {
+      "small": {
+       "p50": {
+        "value_ns": 9407,
+        "low_ns": 9407,
+        "high_ns": 9407
+       },
+       "p99": {
+        "value_ns": 75775,
+        "low_ns": 75775,
+        "high_ns": 75775
+       },
+       "p99.9": {
+        "value_ns": 1318911,
+        "low_ns": 1318911,
+        "high_ns": 1318911
+       }
+      },
+      "large": {
+       "p50": {
+        "value_ns": 34303,
+        "low_ns": 34303,
+        "high_ns": 34303
+       },
+       "p99": {
+        "value_ns": null,
+        "low_ns": null,
+        "high_ns": null
+       },
+       "p99.9": {
+        "value_ns": null,
+        "low_ns": null,
+        "high_ns": null
+       }
+      }
+     }
+    }
+   ],
+   "capacity": {
+    "lower": 10000,
+    "upper": null,
+    "notes": [
+     "fewer than 3 repeats at some rates: a first look, not a result",
+     "nothing failed: the real limit is higher"
+    ],
+    "next_rates": [
+     12500
+    ]
+   }
+  }
+ },
+ "runs": [
+  {
+   "id": "001-redis-2x-10000-r1",
+   "engine": "redis-2x",
+   "rate": 10000,
+   "repeat": 1,
+   "directory": "001-redis-2x-10000-r1",
+   "verdict": "PASS",
+   "classes": {
+    "small": {
+     "offered": 10000,
+     "scheduled": 30154,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 10051.333333333334,
+     "good_rate": 10051.333333333334,
+     "generator_late_p99_ns": 2831,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 30154,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 9407,
+      "p90": 14783,
+      "p99": 75775,
+      "p99.9": 1318911,
+      "p99.99": null
+     },
+     "refusals": {
+      "p99.99": "too_few_samples"
+     },
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    },
+    "large": {
+     "offered": 50,
+     "scheduled": 159,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 53.0,
+     "good_rate": 53.0,
+     "generator_late_p99_ns": 208,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 159,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 34303,
+      "p90": 47103,
+      "p99": null,
+      "p99.9": null,
+      "p99.99": null
+     },
+     "refusals": {
+      "p99": "too_few_samples",
+      "p99.9": "too_few_samples",
+      "p99.99": "too_few_samples"
+     },
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    }
+   },
+   "limit": null,
+   "status": "ok",
+   "reason": "",
+   "good_fraction": 1.0,
+   "busiest_thread": 0.04000032582265399,
+   "owner_shares": [
+    0.576077265973254,
+    0.4239227340267459
+   ],
+   "server_mhz": 3125,
+   "commands": {
+    "servers": [
+     [
+      "taskset",
+      "-c",
+      "3",
+      "/home/ubuntu/loadlab-work/engines/redis-8.10.3/src/redis-server",
+      "--port",
+      "50411",
+      "--bind",
+      "127.0.0.1",
+      "--dir",
+      "/tmp/kosh-loadlab-6o7h7ywz/0",
+      "--save",
+      "",
+      "--appendonly",
+      "no",
+      "--appendfsync",
+      "no",
+      "--auto-aof-rewrite-percentage",
+      "0",
+      "--logfile",
+      "/tmp/kosh-loadlab-6o7h7ywz/0/redis.log",
+      "--logfile",
+      ""
+     ],
+     [
+      "taskset",
+      "-c",
+      "6",
+      "/home/ubuntu/loadlab-work/engines/redis-8.10.3/src/redis-server",
+      "--port",
+      "34855",
+      "--bind",
+      "127.0.0.1",
+      "--dir",
+      "/tmp/kosh-loadlab-6o7h7ywz/1",
+      "--save",
+      "",
+      "--appendonly",
+      "no",
+      "--appendfsync",
+      "no",
+      "--auto-aof-rewrite-percentage",
+      "0",
+      "--logfile",
+      "/tmp/kosh-loadlab-6o7h7ywz/1/redis.log",
+      "--logfile",
+      ""
+     ]
+    ],
+    "generator": [
+     "taskset",
+     "-c",
+     "9,10,11,12,13,14,15",
+     "/home/ubuntu/kosh/build/kosh-loadgen",
+     "--ports",
+     "50411,34855",
+     "--duration",
+     "3",
+     "--warmup",
+     "1",
+     "--drain",
+     "3",
+     "--seed",
+     "1",
+     "--deadline-us",
+     "5000",
+     "--class",
+     "small:rate=10000,conns=16,threads=1,keys=10000,size=64,set=0.1,arrivals=poisson,dist=zipf:0.99",
+     "--class",
+     "large:rate=50,conns=2,threads=1,keys=20,size=65536,set=0,arrivals=poisson,dist=uniform,tag=large",
+     "--no-prefill",
+     "--json",
+     "/home/ubuntu/m6/extras/smoke/runs/001-redis-2x-10000-r1/loadgen.json"
+    ]
+   },
+   "bundle": "smoke"
+  },
+  {
+   "id": "002-kosh-2-5000-r1",
+   "engine": "kosh-2",
+   "rate": 5000,
+   "repeat": 1,
+   "directory": "002-kosh-2-5000-r1",
+   "verdict": "PASS",
+   "classes": {
+    "small": {
+     "offered": 5000,
+     "scheduled": 15114,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 5038.0,
+     "good_rate": 5038.0,
+     "generator_late_p99_ns": 2063,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 15114,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 16383,
+      "p90": 27775,
+      "p99": 37631,
+      "p99.9": 119295,
+      "p99.99": null
+     },
+     "refusals": {
+      "p99.99": "too_few_samples"
+     },
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    },
+    "large": {
+     "offered": 50,
+     "scheduled": 159,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 53.0,
+     "good_rate": 53.0,
+     "generator_late_p99_ns": 128,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 159,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 42239,
+      "p90": 60927,
+      "p99": null,
+      "p99.9": null,
+      "p99.99": null
+     },
+     "refusals": {
+      "p99": "too_few_samples",
+      "p99.9": "too_few_samples",
+      "p99.99": "too_few_samples"
+     },
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    }
+   },
+   "limit": null,
+   "status": "ok",
+   "reason": "",
+   "good_fraction": 1.0,
+   "busiest_thread": 0.034999503199551835,
+   "owner_shares": [
+    0.6839037882155381,
+    0.3160962117844619
+   ],
+   "server_mhz": 2704,
+   "commands": {
+    "servers": [
+     [
+      "taskset",
+      "-c",
+      "3,6",
+      "/home/ubuntu/kosh/build/kosh-server",
+      "--port",
+      "50911",
+      "--maxkeys",
+      "2000000",
+      "--appendonly",
+      "no",
+      "--appendfilename",
+      "/tmp/kosh-loadlab-99x_yldl/0/appendonly.aof",
+      "--threads",
+      "2",
+      "--routing-seed",
+      "6b6f73682d6c6f61646c61622d303031"
+     ]
+    ],
+    "generator": [
+     "taskset",
+     "-c",
+     "9,10,11,12,13,14,15",
+     "/home/ubuntu/kosh/build/kosh-loadgen",
+     "--ports",
+     "50911",
+     "--duration",
+     "3",
+     "--warmup",
+     "1",
+     "--drain",
+     "3",
+     "--seed",
+     "1",
+     "--deadline-us",
+     "5000",
+     "--class",
+     "small:rate=5000,conns=16,threads=1,keys=10000,size=64,set=0.1,arrivals=poisson,dist=zipf:0.99",
+     "--class",
+     "large:rate=50,conns=2,threads=1,keys=20,size=65536,set=0,arrivals=poisson,dist=uniform,tag=large",
+     "--no-prefill",
+     "--json",
+     "/home/ubuntu/m6/extras/smoke/runs/002-kosh-2-5000-r1/loadgen.json"
+    ]
+   },
+   "bundle": "smoke"
+  },
+  {
+   "id": "003-redis-2x-5000-r1",
+   "engine": "redis-2x",
+   "rate": 5000,
+   "repeat": 1,
+   "directory": "003-redis-2x-5000-r1",
+   "verdict": "PASS",
+   "classes": {
+    "small": {
+     "offered": 5000,
+     "scheduled": 15073,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 5024.333333333333,
+     "good_rate": 5024.333333333333,
+     "generator_late_p99_ns": 1967,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 15073,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 12671,
+      "p90": 15487,
+      "p99": 26239,
+      "p99.9": 63487,
+      "p99.99": null
+     },
+     "refusals": {
+      "p99.99": "too_few_samples"
+     },
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    },
+    "large": {
+     "offered": 50,
+     "scheduled": 159,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 53.0,
+     "good_rate": 53.0,
+     "generator_late_p99_ns": 180,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 159,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 33791,
+      "p90": 44031,
+      "p99": null,
+      "p99.9": null,
+      "p99.99": null
+     },
+     "refusals": {
+      "p99": "too_few_samples",
+      "p99.9": "too_few_samples",
+      "p99.99": "too_few_samples"
+     },
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    }
+   },
+   "limit": null,
+   "status": "ok",
+   "reason": "",
+   "good_fraction": 1.0,
+   "busiest_thread": 0.029999928780169077,
+   "owner_shares": [
+    0.5821575325511164,
+    0.4178424674488836
+   ],
+   "server_mhz": 2991,
+   "commands": {
+    "servers": [
+     [
+      "taskset",
+      "-c",
+      "3",
+      "/home/ubuntu/loadlab-work/engines/redis-8.10.3/src/redis-server",
+      "--port",
+      "51343",
+      "--bind",
+      "127.0.0.1",
+      "--dir",
+      "/tmp/kosh-loadlab-nlk_mtu_/0",
+      "--save",
+      "",
+      "--appendonly",
+      "no",
+      "--appendfsync",
+      "no",
+      "--auto-aof-rewrite-percentage",
+      "0",
+      "--logfile",
+      "/tmp/kosh-loadlab-nlk_mtu_/0/redis.log",
+      "--logfile",
+      ""
+     ],
+     [
+      "taskset",
+      "-c",
+      "6",
+      "/home/ubuntu/loadlab-work/engines/redis-8.10.3/src/redis-server",
+      "--port",
+      "60025",
+      "--bind",
+      "127.0.0.1",
+      "--dir",
+      "/tmp/kosh-loadlab-nlk_mtu_/1",
+      "--save",
+      "",
+      "--appendonly",
+      "no",
+      "--appendfsync",
+      "no",
+      "--auto-aof-rewrite-percentage",
+      "0",
+      "--logfile",
+      "/tmp/kosh-loadlab-nlk_mtu_/1/redis.log",
+      "--logfile",
+      ""
+     ]
+    ],
+    "generator": [
+     "taskset",
+     "-c",
+     "9,10,11,12,13,14,15",
+     "/home/ubuntu/kosh/build/kosh-loadgen",
+     "--ports",
+     "51343,60025",
+     "--duration",
+     "3",
+     "--warmup",
+     "1",
+     "--drain",
+     "3",
+     "--seed",
+     "1",
+     "--deadline-us",
+     "5000",
+     "--class",
+     "small:rate=5000,conns=16,threads=1,keys=10000,size=64,set=0.1,arrivals=poisson,dist=zipf:0.99",
+     "--class",
+     "large:rate=50,conns=2,threads=1,keys=20,size=65536,set=0,arrivals=poisson,dist=uniform,tag=large",
+     "--no-prefill",
+     "--json",
+     "/home/ubuntu/m6/extras/smoke/runs/003-redis-2x-5000-r1/loadgen.json"
+    ]
+   },
+   "bundle": "smoke"
+  },
+  {
+   "id": "004-kosh-2-10000-r1",
+   "engine": "kosh-2",
+   "rate": 10000,
+   "repeat": 1,
+   "directory": "004-kosh-2-10000-r1",
+   "verdict": "PASS",
+   "classes": {
+    "small": {
+     "offered": 10000,
+     "scheduled": 30207,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 10069.0,
+     "good_rate": 10069.0,
+     "generator_late_p99_ns": 2799,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 30207,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 15423,
+      "p90": 23167,
+      "p99": 35071,
+      "p99.9": 667647,
+      "p99.99": null
+     },
+     "refusals": {
+      "p99.99": "too_few_samples"
+     },
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    },
+    "large": {
+     "offered": 50,
+     "scheduled": 159,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 53.0,
+     "good_rate": 53.0,
+     "generator_late_p99_ns": 133,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 159,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 37887,
+      "p90": 56575,
+      "p99": null,
+      "p99.9": null,
+      "p99.99": null
+     },
+     "refusals": {
+      "p99": "too_few_samples",
+      "p99.9": "too_few_samples",
+      "p99.99": "too_few_samples"
+     },
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    }
+   },
+   "limit": null,
+   "status": "ok",
+   "reason": "",
+   "good_fraction": 1.0,
+   "busiest_thread": 0.05000018147565867,
+   "owner_shares": [
+    0.6842833835961833,
+    0.3157166164038167
+   ],
+   "server_mhz": 3207,
+   "commands": {
+    "servers": [
+     [
+      "taskset",
+      "-c",
+      "3,6",
+      "/home/ubuntu/kosh/build/kosh-server",
+      "--port",
+      "60603",
+      "--maxkeys",
+      "2000000",
+      "--appendonly",
+      "no",
+      "--appendfilename",
+      "/tmp/kosh-loadlab-ucx4wsp9/0/appendonly.aof",
+      "--threads",
+      "2",
+      "--routing-seed",
+      "6b6f73682d6c6f61646c61622d303031"
+     ]
+    ],
+    "generator": [
+     "taskset",
+     "-c",
+     "9,10,11,12,13,14,15",
+     "/home/ubuntu/kosh/build/kosh-loadgen",
+     "--ports",
+     "60603",
+     "--duration",
+     "3",
+     "--warmup",
+     "1",
+     "--drain",
+     "3",
+     "--seed",
+     "1",
+     "--deadline-us",
+     "5000",
+     "--class",
+     "small:rate=10000,conns=16,threads=1,keys=10000,size=64,set=0.1,arrivals=poisson,dist=zipf:0.99",
+     "--class",
+     "large:rate=50,conns=2,threads=1,keys=20,size=65536,set=0,arrivals=poisson,dist=uniform,tag=large",
+     "--no-prefill",
+     "--json",
+     "/home/ubuntu/m6/extras/smoke/runs/004-kosh-2-10000-r1/loadgen.json"
+    ]
+   },
+   "bundle": "smoke"
+  }
+ ]
+}

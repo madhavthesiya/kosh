@@ -1,0 +1,36 @@
+# Server
+kosh_version:4.0.0
+process_id:17063
+tcp_port:60603
+uptime_in_seconds:4
+uptime_in_days:0
+
+# Clients
+connected_clients:1
+maxclients:10000
+
+# Memory
+used_memory_rss:8491008
+maxkeys:2000000
+
+# Persistence
+aof_enabled:0
+aof_last_write_status:ok
+
+# Stats
+total_connections_received:23
+total_commands_processed:50475
+instantaneous_ops_per_sec:10070
+rejected_connections:0
+peak_pending_replies:256
+expired_keys:0
+evicted_keys:0
+keyspace_hits:36396
+keyspace_misses:0
+
+# Keyspace
+db0:keys=10020,expires=0
+
+# Threads
+thread0:commands=28960,forwarded_out=8339,ran_for_others=17084,batches_out=8324,batches_in=12161,clients=1,keys=5021
+thread1:commands=21515,forwarded_out=17084,ran_for_others=8339,batches_out=12161,batches_in=8324,clients=0,keys=4999

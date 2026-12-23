@@ -1,0 +1,30 @@
+Max keys: 2000000 (eviction: sieve) | AOF: disabled
+Kosh 4.0.0 listening on 127.0.0.1:58153
+Connect with: redis-cli -p 58153
+Access: this machine only (--bind 0.0.0.0 listens on every interface)
+I/O multiplexing: epoll, single-threaded | maxclients 10000
+Client connected: 127.0.0.1:46920 (total: 1)
+Client disconnected (remaining: 0)
+Client connected: 127.0.0.1:46928 (total: 1)
+Client disconnected (remaining: 0)
+Client connected: 127.0.0.1:46930 (total: 1)
+Client disconnected (remaining: 0)
+Client connected: 127.0.0.1:46936 (total: 1)
+Client connected: 127.0.0.1:46942 (total: 2)
+Client connected: 127.0.0.1:46944 (total: 3)
+Client connected: 127.0.0.1:46960 (total: 4)
+Client connected: 127.0.0.1:46968 (total: 5)
+Client connected: 127.0.0.1:46984 (total: 6)
+Client connected: 127.0.0.1:46996 (total: 7)
+Client connected: 127.0.0.1:47006 (total: 8)
+Client disconnected (remaining: 7)
+Client disconnected (remaining: 6)
+Client disconnected (remaining: 5)
+Client disconnected (remaining: 4)
+Client disconnected (remaining: 3)
+Client disconnected (remaining: 2)
+Client disconnected (remaining: 1)
+Client disconnected (remaining: 0)
+Client connected: 127.0.0.1:56852 (total: 1)
+Client disconnected (remaining: 0)
+Received a stop signal: shutting down

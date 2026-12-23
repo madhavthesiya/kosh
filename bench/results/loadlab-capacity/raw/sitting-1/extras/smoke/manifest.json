@@ -1,0 +1,113 @@
+{
+ "schema_version": 1,
+ "scenario": {
+  "schema_version": 1,
+  "name": "smoke",
+  "question": "Does the whole path work: both engines, one process and several, two traffic classes? Its numbers answer nothing else.",
+  "seed": 1,
+  "order_seed": null,
+  "deadline_us": 5000,
+  "warmup_s": 1,
+  "duration_s": 3,
+  "drain_s": 3,
+  "repeats": 1,
+  "rates": [
+   5000,
+   10000
+  ],
+  "classes": [
+   {
+    "name": "small",
+    "share": 1.0,
+    "rate": null,
+    "connections": 16,
+    "threads": 1,
+    "keys": 10000,
+    "value_size": 64,
+    "set_ratio": 0.1,
+    "arrivals": "poisson",
+    "zipf_s": 0.99,
+    "tag": null,
+    "shift_at_s": null,
+    "shift_by": null,
+    "judged": true
+   },
+   {
+    "name": "large",
+    "share": null,
+    "rate": 50,
+    "connections": 2,
+    "threads": 1,
+    "keys": 20,
+    "value_size": 65536,
+    "set_ratio": 0,
+    "arrivals": "poisson",
+    "zipf_s": null,
+    "tag": "large",
+    "shift_at_s": null,
+    "shift_by": null,
+    "judged": true
+   }
+  ],
+  "engines": [
+   {
+    "name": "kosh-2",
+    "kind": "kosh",
+    "server_cpus": "3,6",
+    "generator_cpus": "9,10,11,12,13,14,15",
+    "instances": 1,
+    "rates": [
+     5000,
+     10000
+    ],
+    "flags": [],
+    "threads": 2,
+    "maxkeys": 2000000,
+    "routing_seed": "6b6f73682d6c6f61646c61622d303031",
+    "io_threads": null
+   },
+   {
+    "name": "redis-2x",
+    "kind": "redis",
+    "server_cpus": "3,6",
+    "generator_cpus": "9,10,11,12,13,14,15",
+    "instances": 2,
+    "rates": [
+     5000,
+     10000
+    ],
+    "flags": [],
+    "threads": 1,
+    "maxkeys": 2000000,
+    "routing_seed": null,
+    "io_threads": null
+   }
+  ]
+ },
+ "runs": [
+  {
+   "id": "001-redis-2x-10000-r1",
+   "engine": "redis-2x",
+   "rate": 10000,
+   "repeat": 1
+  },
+  {
+   "id": "002-kosh-2-5000-r1",
+   "engine": "kosh-2",
+   "rate": 5000,
+   "repeat": 1
+  },
+  {
+   "id": "003-redis-2x-5000-r1",
+   "engine": "redis-2x",
+   "rate": 5000,
+   "repeat": 1
+  },
+  {
+   "id": "004-kosh-2-10000-r1",
+   "engine": "kosh-2",
+   "rate": 10000,
+   "repeat": 1
+  }
+ ]
+}

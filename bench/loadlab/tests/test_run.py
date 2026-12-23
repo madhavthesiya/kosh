@@ -240,7 +240,7 @@ class RunTest(unittest.TestCase):
         return found
 
     def wait_until(self, condition, what):
-        deadline = time.time() + 20
+        deadline = time.time() + 60       # far more than it takes, for a busy machine
         while not condition():
             self.assertLess(time.time(), deadline, what)
             time.sleep(0.02)

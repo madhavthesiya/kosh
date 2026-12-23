@@ -187,12 +187,13 @@ def counters(text):
     return result
 
 
-def clock_mhz(cpus):
-    """The mean clock of these CPUs now, or None where the kernel doesn't say (VMs)"""
-    khz = []
+def clocks_mhz(cpus):
+    """{CPU: its clock now}, without the CPUs whose clock the kernel doesn't say (VMs)"""
+    mhz = {}
     for cpu in cpus:
         try:
-            khz.append(int(pathlib.Path(f"/sys/devices/system/cpu/cpu{cpu}/cpufreq/scaling_cur_freq").read_text()))
+            khz = pathlib.Path(f"/sys/devices/system/cpu/cpu{cpu}/cpufreq/scaling_cur_freq").read_text()
+            mhz[str(cpu)] = round(int(khz) / 1000)
         except (OSError, ValueError):
             pass
-    return round(sum(khz) / len(khz) / 1000) if khz else None
+    return mhz

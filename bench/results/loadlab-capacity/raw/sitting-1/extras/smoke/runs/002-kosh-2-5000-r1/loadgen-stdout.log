@@ -1,0 +1,45 @@
+kosh-loadgen  127.0.0.1:50911  3 s measured after 1 s warm-up
+
+== small: target 5000 req/s, 16 connections, 1 thread(s), 64-byte values, 10% SET
+requests: 15114 scheduled, 15114 answered, 0 error replies, 0 unanswered, 0 connections lost
+outcomes: 15114 good, 0 late, 0 wrong, 0 server errors, 0 never sent, 0 no reply, 0 connection lost  (deadline 5.00 ms)
+
+latency from the intended send time (what a client waited):
+  p50     16.4 us     95% CI [16.0 us, 16.8 us]  in 3 of 3 s
+  p90     27.8 us     95% CI [27.5 us, 28.0 us]  in 3 of 3 s
+  p99     37.6 us     95% CI [37.1 us, 38.7 us]  in 3 of 3 s
+  p99.9   119.3 us    95% CI [76.3 us, 610.3 us]  in 2 of 3 s
+  p99.99  N/A: needs 100000 samples, run has 15114
+  max     1.18 ms
+
+latency from the moment the kernel took the request (what a send-timed tool reports):
+  p50     12.4 us
+  p90     23.7 us
+  p99     32.3 us
+  p99.9   81.9 us
+  p99.99  N/A
+  max     1.18 ms
+
+generator's own lateness: p50 67 ns, p99 2.1 us, max 383.3 us
+
+== large: target 50 req/s, 2 connections, 1 thread(s), 65536-byte values, 0% SET
+requests: 159 scheduled, 159 answered, 0 error replies, 0 unanswered, 0 connections lost
+outcomes: 159 good, 0 late, 0 wrong, 0 server errors, 0 never sent, 0 no reply, 0 connection lost  (deadline 5.00 ms)
+
+latency from the intended send time (what a client waited):
+  p50     42.2 us     95% CI [40.4 us, 44.5 us]  in 3 of 3 s
+  p90     60.9 us     95% CI [58.6 us, 64.8 us]  in 3 of 3 s
+  p99     N/A: needs 1000 samples, run has 159
+  p99.9   N/A: needs 10000 samples, run has 159
+  p99.99  N/A: needs 100000 samples, run has 159
+  max     121.5 us
+
+latency from the moment the kernel took the request (what a send-timed tool reports):
+  p50     38.4 us
+  p90     57.6 us
+  p99     N/A
+  p99.9   N/A
+  p99.99  N/A
+  max     114.1 us
+
+generator's own lateness: p50 67 ns, p99 128 ns, max 129 ns

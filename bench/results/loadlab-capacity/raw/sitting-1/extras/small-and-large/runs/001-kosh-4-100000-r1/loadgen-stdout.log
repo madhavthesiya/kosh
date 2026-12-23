@@ -1,0 +1,45 @@
+kosh-loadgen  127.0.0.1:41873  10 s measured after 1 s warm-up
+
+== small: target 100000 req/s, 64 connections, 4 thread(s), 64-byte values, 10% SET
+requests: 1000195 scheduled, 1000195 answered, 0 error replies, 0 unanswered, 0 connections lost
+outcomes: 1000195 good, 0 late, 0 wrong, 0 server errors, 0 never sent, 0 no reply, 0 connection lost  (deadline 5.00 ms)
+
+latency from the intended send time (what a client waited):
+  p50     27.5 us     95% CI [27.5 us, 27.5 us]  in 10 of 10 s
+  p90     38.1 us     95% CI [38.1 us, 38.1 us]  in 10 of 10 s
+  p99     89.1 us     95% CI [88.6 us, 90.1 us]  in 10 of 10 s
+  p99.9   716.8 us    95% CI [667.6 us, 778.2 us]  in 6 of 10 s
+  p99.99  2.51 ms     95% CI [2.46 ms, 2.59 ms]  in 2 of 10 s
+  max     3.65 ms
+
+latency from the moment the kernel took the request (what a send-timed tool reports):
+  p50     20.7 us
+  p90     30.3 us
+  p99     81.9 us
+  p99.9   696.3 us
+  p99.99  2.51 ms
+  max     3.64 ms
+
+generator's own lateness: p50 173 ns, p99 8.0 us, max 275.8 us
+
+== large: target 400 req/s, 8 connections, 2 thread(s), 262144-byte values, 0% SET
+requests: 3970 scheduled, 3970 answered, 0 error replies, 0 unanswered, 0 connections lost
+outcomes: 3970 good, 0 late, 0 wrong, 0 server errors, 0 never sent, 0 no reply, 0 connection lost  (deadline 5.00 ms)
+
+latency from the intended send time (what a client waited):
+  p50     143.4 us    95% CI [142.3 us, 144.4 us]  in 10 of 10 s
+  p90     163.8 us    95% CI [162.8 us, 164.9 us]  in 10 of 10 s
+  p99     309.2 us    95% CI [278.5 us, 342.0 us]  in 5 of 10 s
+  p99.9   N/A: needs 10000 samples, run has 3970
+  p99.99  N/A: needs 100000 samples, run has 3970
+  max     3.40 ms
+
+latency from the moment the kernel took the request (what a send-timed tool reports):
+  p50     136.2 us
+  p90     156.7 us
+  p99     303.1 us
+  p99.9   N/A
+  p99.99  N/A
+  max     3.40 ms
+
+generator's own lateness: p50 134 ns, p99 1.9 us, max 14.8 us

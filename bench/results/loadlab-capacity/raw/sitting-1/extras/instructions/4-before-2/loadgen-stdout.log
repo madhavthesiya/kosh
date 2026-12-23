@@ -1,0 +1,21 @@
+kosh-loadgen  127.0.0.1:48539  target 100000 req/s, 64 connections, 4 thread(s), 5 s measured after 1 s warm-up, 10% SET
+requests: 500201 scheduled, 500201 answered, 0 error replies, 0 unanswered, 0 connections lost
+outcomes: 500201 good, 0 late, 0 wrong, 0 server errors, 0 never sent, 0 no reply, 0 connection lost  (deadline 5.00 ms)
+
+latency from the intended send time (what a client waited):
+  p50     27.4 us     95% CI [27.3 us, 27.4 us]  in 5 of 5 s
+  p90     36.1 us     95% CI [36.1 us, 36.1 us]  in 5 of 5 s
+  p99     N/A: generator was 6.2 us late here, over 1/10 of the 48.6 us measured
+  p99.9   655.4 us    95% CI [606.2 us, 708.6 us]  in 5 of 5 s
+  p99.99  1.59 ms     95% CI [1.52 ms, 1.67 ms]  in 2 of 5 s
+  max     2.10 ms
+
+latency from the moment the kernel took the request (what a send-timed tool reports):
+  p50     21.6 us
+  p90     29.8 us
+  p99     41.2 us
+  p99.9   647.2 us
+  p99.99  1.58 ms
+  max     2.09 ms
+
+generator's own lateness: p50 140 ns, p99 6.2 us, max 94.3 us

@@ -2,6 +2,7 @@
 """Decides, before any study, whether this machine can measure today and with
 how many server threads, then finds the capacity the studies start from.
 
+  clock     the highest fixed clock this machine holds under the heaviest load
   health    2 min at 1,000 req/s: does the machine freeze or get in the way?
   repeat    5 identical runs at 200,000 req/s on every fast core, a new server
             for each: how far apart are their p99s?
@@ -12,6 +13,14 @@ how many server threads, then finds the capacity the studies start from.
 
 The pass marks below were fixed before the first run. If "health" or "repeat"
 fails, no capacity is measured: a bad day gives no results, not worse ones.
+
+A laptop runs at more than twice its lasting speed for some seconds, then falls,
+at times far below it. In the first sitting that alone made two of five
+identical runs miss the deadline, and how fast a server ran depended on what had
+run before it. So every CPU gets the same fixed clock, one step below the highest
+that held for a minute. It is set through sudo and taken off at the end. If none
+can be set or held, the runs go on without one, on a machine that has been under
+full load for two minutes, and the repeat check decides.
 
 The repeat check uses evenly spaced requests, like the pilot's runs it follows
 up. With random arrivals two requests are often due at the same moment, and the
@@ -24,8 +33,8 @@ The server gets the fast cores and the generator the slow ones. One slow core
 and the very slow ones are left to the desktop and to this script.
 
 Usage:
-  calibrate.py --out DIR [--build DIR] [--redis PATH]     about 40 minutes
-  calibrate.py --out DIR --stages baseline --threads 3    one stage again
+  calibrate.py --out DIR [--build DIR] [--redis PATH]     about 45 minutes
+  calibrate.py --out DIR --stages baseline --threads 3 --clock 1800    one stage again
   calibrate.py --out DIR --quick --server-cpus 0-3 --generator-cpus 8-13
                                      tries out the script; its numbers mean nothing
 
@@ -37,6 +46,7 @@ summary.md. Exit status: 0 done, 1 a pass mark was missed or a stage failed,
 import argparse
 import json
 import pathlib
+import subprocess
 import sys
 import time
 
@@ -58,13 +68,16 @@ HEALTH_LAG_MAX_NS = 5_000_000       # no freeze as long as the deadline
 HEALTH_LAG_P99_NS = 500_000         # a tenth of it
 HEALTH_P99_NS = 500_000
 REPEAT_SPREAD = 0.10                # highest p99 over the lowest
-STAGES = ("health", "repeat", "threads", "baseline")
+CLOCKS_MHZ = (2000, 1800, 1600, 1400, 1200)
+CLOCK_WITHIN = 0.05                 # a clock further below the chosen one than this has fallen
+STAGES = ("clock", "health", "repeat", "threads", "baseline")
 
 
 class Sizes:
     generator_threads = 6
     connections = 64
     keys = 100_000
+    clock = {"rate": 800_000, "warmup_s": 5, "duration_s": 60}      # more than any server here can take
     health = {"rate": 1000, "warmup_s": 2, "duration_s": 120}
     repeat = {"rate": 200_000, "warmup_s": 3, "duration_s": 15}
     search = {"warmup_s": 2, "duration_s": 8}
@@ -75,6 +88,7 @@ class Sizes:
 
 class QuickSizes(Sizes):
     keys = 1000
+    clock = {"rate": 5000, "warmup_s": 0, "duration_s": 2}
     health = {"rate": 1000, "warmup_s": 0, "duration_s": 2}
     repeat = {"rate": 2000, "warmup_s": 0, "duration_s": 1}
     search = baseline = {"warmup_s": 0, "duration_s": 1}
@@ -130,6 +144,57 @@ def choose_threads(tried):
     return min(tried), False, "the generator reached its own limit first with every number of threads"
 
 
+def lowest_clock(result, cpus, all_busy):
+    """The lowest clock in MHz that these CPUs had in the measured seconds. A CPU
+    with nothing to do reports a low clock too. So unless all are known to be
+    busy, each second counts with the fastest of them: a fall for lack of power
+    or for heat hits all."""
+    start = result["loadgen"]["measured_from_ns"]
+    end = start + result["loadgen"]["duration_s"] * 10**9
+    # Not the moment it ends: the CPUs may be at rest already
+    inside = [s["mhz_by_cpu"] for s in result["cpu_samples"] if start <= s["t_ns"] < end]
+    if not inside or not all(str(c) in clocks for clocks in inside for c in cpus):
+        raise RuntimeError("the kernel doesn't say how fast the CPUs run")
+    return min((min if all_busy else max)(clocks[str(c)] for c in cpus) for clocks in inside)
+
+
+def is_held(lowest, mhz):
+    return lowest >= mhz * (1 - CLOCK_WITHIN)
+
+
+def choose_clock(tried):
+    """`tried`: [(clock, whether it was held)] from the highest down. Returns the
+    one to use: a step below the first that was held, as a margin for the hour
+    that follows, or None if none was."""
+    held = [mhz for mhz, ok in tried if ok]
+    if not held:
+        return None
+    return next((mhz for mhz in CLOCKS_MHZ if mhz < held[0]), held[0])
+
+
+def fix_clock(cpus, mhz, directory="/sys/devices/system/cpu"):
+    """Makes these CPUs run at `mhz` and nothing else, or with None as they
+    like again. Raises if the kernel then says something else."""
+    for cpu in cpus:
+        def path(name):
+            return f"{directory}/cpu{cpu}/cpufreq/{name}"
+
+        def write(name, khz):
+            subprocess.run(["sudo", "-n", "tee", path(name)], input=str(khz), text=True, check=True, timeout=10,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        low, high = (int(environment.read(path(f"cpuinfo_{end}_freq")) or 0) for end in ("min", "max"))
+        if not high:
+            raise RuntimeError(f"CPU {cpu} has no clock to set")
+        # The lower end first out of the way: it may never be above the upper one
+        write("scaling_min_freq", low)
+        write("scaling_max_freq", high if mhz is None else mhz * 1000)
+        if mhz is not None:
+            write("scaling_min_freq", mhz * 1000)
+            now = [int(environment.read(path(f"scaling_{end}_freq")) or 0) for end in ("min", "max")]
+            if any(not is_held(khz / 1000, mhz) or khz > mhz * 1050 for khz in now):
+                raise RuntimeError(f"CPU {cpu} was set to {mhz} MHz, but has a range of {now} kHz")
+
+
 # ---------------------------------------------------------------- the stages
 
 class Calibration:
@@ -138,7 +203,8 @@ class Calibration:
         self.args, self.server_cpus, self.generator_cpus = args, server_cpus, generator_cpus
         self.out = pathlib.Path(args.out)
         self.summary = {"schema_version": 1, "quick": args.quick, "server_cpus": server_cpus,
-                        "generator_cpus": generator_cpus, "threads": args.threads, "checks": [], "stages": {}}
+                        "generator_cpus": generator_cpus, "threads": args.threads, "clock_mhz": None, "checks": [], "stages": {}}
+        self.clock_is_set = False
 
     def save(self):
         (self.out / "summary.json").write_text(json.dumps(self.summary, indent=1) + "\n", encoding="utf-8")
@@ -176,8 +242,75 @@ class Calibration:
         analyze.write(result, self.out / name)
         return result["runs"]
 
+    def result(self, name, run_id):
+        return json.loads((self.out / name / "runs" / run_id / "result.json").read_text(encoding="utf-8"))
+
     def measured(self, name, run_id):
-        return json.loads((self.out / name / "runs" / run_id / "result.json").read_text(encoding="utf-8"))["loadgen"]
+        return self.result(name, run_id)["loadgen"]
+
+    def set_clock(self, mhz):
+        self.clock_is_set = True
+        self.summary["clock_mhz"] = None
+        fix_clock(self.server_cpus + self.generator_cpus, mhz)
+        self.summary["clock_mhz"] = mhz
+
+    def clock(self):
+        """Doesn't stop the sitting if it fails: the repeat check judges the machine"""
+        s, n, tried = self.sizes.clock, len(self.server_cpus), []
+        self.summary["stages"]["clock"] = stage = {"tried": []}
+        try:
+            for mhz in CLOCKS_MHZ:
+                # Not even set, let alone held, where it is only tried out
+                if not self.args.quick:
+                    self.set_clock(mhz)
+                name = f"clock-{mhz}"
+                runs = self.bundle(self.scenario(name, f"Does the machine hold {mhz} MHz?", [self.engine("kosh", n, name=f"kosh-{n}")],
+                                                 [s["rate"]], s, 1), name)
+                if self.args.quick:
+                    return True
+                lowest = lowest_clock(self.result(name, runs[0]["id"]), self.server_cpus, all_busy=True)
+                tried.append((mhz, is_held(lowest, mhz)))
+                stage["tried"].append({"mhz": mhz, "held": is_held(lowest, mhz), "lowest_mhz": lowest})
+                print(f"{mhz} MHz: " + ("held" if is_held(lowest, mhz) else f"fell to {lowest} MHz"), flush=True)
+                if is_held(lowest, mhz):
+                    break
+            self.set_clock(choose_clock(tried))
+        except Exception:
+            self.free_clock()
+            self.summary["clock_mhz"] = None
+            print("The clock can't be fixed: two minutes of full load instead, so that the first burst is over", flush=True)
+            self.bundle(self.scenario("clock-hot", "Is the laptop's first burst of speed over?", [self.engine("kosh", n, name=f"kosh-{n}")],
+                                      [s["rate"]], {**s, "duration_s": 2 * s["duration_s"]}, 1), "clock-hot")
+            raise
+        mhz = self.summary["clock_mhz"]
+        print("No clock was held: going on without a fixed one" if mhz is None else f"Every CPU runs at {mhz} MHz from now on", flush=True)
+        return True
+
+    def free_clock(self):
+        if self.clock_is_set:
+            try:
+                fix_clock(self.server_cpus + self.generator_cpus, None)
+            except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+                print(f"calibrate.py: the clock may still be fixed, until a restart: {error}", file=sys.stderr)
+
+    def check_clock(self, what, bundles):
+        """The runs of these bundles in which the clock fell"""
+        mhz = self.summary["clock_mhz"]
+        if mhz is None:
+            return []
+        fell, runs = [], 0
+        for bundle in bundles:
+            scenario = json.loads((self.out / bundle / "manifest.json").read_text(encoding="utf-8"))["scenario"]
+            cpus = {e["name"]: sorted(cpu_list(e["server_cpus"])) for e in scenario["engines"]}
+            for path in sorted((self.out / bundle).glob("runs/*/result.json")):
+                result = json.loads(path.read_text(encoding="utf-8"))
+                lowest = lowest_clock(result, cpus[result["engine"]], all_busy=False)
+                runs += 1
+                if not is_held(lowest, mhz):
+                    fell.append(f"{bundle}/{result['id']}: {lowest} MHz")
+        self.check(f"clock: {what}", not fell, f"held in {runs - len(fell)} of {runs} runs", f"within {CLOCK_WITHIN:.0%} of {mhz} MHz in all")
+        self.summary["clock_fell_in"] = self.summary.get("clock_fell_in", []) + fell
+        return fell
 
     def health(self):
         s = self.sizes.health
@@ -211,6 +344,7 @@ class Calibration:
                 ok, measured = repeat_check(p99s)
                 passed = self.check("repeat: p99 of 5 identical runs", ok, measured, f"all stated, within {REPEAT_SPREAD:.0%}")
         self.summary["stages"]["repeat"] = stage
+        self.check_clock("during the repeats", ["repeat-constant", "repeat-poisson"])
         return passed
 
     def whole_p99(self, name, run_id):
@@ -263,11 +397,19 @@ class Calibration:
                 self.engine("redis", n, name=f"redis-io{n}", rates=one, io_threads=n),
             ], one, self.sizes.baseline, 3)
         self.summary["stages"]["baseline"] = self.capacity("baseline", scenario, self.sizes.rounds, 45)
-        return True
+        return not self.check_clock("during the baseline", [f"baseline/{p.name}" for p in sorted((self.out / "baseline").glob("round-*"))])
 
     def run(self, stages):
-        """Returns the exit status"""
+        """Returns the exit status, with the clock free again"""
+        try:
+            return self.run_stages(stages)
+        finally:
+            self.free_clock()
+
+    def run_stages(self, stages):
         code = 0
+        if self.args.clock and "clock" not in stages:
+            self.set_clock(self.args.clock)
         for name in stages:
             print(f"\n==== {name} ({time.strftime('%H:%M:%S')})", flush=True)
             try:
@@ -301,10 +443,18 @@ def markdown(summary):
                          [(c["check"], c["limit"], c["measured"], "PASS" if c["passed"] else "**FAIL**") for c in summary["checks"]]))
     if summary.get("stopped_after"):
         out.append(f"Stopped after {summary['stopped_after']}: no capacity was measured.")
+    if summary.get("clock_fell_in"):
+        out.append("The clock fell in these runs, so their servers were slower than the others:\n\n"
+                   + "\n".join(f"- {r}" for r in summary["clock_fell_in"]))
     stages = summary["stages"]
     errors = [f"- {name}: {s['error']}" for name, s in stages.items() if "error" in s]
     if errors:
         out.append("Failed stages:\n\n" + "\n".join(errors))
+    if stages.get("clock", {}).get("tried"):
+        rows = [(f"{t['mhz']:,}", "held" if t["held"] else "fell", f"{t['lowest_mhz']:,}") for t in stages["clock"]["tried"]]
+        out += ["## Clock", table(["Clock tried, MHz", "Under the heaviest load", "Lowest, MHz"], rows, "rlr")]
+    if summary.get("clock_mhz"):
+        out.append(f"Every CPU ran at a fixed {summary['clock_mhz']:,} MHz.")
     if "constant" in stages.get("repeat", {}):
         rows = [(arrivals, " · ".join(map(duration, s["p99_with_generator_ns"])), " · ".join(map(duration, s["generator_late_p99_ns"])),
                  sum(p is not None for p in s["p99_ns"])) for arrivals, s in stages["repeat"].items() if arrivals != "error"]
@@ -345,6 +495,7 @@ def main():
     run.add_program_options(parser)
     parser.add_argument("--stages", default=",".join(STAGES), help="some of them, comma-separated")
     parser.add_argument("--threads", type=int, help="for the baseline, without the stage that chooses it")
+    parser.add_argument("--clock", type=int, metavar="MHZ", help="a fixed clock, without the stage that finds it")
     parser.add_argument("--server-cpus")
     parser.add_argument("--generator-cpus")
     parser.add_argument("--quick", action="store_true", help="tiny runs, to try out the script")

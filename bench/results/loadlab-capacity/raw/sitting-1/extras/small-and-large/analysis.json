@@ -1,0 +1,596 @@
+{
+ "schema_version": 1,
+ "target": {
+  "good_fraction": 0.99,
+  "max_error_fraction": 0.001,
+  "deadline_us": 5000
+ },
+ "scenario": {
+  "schema_version": 1,
+  "name": "small-and-large",
+  "question": "Do large values delay the small class's generator?",
+  "seed": 20261223,
+  "order_seed": null,
+  "deadline_us": 5000,
+  "warmup_s": 1,
+  "duration_s": 10,
+  "drain_s": 3,
+  "classes": [
+   {
+    "name": "small",
+    "share": 1,
+    "rate": null,
+    "connections": 64,
+    "threads": 4,
+    "keys": 100000,
+    "value_size": 64,
+    "set_ratio": 0.1,
+    "arrivals": "poisson",
+    "zipf_s": null,
+    "tag": null,
+    "shift_at_s": null,
+    "shift_by": null,
+    "judged": true
+   },
+   {
+    "name": "large",
+    "share": null,
+    "rate": 400,
+    "connections": 8,
+    "threads": 2,
+    "keys": 1000,
+    "value_size": 262144,
+    "set_ratio": 0,
+    "arrivals": "poisson",
+    "zipf_s": null,
+    "tag": "large",
+    "shift_at_s": null,
+    "shift_by": null,
+    "judged": false
+   }
+  ]
+ },
+ "environment": {
+  "schema_version": 1,
+  "started_utc": "2026-12-23T13:20:11Z",
+  "virtual_machine": null,
+  "kernel": "7.0.0-30-generic",
+  "os": "Ubuntu 26.04.1 LTS",
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "cpus_online": "0-1,3,6,8-17",
+  "fast_cores": "0-1,3,6",
+  "slow_cores": "8-17",
+  "smt": "off",
+  "turbo_off": "0",
+  "power_profile": "performance",
+  "governor": {
+   "0": "powersave",
+   "1": "powersave",
+   "3": "powersave",
+   "6": "powersave",
+   "9": "powersave",
+   "10": "powersave",
+   "11": "powersave",
+   "12": "powersave",
+   "13": "powersave",
+   "14": "powersave",
+   "15": "powersave"
+  },
+  "max_khz": {
+   "0": "4500000",
+   "1": "4500000",
+   "3": "4500000",
+   "6": "4500000",
+   "9": "3600000",
+   "10": "3600000",
+   "11": "3600000",
+   "12": "3600000",
+   "13": "3600000",
+   "14": "3600000",
+   "15": "3600000"
+  },
+  "on_mains_power": [
+   "1"
+  ],
+  "memory": "15776028 kB",
+  "load_average": "5.06 4.45 2.77 1/817 17329",
+  "clock_ticks_per_second": 100,
+  "git_commit": "f7aa9c264beae5f0809f325459077bd3cd5f36d0",
+  "uncommitted_changes": false,
+  "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "build_type": "RelWithDebInfo",
+  "build_flags": "-O2 -g -DNDEBUG",
+  "sanitizers": "",
+  "binaries": {
+   "kosh-loadgen": {
+    "version": "",
+    "sha256": "834fcf57bd8b7a98aa79bbb4ccf3620ac69bcab1f8139b626da0960f6af97623"
+   },
+   "kosh": {
+    "version": "kosh-server 4.0.0",
+    "sha256": "33b31aaabca36ed66feb71b559653935001081ad982bd30db39c00c6132aedcf"
+   }
+  },
+  "warnings": []
+ },
+ "warnings": [],
+ "bundles": [
+  "small-and-large"
+ ],
+ "engines": {
+  "kosh-4": {
+   "config": {
+    "name": "kosh-4",
+    "kind": "kosh",
+    "server_cpus": "0,1,3,6",
+    "generator_cpus": "9,10,11,12,13,14,15",
+    "instances": 1,
+    "flags": [],
+    "threads": 4,
+    "maxkeys": 2000000,
+    "routing_seed": null,
+    "io_threads": null
+   },
+   "ladder": [
+    {
+     "rate": 100000,
+     "state": "passes",
+     "repeats": 3,
+     "verdicts": {
+      "PASS": 3,
+      "FAIL": 0,
+      "INCONCLUSIVE": 0
+     },
+     "good_fraction": [
+      1.0,
+      1.0
+     ],
+     "busiest_thread": 0.35778175432320947,
+     "limits": [],
+     "largest_owner_share": 0.25640482494851424,
+     "classes": {
+      "small": {
+       "p50": {
+        "value_ns": 27391,
+        "low_ns": 27391,
+        "high_ns": 27519
+       },
+       "p99": {
+        "value_ns": 87551,
+        "low_ns": 86527,
+        "high_ns": 89087
+       },
+       "p99.9": {
+        "value_ns": 499711,
+        "low_ns": 428031,
+        "high_ns": 716799
+       }
+      },
+      "large": {
+       "p50": {
+        "value_ns": 143359,
+        "low_ns": 142335,
+        "high_ns": 143359
+       },
+       "p99": {
+        "value_ns": 303103,
+        "low_ns": 228351,
+        "high_ns": 348159
+       },
+       "p99.9": {
+        "value_ns": null,
+        "low_ns": null,
+        "high_ns": null
+       }
+      }
+     }
+    }
+   ],
+   "capacity": {
+    "lower": 100000,
+    "upper": null,
+    "notes": [
+     "nothing failed: the real limit is higher"
+    ],
+    "next_rates": [
+     125000
+    ]
+   }
+  }
+ },
+ "runs": [
+  {
+   "id": "001-kosh-4-100000-r1",
+   "engine": "kosh-4",
+   "rate": 100000,
+   "repeat": 1,
+   "directory": "001-kosh-4-100000-r1",
+   "verdict": "PASS",
+   "classes": {
+    "small": {
+     "offered": 100000,
+     "scheduled": 1000195,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 100019.5,
+     "good_rate": 100019.5,
+     "generator_late_p99_ns": 7967,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 1000195,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 27519,
+      "p90": 38143,
+      "p99": 89087,
+      "p99.9": 716799,
+      "p99.99": 2506751
+     },
+     "refusals": {},
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    },
+    "large": {
+     "offered": 400,
+     "scheduled": 3970,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 397.0,
+     "good_rate": 397.0,
+     "generator_late_p99_ns": 1895,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 3970,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 143359,
+      "p90": 163839,
+      "p99": 309247,
+      "p99.9": null,
+      "p99.99": null
+     },
+     "refusals": {
+      "p99.9": "too_few_samples",
+      "p99.99": "too_few_samples"
+     },
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    }
+   },
+   "limit": null,
+   "status": "ok",
+   "reason": "",
+   "good_fraction": 1.0,
+   "busiest_thread": 0.3555533811886059,
+   "owner_shares": [
+    0.24940276551927038,
+    0.24397764048249485,
+    0.2549691085613416,
+    0.2516504854368932
+   ],
+   "server_mhz": 1971,
+   "commands": {
+    "servers": [
+     [
+      "taskset",
+      "-c",
+      "0,1,3,6",
+      "/home/ubuntu/kosh/build/kosh-server",
+      "--port",
+      "41873",
+      "--maxkeys",
+      "2000000",
+      "--appendonly",
+      "no",
+      "--appendfilename",
+      "/tmp/kosh-loadlab-xigusbv6/0/appendonly.aof",
+      "--threads",
+      "4"
+     ]
+    ],
+    "generator": [
+     "taskset",
+     "-c",
+     "9,10,11,12,13,14,15",
+     "/home/ubuntu/kosh/build/kosh-loadgen",
+     "--ports",
+     "41873",
+     "--duration",
+     "10",
+     "--warmup",
+     "1",
+     "--drain",
+     "3",
+     "--seed",
+     "20261223",
+     "--deadline-us",
+     "5000",
+     "--class",
+     "small:rate=100000,conns=64,threads=4,keys=100000,size=64,set=0.1,arrivals=poisson,dist=uniform",
+     "--class",
+     "large:rate=400,conns=8,threads=2,keys=1000,size=262144,set=0,arrivals=poisson,dist=uniform,tag=large",
+     "--no-prefill",
+     "--json",
+     "/home/ubuntu/m6/extras/small-and-large/runs/001-kosh-4-100000-r1/loadgen.json"
+    ]
+   },
+   "bundle": "small-and-large"
+  },
+  {
+   "id": "002-kosh-4-100000-r2",
+   "engine": "kosh-4",
+   "rate": 100000,
+   "repeat": 2,
+   "directory": "002-kosh-4-100000-r2",
+   "verdict": "PASS",
+   "classes": {
+    "small": {
+     "offered": 100000,
+     "scheduled": 1000195,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 100019.5,
+     "good_rate": 100019.5,
+     "generator_late_p99_ns": 7839,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 1000195,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 27391,
+      "p90": 37887,
+      "p99": 86527,
+      "p99.9": 446463,
+      "p99.99": 1474559
+     },
+     "refusals": {},
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    },
+    "large": {
+     "offered": 400,
+     "scheduled": 3970,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 397.0,
+     "good_rate": 397.0,
+     "generator_late_p99_ns": 2575,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 3970,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 143359,
+      "p90": 164863,
+      "p99": 348159,
+      "p99.9": null,
+      "p99.99": null
+     },
+     "refusals": {
+      "p99.9": "too_few_samples",
+      "p99.99": "too_few_samples"
+     },
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    }
+   },
+   "limit": null,
+   "status": "ok",
+   "reason": "",
+   "good_fraction": 1.0,
+   "busiest_thread": 0.35554833772677286,
+   "owner_shares": [
+    0.2519175323058818,
+    0.24498789236653315,
+    0.2512123475230271,
+    0.2518822278045579
+   ],
+   "server_mhz": 1917,
+   "commands": {
+    "servers": [
+     [
+      "taskset",
+      "-c",
+      "0,1,3,6",
+      "/home/ubuntu/kosh/build/kosh-server",
+      "--port",
+      "33959",
+      "--maxkeys",
+      "2000000",
+      "--appendonly",
+      "no",
+      "--appendfilename",
+      "/tmp/kosh-loadlab-bhmd8ws9/0/appendonly.aof",
+      "--threads",
+      "4"
+     ]
+    ],
+    "generator": [
+     "taskset",
+     "-c",
+     "9,10,11,12,13,14,15",
+     "/home/ubuntu/kosh/build/kosh-loadgen",
+     "--ports",
+     "33959",
+     "--duration",
+     "10",
+     "--warmup",
+     "1",
+     "--drain",
+     "3",
+     "--seed",
+     "20261223",
+     "--deadline-us",
+     "5000",
+     "--class",
+     "small:rate=100000,conns=64,threads=4,keys=100000,size=64,set=0.1,arrivals=poisson,dist=uniform",
+     "--class",
+     "large:rate=400,conns=8,threads=2,keys=1000,size=262144,set=0,arrivals=poisson,dist=uniform,tag=large",
+     "--no-prefill",
+     "--json",
+     "/home/ubuntu/m6/extras/small-and-large/runs/002-kosh-4-100000-r2/loadgen.json"
+    ]
+   },
+   "bundle": "small-and-large"
+  },
+  {
+   "id": "003-kosh-4-100000-r3",
+   "engine": "kosh-4",
+   "rate": 100000,
+   "repeat": 3,
+   "directory": "003-kosh-4-100000-r3",
+   "verdict": "PASS",
+   "classes": {
+    "small": {
+     "offered": 100000,
+     "scheduled": 1000195,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 100019.5,
+     "good_rate": 100019.5,
+     "generator_late_p99_ns": 7935,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 1000195,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 27391,
+      "p90": 37887,
+      "p99": 86527,
+      "p99.9": 428031,
+      "p99.99": 1392639
+     },
+     "refusals": {},
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    },
+    "large": {
+     "offered": 400,
+     "scheduled": 3970,
+     "good_fraction": 1.0,
+     "error_fraction": 0.0,
+     "sent_rate": 397.0,
+     "good_rate": 397.0,
+     "generator_late_p99_ns": 3135,
+     "generator_on_time": true,
+     "outcomes": {
+      "good": 3970,
+      "late": 0,
+      "wrong": 0,
+      "server_error": 0,
+      "never_sent": 0,
+      "no_reply": 0,
+      "connection_lost": 0
+     },
+     "percentiles_ns": {
+      "p50": 142335,
+      "p90": 162815,
+      "p99": 228351,
+      "p99.9": null,
+      "p99.99": null
+     },
+     "refusals": {
+      "p99.9": "too_few_samples",
+      "p99.99": "too_few_samples"
+     },
+     "met_target": true,
+     "verdict": "PASS",
+     "reason": ""
+    }
+   },
+   "limit": null,
+   "status": "ok",
+   "reason": "",
+   "good_fraction": 1.0,
+   "busiest_thread": 0.35778175432320947,
+   "owner_shares": [
+    0.24723923325865074,
+    0.25640482494851424,
+    0.25026365220539976,
+    0.24609228958743523
+   ],
+   "server_mhz": 1971,
+   "commands": {
+    "servers": [
+     [
+      "taskset",
+      "-c",
+      "0,1,3,6",
+      "/home/ubuntu/kosh/build/kosh-server",
+      "--port",
+      "54939",
+      "--maxkeys",
+      "2000000",
+      "--appendonly",
+      "no",
+      "--appendfilename",
+      "/tmp/kosh-loadlab-h_4stigt/0/appendonly.aof",
+      "--threads",
+      "4"
+     ]
+    ],
+    "generator": [
+     "taskset",
+     "-c",
+     "9,10,11,12,13,14,15",
+     "/home/ubuntu/kosh/build/kosh-loadgen",
+     "--ports",
+     "54939",
+     "--duration",
+     "10",
+     "--warmup",
+     "1",
+     "--drain",
+     "3",
+     "--seed",
+     "20261223",
+     "--deadline-us",
+     "5000",
+     "--class",
+     "small:rate=100000,conns=64,threads=4,keys=100000,size=64,set=0.1,arrivals=poisson,dist=uniform",
+     "--class",
+     "large:rate=400,conns=8,threads=2,keys=1000,size=262144,set=0,arrivals=poisson,dist=uniform,tag=large",
+     "--no-prefill",
+     "--json",
+     "/home/ubuntu/m6/extras/small-and-large/runs/003-kosh-4-100000-r3/loadgen.json"
+    ]
+   },
+   "bundle": "small-and-large"
+  }
+ ]
+}
