@@ -317,6 +317,29 @@ class RunTest(unittest.TestCase):
         self.assertEqual(len(kosh["counters_after"][0]["threads"]), 2)
         self.assertIn("--routing-seed", kosh["server_commands"][0])
 
+    def test_a_search_goes_on_from_what_it_has_seen(self):
+        raw = scenario(rates=[300], repeats=2, deadline_us=60_000_000)      # nothing can be too late
+        command = self.command(raw, "--max-rounds", "2")
+        command[1] = str(LOADLAB / "search.py")
+        done = subprocess.run(command, capture_output=True, text=True, timeout=120, env=self.environment)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("not settled after 2 rounds", done.stderr)
+        self.assertIn("round 2: kosh at 450", done.stdout, "300 passed, so it goes higher")
+        self.assertIn("round-2/001-kosh-450-r1", (self.out / "report.md").read_text(encoding="utf-8"))
+        self.assertEqual(self.ours(), [])
+
+    def test_a_signal_stops_a_search(self):
+        command = self.command(scenario(duration_s=60))
+        command[1] = str(LOADLAB / "search.py")
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=self.environment)
+        self.addCleanup(process.stdout.close)
+        self.addCleanup(process.kill)
+        self.wait_until(lambda: self.ours("kosh-loadgen") and list(self.out.glob("*/runs/*/info-before-1.txt")), "the load began")
+        process.send_signal(signal.SIGINT)
+        self.assertEqual(process.wait(timeout=30), 130)
+        self.assertEqual(self.ours(), [])
+        self.assertFalse((self.out / "round-2").exists())
+
     def test_a_server_that_does_not_start_costs_only_its_own_run(self):
         raw = scenario()
         raw["engines"].append({**raw["engines"][0], "name": "broken", "flags": ["--nonsense", "1"]})

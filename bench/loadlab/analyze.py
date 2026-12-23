@@ -304,7 +304,7 @@ def comparable(bundle):
     """What must be equal in bundles that are analysed together"""
     s, e = bundle["scenario"], bundle["environment"]
     return {
-        "scenario": {k: v for k, v in s.items() if k not in ("rates", "repeats", "engines", "question")},
+        "scenario": {k: v for k, v in s.items() if k not in ("rates", "repeats", "engines", "question", "order_seed")},
         "engines": {engine["name"]: {k: v for k, v in engine.items() if k != "rates"} for engine in s["engines"]},
         "checksums": {name: b["sha256"] for name, b in e["binaries"].items()},
         "machine": {k: e[k] for k in ("cpu", "kernel", "cpus_online", "smt", "turbo_off", "power_profile")},
@@ -358,6 +358,14 @@ def analyze(paths):
     }
 
 
+def write(result, out):
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "analysis.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    (out / "report.md").write_text(report.markdown(result), encoding="utf-8")
+    for theme in report.THEMES:
+        (out / f"capacity-{theme}.svg").write_text(report.chart(result, theme), encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Analyses what run.py wrote.")
     parser.add_argument("bundles", nargs="+")
@@ -369,11 +377,7 @@ def main():
         print(f"analyze.py: {error}", file=sys.stderr)
         return 2
     out = pathlib.Path(args.out or args.bundles[0])
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "analysis.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
-    (out / "report.md").write_text(report.markdown(result), encoding="utf-8")
-    for theme in report.THEMES:
-        (out / f"capacity-{theme}.svg").write_text(report.chart(result, theme), encoding="utf-8")
+    write(result, out)
     print(report.capacity_table(result))
     print(f"\n{out / 'report.md'}")
     return 0

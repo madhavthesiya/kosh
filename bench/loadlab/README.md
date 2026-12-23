@@ -2,7 +2,12 @@
 
 How much traffic can a server take while 99% of requests still finish within a deadline? `redis-benchmark` can't say: it waits for each reply before sending more, so a slow server gets less load. LoadLab sends requests on a schedule ([`kosh-loadgen`](../loadgen.cpp)), at rising rates, to Kosh and to Redis in the same way, and keeps the evidence for every run.
 
-`run.py` makes the runs, and `analyze.py` turns them into a report. The studies come next.
+| Program | What it does |
+|---|---|
+| `run.py` | Makes the runs of a scenario and keeps the evidence |
+| `analyze.py` | Turns runs into verdicts, capacity bounds and a report |
+| `search.py` | Finds the capacity by itself: runs, analyses, and chooses the next rates |
+| `calibrate.py` | Before a study: is this machine steady today, and how many server threads can the generator load? |
 
 ## Run a scenario
 
@@ -64,6 +69,8 @@ A late generator can only make a server look worse, because latency counts from 
 
 **Capacity is two numbers, never one:** the highest rate at which every repeat passed, and the lowest at which at least two of three failed. The limit is somewhere between them, and the report suggests the next rate to try. `analyze.py FIRST SECOND` adds those runs to the first ones, if programs, machine and scenario are the same.
 
+`search.py SCENARIO --out DIR` does that by itself. It runs the scenario's rates once, then the middle between the highest pass and the first rate above it that didn't pass, until the two are within 10%. Then it repeats both. All engines take part in every round, so none is measured only on a cool or a hot machine.
+
 "The offered rate was really sent" allows 1%, or 3 standard deviations where random arrivals make that more. In 3 s at 50 requests/s, chance alone gives 150 ± 12 requests.
 
 ## Decisions
@@ -77,5 +84,7 @@ A late generator can only make a server look worse, because latency counts from 
 
 - **p99s are never averaged.** The report adds up the histograms of the repeats and shows the lowest and highest single run next to the result.
 - **N/A stays N/A.** If the generator couldn't state a percentile for one of the repeats, the report has none for that rate.
+- **A bad day gives no results.** `calibrate.py` stops before measuring any capacity if the machine freezes, or if five identical runs have p99s more than 10% apart.
+- **The generator must be shown not to matter.** The studies use the most server threads for which 6 generator threads and 3 find the same limit.
 
-Tests: [`tests/`](tests), part of `ctest`. `tests/mutation/loadlab_runner_bugs.py` plants 18 bugs in the runner and `loadlab_analyzer_bugs.py` 29 in the analysis; all are caught.
+Tests: [`tests/`](tests), part of `ctest`. `tests/mutation/loadlab_runner_bugs.py` plants 18 bugs in the runner and `loadlab_analyzer_bugs.py` 45 in the analysis, the search and the calibration; all are caught.

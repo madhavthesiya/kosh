@@ -18,7 +18,8 @@ Usage:
   run.py scenarios/smoke.json --out DIR [--build build] [--redis redis-server]
   run.py FILE --out DIR --engines kosh-4 --rates 220000,240000     a closer look at part of it
 
-Exit status: 0 every run is ok, 1 some aren't, 2 nothing was started, 130 interrupted.
+Exit status: 0 every run is ok, 1 some aren't, 2 nothing was started, 3 a process
+couldn't be stopped, 130 interrupted.
 Linux only; Python's standard library only.
 """
 
@@ -41,6 +42,7 @@ import manifest
 from benchlib import REPO_ROOT, cpu_list, describe_exit, pinned
 
 RESULT_SCHEMA_VERSION = 1
+ALLOWED_CPUS = os.sched_getaffinity(0)      # before this program restricts itself
 
 
 class Interrupted(BaseException):
@@ -220,7 +222,7 @@ def prepare_output(path):
     out = pathlib.Path(path).resolve()
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise manifest.ManifestError(f"{out} isn't an empty directory: results are never overwritten")
-    (out / "runs").mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)
     return out
 
 
@@ -231,35 +233,24 @@ def on_signal(number, frame):
     raise Interrupted()
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Runs a LoadLab scenario.")
-    parser.add_argument("scenario")
-    parser.add_argument("--out", help="a new or empty directory for the results")
-    parser.add_argument("--dry-run", action="store_true", help="check the scenario, print the plan, start nothing")
+def add_program_options(parser):
     parser.add_argument("--build", default=str(REPO_ROOT / "build"), help="where kosh-server and kosh-loadgen are")
     parser.add_argument("--redis", default="redis-server", help="the redis-server to use")
-    parser.add_argument("--engines", help="only these, comma-separated")
-    parser.add_argument("--rates", help="these rates instead of the file's, comma-separated")
-    args = parser.parse_args()
 
+
+def run_bundle(scenario, out, build, redis):
+    """Runs a checked scenario into the directory `out`. Returns the exit status."""
     try:
-        scenario = manifest.load(args.scenario)
-        if args.engines or args.rates:
-            scenario = narrowed(scenario, args.engines, args.rates)
         runs = manifest.plan(scenario)
-        if args.dry_run:
-            print(describe_plan(scenario, runs))
-            return 0
-        if not args.out:
-            raise manifest.ManifestError("--out is needed, unless it is a --dry-run")
-        binaries = find_binaries(scenario, args.build, args.redis)
+        binaries = find_binaries(scenario, build, redis)
         used = set()
         for e in scenario["engines"]:
             used |= cpu_list(e["server_cpus"]) | cpu_list(e["generator_cpus"])
         missing = used - environment.online_cpus()
         if missing:
             raise manifest.ManifestError(f"this machine has no CPU {', '.join(map(str, sorted(missing)))} online")
-        out = prepare_output(args.out)
+        out = prepare_output(out)
+        (out / "runs").mkdir()
     except manifest.ManifestError as error:
         print(f"run.py: {error}", file=sys.stderr)
         return 2
@@ -269,14 +260,14 @@ def main():
     by_name = {e["name"]: e for e in scenario["engines"]}
     counts = {}
     try:
-        about = environment.describe(binaries, args.build, sorted(used))
+        about = environment.describe(binaries, build, sorted(used))
         about["warnings"] = environment.warnings(scenario, about)
         write_json(out / "environment.json", about)
         write_json(out / "manifest.json", {"schema_version": 1, "scenario": scenario, "runs": runs})
         for warning in about["warnings"]:
             print(f"WARNING: {warning}", flush=True)
         # The runner stays off the CPUs being measured, if any are left
-        spare = os.sched_getaffinity(0) - used
+        spare = ALLOWED_CPUS - used
         if spare:
             os.sched_setaffinity(0, spare)
         for i, planned in enumerate(runs):
@@ -291,9 +282,33 @@ def main():
         return 130
     except engines.CleanupFailed as error:
         print(f"run.py: stopping here, as the machine isn't clean any more: {error}", file=sys.stderr)
-        return 1
+        return 3
     print(", ".join(f"{n} {status}" for status, n in sorted(counts.items())), "-", out)
     return 0 if set(counts) == {"ok"} else 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Runs a LoadLab scenario.")
+    parser.add_argument("scenario")
+    parser.add_argument("--out", help="a new or empty directory for the results")
+    parser.add_argument("--dry-run", action="store_true", help="check the scenario, print the plan, start nothing")
+    add_program_options(parser)
+    parser.add_argument("--engines", help="only these, comma-separated")
+    parser.add_argument("--rates", help="these rates instead of the file's, comma-separated")
+    args = parser.parse_args()
+    try:
+        scenario = manifest.load(args.scenario)
+        if args.engines or args.rates:
+            scenario = narrowed(scenario, args.engines, args.rates)
+        if not args.out and not args.dry_run:
+            raise manifest.ManifestError("--out is needed, unless it is a --dry-run")
+    except manifest.ManifestError as error:
+        print(f"run.py: {error}", file=sys.stderr)
+        return 2
+    if args.dry_run:
+        print(describe_plan(scenario, manifest.plan(scenario)))
+        return 0
+    return run_bundle(scenario, args.out, args.build, args.redis)
 
 
 if __name__ == "__main__":

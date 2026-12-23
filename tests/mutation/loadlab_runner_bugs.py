@@ -45,15 +45,15 @@ BUGS = [
     ("CPU time isn't sampled during the load", "run.py", '+ scenario["drain_s"] + 60, sample)', '+ scenario["drain_s"] + 60)', EVIDENCE),
     ("results overwrite older ones", "run.py", "if out.exists() and (not out.is_dir() or any(out.iterdir())):",
      "if False:", "RunTest.test_results_are_never_overwritten"),
-    ("a dry run runs", "run.py", "        if args.dry_run:\n            print(describe_plan(scenario, runs))\n            return 0\n",
-     "        if args.dry_run:\n            print(describe_plan(scenario, runs))\n", "RunTest.test_a_dry_run_starts_and_writes_nothing"),
+    ("a dry run runs", "run.py", "        print(describe_plan(scenario, manifest.plan(scenario)))\n        return 0\n",
+     "        print(describe_plan(scenario, manifest.plan(scenario)))\n", "RunTest.test_a_dry_run_starts_and_writes_nothing"),
     ("unknown fields are ignored", "manifest.py", "        if name not in table:\n", "        if False:\n",
      "ManifestTest.test_a_bad_field_is_refused_by_name"),
     ("room for the keys on average is enough", "manifest.py", 'e["maxkeys"] < keys * e["threads"]', 'e["maxkeys"] < keys',
      "ManifestTest.test_a_bad_engine_is_refused"),
     ("runs aren't shuffled", "manifest.py", "        order.shuffle(block)\n", "",
      "PlanTest.test_each_repeat_runs_everything_once_in_an_order_the_seed_decides"),
-    ("the seed isn't used", "manifest.py", 'random.Random(scenario["seed"])', "random.Random()",
+    ("the seed isn't used", "manifest.py", 'random.Random(scenario["seed"] if scenario["order_seed"] is None else scenario["order_seed"])', "random.Random()",
      "PlanTest.test_each_repeat_runs_everything_once_in_an_order_the_seed_decides"),
 ]
 

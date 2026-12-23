@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Plants bugs in the LoadLab analysis and checks that its tests notice.
+"""Plants bugs in the LoadLab analysis, search and calibration, and checks that
+their tests notice.
 
 Each bug goes into a copy of bench/, never into the working tree. The
 unmodified copy must pass first.
@@ -51,16 +52,38 @@ BUGS = [
      'seconds = (result["cpu_samples"][-1]["t_ns"] - result["cpu_samples"][0]["t_ns"]) / 1e9'),
     ("a thread's forwarded commands count as its own", "analyze.py", '- (a["forwarded_out"] - b["forwarded_out"])', ""),
     ("bundles from different programs are mixed", "analyze.py", "if seen[part].setdefault(name, value) != value:", "if False:"),
-    ("bundles with different seeds are mixed", "analyze.py", 'if k not in ("rates", "repeats", "engines", "question")}',
-     'if k not in ("rates", "repeats", "engines", "question", "seed")}'),
+    ("bundles with different seeds are mixed", "analyze.py", 'if k not in ("rates", "repeats", "engines", "question", "order_seed")}',
+     'if k not in ("rates", "repeats", "engines", "question", "order_seed", "seed")}'),
     ("the warnings aren't shown", "report.py", '    if a["warnings"]:\n', "    if False:\n"),
+    # The search and the calibration
+    ("the search stops at bounds 25% apart", "search.py", "BOUNDS_WITHIN = 1.1 ", "BOUNDS_WITHIN = 1.25 "),
+    ("the bounds aren't repeated", "search.py", "if done[rate] < repeats]", "if False]"),
+    ("only the lower bound is repeated", "search.py", "for rate in (lower, wall) if", "for rate in (lower,) if"),
+    ("a pass above a failure counts", "search.py", ' and step["rate"] < min(fails, default=float("inf"))]', "]"),
+    ("the search climbs past the generator's limit", "search.py", 'and step["state"] != "passes"), default=None)', 'and step["state"] == "fails"), default=None)'),
+    ("a broken engine is tried forever", "search.py", 'if not any(step["good_fraction"] for step in ladder):', "if False:"),
+    ("every round has the same order", "search.py", 'order_seed=scenario["seed"] + number', 'order_seed=scenario["seed"]'),
+    ("every round has other traffic", "search.py", 'order_seed=scenario["seed"] + number', 'seed=scenario["seed"] + number'),
+    ("a capacity without a limit agrees with any", "calibrate.py", "    if None in (full[\"lower\"], full[\"upper\"], half[\"lower\"], half[\"upper\"]):\n        return False\n", '    if None in (full["upper"], half["upper"]):\n        return True\n'),
+    ("the fewest threads are chosen", "calibrate.py", "    for n in sorted(tried, reverse=True):\n        full, half", "    for n in sorted(tried):\n        full, half"),
+    ("a p99 that couldn't be stated is ignored", "calibrate.py", '        return False, f"stated in', '        return True, f"stated in'),
+    ("repeats may be 20% apart", "calibrate.py", "REPEAT_SPREAD = 0.10", "REPEAT_SPREAD = 0.20"),
+    ("a bad day is measured anyway", "calibrate.py", 'if name in ("health", "repeat") and not self.args.quick:', "if False:"),
+    ("an interrupted calibration goes on", "calibrate.py", "                self.save()\n                return 130\n", "                self.save()\n                continue\n"),
+    ("the generator gets the very slow cores", "calibrate.py", "    slow = [c for c in slow if int(about[\"max_khz\"].get(c) or 0) == top]\n", ""),
+    ("one-CPU engines run on different CPUs", "calibrate.py", "self.server_cpus[-cpus:])", "self.server_cpus[-cpus:] if kind == 'kosh' else self.server_cpus[:cpus])"),
 ]
 
 
 def tests_pass(bench):
-    return subprocess.run([sys.executable, str(REPO / "bench/loadlab/tests/test_analyze.py")],
-                          env={**os.environ, "LOADLAB": str(bench / "loadlab"), "PYTHONDONTWRITEBYTECODE": "1"},
-                          capture_output=True, timeout=120).returncode == 0
+    def passes(test):
+        try:
+            return subprocess.run([sys.executable, str(REPO / "bench/loadlab/tests" / test)],
+                                  env={**os.environ, "LOADLAB": str(bench / "loadlab"), "PYTHONDONTWRITEBYTECODE": "1"},
+                                  capture_output=True, timeout=60).returncode == 0
+        except subprocess.TimeoutExpired:
+            return False
+    return passes("test_analyze.py") and passes("test_search.py")
 
 
 def main():

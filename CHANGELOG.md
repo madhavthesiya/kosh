@@ -41,6 +41,11 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
 - `bench/loadlab/analyze.py` turns those runs into a report: the highest rate at
   which every repeat met the target and the lowest at which it was missed. A run
   in which the load generator itself was late can't count as a failure.
+- `bench/loadlab/search.py` finds those two rates by itself: it closes in on them
+  round by round, then repeats both. `bench/loadlab/calibrate.py` first checks
+  that the machine is steady enough and how many server threads the generator can
+  load, with pass marks fixed beforehand. If a check fails, it measures no
+  capacity.
 - `kosh-loadgen --prefill-only` writes the keys and stops, and its JSON says when
   the measured part began (`measured_from_ns`).
 - On Linux the event loops' threads are named `kosh-loop-1` and up, for `top -H`
