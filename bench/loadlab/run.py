@@ -125,10 +125,13 @@ def one_run(scenario, engine, planned, binaries, directory):
             threads = servers.threads()
             samples = []
             server_cpus = sorted(cpu_list(engine["server_cpus"]))
+            all_cpus = server_cpus + sorted(cpu_list(engine["generator_cpus"]))
 
             def sample():
+                clocks = engines.clocks_mhz(all_cpus)
+                server = [clocks[str(c)] for c in server_cpus if str(c) in clocks]
                 samples.append({"t_ns": time.monotonic_ns(), "ticks": servers.cpu_ticks(),
-                                "mhz": engines.clock_mhz(server_cpus)})
+                                "mhz": round(sum(server) / len(server)) if server else None, "mhz_by_cpu": clocks})
 
             json_path = directory / "loadgen.json"
             argv += ["--no-prefill", "--json", str(json_path)]

@@ -1,0 +1,63 @@
+{
+ "schema_version": 1,
+ "started_utc": "2026-12-23T13:19:36Z",
+ "virtual_machine": null,
+ "kernel": "7.0.0-30-generic",
+ "os": "Ubuntu 26.04.1 LTS",
+ "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+ "cpus_online": "0-1,3,6,8-17",
+ "fast_cores": "0-1,3,6",
+ "slow_cores": "8-17",
+ "smt": "off",
+ "turbo_off": "0",
+ "power_profile": "performance",
+ "governor": {
+  "0": "powersave",
+  "1": "powersave",
+  "3": "powersave",
+  "6": "powersave",
+  "9": "powersave",
+  "10": "powersave",
+  "11": "powersave",
+  "12": "powersave",
+  "13": "powersave",
+  "14": "powersave",
+  "15": "powersave"
+ },
+ "max_khz": {
+  "0": "4500000",
+  "1": "4500000",
+  "3": "4500000",
+  "6": "4500000",
+  "9": "3600000",
+  "10": "3600000",
+  "11": "3600000",
+  "12": "3600000",
+  "13": "3600000",
+  "14": "3600000",
+  "15": "3600000"
+ },
+ "on_mains_power": [
+  "1"
+ ],
+ "memory": "15776028 kB",
+ "load_average": "4.62 4.30 2.66 2/818 17270",
+ "clock_ticks_per_second": 100,
+ "git_commit": "f7aa9c264beae5f0809f325459077bd3cd5f36d0",
+ "uncommitted_changes": false,
+ "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+ "build_type": "RelWithDebInfo",
+ "build_flags": "-O2 -g -DNDEBUG",
+ "sanitizers": "",
+ "binaries": {
+  "kosh-loadgen": {
+   "version": "",
+   "sha256": "834fcf57bd8b7a98aa79bbb4ccf3620ac69bcab1f8139b626da0960f6af97623"
+  },
+  "kosh": {
+   "version": "kosh-server 4.0.0",
+   "sha256": "33b31aaabca36ed66feb71b559653935001081ad982bd30db39c00c6132aedcf"
+  }
+ },
+ "warnings": []
+}

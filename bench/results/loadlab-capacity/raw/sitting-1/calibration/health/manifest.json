@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "scenario": {
+  "schema_version": 1,
+  "name": "health",
+  "question": "Does this machine freeze or get in the way today?",
+  "seed": 20261223,
+  "order_seed": null,
+  "deadline_us": 5000,
+  "warmup_s": 2,
+  "duration_s": 120,
+  "drain_s": 3,
+  "repeats": 1,
+  "rates": [
+   1000
+  ],
+  "classes": [
+   {
+    "name": "main",
+    "share": 1,
+    "rate": null,
+    "connections": 8,
+    "threads": 1,
+    "keys": 100000,
+    "value_size": 64,
+    "set_ratio": 0.1,
+    "arrivals": "constant",
+    "zipf_s": null,
+    "tag": null,
+    "shift_at_s": null,
+    "shift_by": null,
+    "judged": true
+   }
+  ],
+  "engines": [
+   {
+    "name": "kosh-1",
+    "kind": "kosh",
+    "server_cpus": "6",
+    "generator_cpus": "9,10,11,12,13,14,15",
+    "instances": 1,
+    "rates": [
+     1000
+    ],
+    "flags": [],
+    "threads": 1,
+    "maxkeys": 2000000,
+    "routing_seed": null,
+    "io_threads": null
+   }
+  ]
+ },
+ "runs": [
+  {
+   "id": "001-kosh-1-1000-r1",
+   "engine": "kosh-1",
+   "rate": 1000,
+   "repeat": 1
+  }
+ ]
+}

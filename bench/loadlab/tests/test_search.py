@@ -126,6 +126,103 @@ class CalibrationTest(unittest.TestCase):
         self.assertEqual(calibrate.layout(about), ([0, 1, 3, 6], [9, 10, 11, 12, 13, 14, 15]))
         self.assertIsNone(calibrate.layout({**about, "fast_cores": None}))
 
+    def result(self, clocks, before=(), after=()):
+        """A run of len(clocks) seconds with these clocks per CPU"""
+        rows = [*before, *clocks, *after]
+        return {"loadgen": {"measured_from_ns": len(before) * 10**9, "duration_s": len(clocks)},
+                "cpu_samples": [{"t_ns": i * 10**9, "mhz_by_cpu": {str(c): mhz for c, mhz in enumerate(row)}} for i, row in enumerate(rows)]}
+
+    def test_a_clock_that_falls_is_seen(self):
+        steady, dip, idle = [1800, 1800], [400, 400], [1800, 400]
+        rest = {"before": [dip], "after": [dip, dip]}       # outside the measured seconds
+        lowest = calibrate.lowest_clock
+        self.assertEqual(lowest(self.result([steady] * 5, **rest), [0, 1], True), 1800)
+        self.assertEqual(lowest(self.result([steady, dip, steady], **rest), [0, 1], False), 400)
+        self.assertEqual(lowest(self.result([steady, idle, steady], **rest), [0, 1], True), 400)
+        self.assertEqual(lowest(self.result([steady, idle, steady], **rest), [0, 1], False), 1800, "one CPU at rest is no fall")
+        with self.assertRaises(RuntimeError):
+            lowest(self.result([[], []]), [0, 1], True)
+        self.assertTrue(calibrate.is_held(1710, 1800))
+        self.assertFalse(calibrate.is_held(1700, 1800))
+
+    def test_the_clock_is_one_step_below_the_highest_that_held(self):
+        self.assertEqual(calibrate.choose_clock([(2000, True)]), 1800)
+        self.assertEqual(calibrate.choose_clock([(2000, False), (1800, False), (1600, True)]), 1400)
+        self.assertEqual(calibrate.choose_clock([(2000, False), (1200, True)]), 1200)
+        self.assertIsNone(calibrate.choose_clock([(2000, False), (1200, False)]))
+
+    def test_the_clock_is_set_and_freed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            sudo = tmp / "sudo"
+            sudo.write_text('#!/bin/sh\nshift; exec "$@"\n')
+            sudo.chmod(0o755)
+            cpu = tmp / "cpu3" / "cpufreq"
+            cpu.mkdir(parents=True)
+            for name, khz in (("cpuinfo_min", 400000), ("cpuinfo_max", 4500000), ("scaling_min", 400000), ("scaling_max", 4500000)):
+                (cpu / f"{name}_freq").write_text(str(khz))
+
+            def scaling():
+                return [int((cpu / f"scaling_{end}_freq").read_text()) for end in ("min", "max")]
+            path = os.environ["PATH"]
+            os.environ["PATH"] = f"{tmp}:{path}"
+            try:
+                calibrate.fix_clock([3], 1800, tmp)
+                self.assertEqual(scaling(), [1800000, 1800000])
+                calibrate.fix_clock([3], None, tmp)
+                self.assertEqual(scaling(), [400000, 4500000])
+                with self.assertRaises(RuntimeError):
+                    calibrate.fix_clock([4], 1800, tmp)
+                sudo.write_text("#!/bin/sh\ncat > /dev/null\n")      # says yes and does nothing
+                with self.assertRaises(RuntimeError):
+                    calibrate.fix_clock([3], 1800, tmp)
+            finally:
+                os.environ["PATH"] = path
+
+    def test_the_clock_is_free_again_however_it_ends(self):
+        for ending in (None, RuntimeError("x"), calibrate.run.Interrupted()):
+            with tempfile.TemporaryDirectory() as out:
+                c = calibrate.Calibration(argparse.Namespace(out=out, quick=False, threads=None, clock=1800), [0], [1])
+                calls = []
+
+                def health():
+                    if ending:
+                        raise ending
+                    return True
+                c.health = health
+                original, calibrate.fix_clock = calibrate.fix_clock, lambda cpus, mhz: calls.append((cpus, mhz))
+                try:
+                    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                        c.run(["health"])
+                finally:
+                    calibrate.fix_clock = original
+                self.assertEqual(calls, [([0, 1], 1800), ([0, 1], None)])
+
+    def test_the_clock_stage(self):
+        """Machines that hold up to a certain clock, and one whose clock can't be set"""
+        def stage(holds, can_set=True):
+            with tempfile.TemporaryDirectory() as out:
+                c = calibrate.Calibration(argparse.Namespace(out=out, quick=False, threads=None, clock=None), [0, 1, 2, 3], list(range(9, 16)))
+                now, bundles = [], []
+
+                def fix(cpus, mhz):
+                    if not can_set and mhz is not None:
+                        raise RuntimeError("no")
+                    now.append(mhz)
+                c.bundle = lambda scenario, name: bundles.append((name, scenario["duration_s"])) or [{"id": name}]
+                c.result = lambda name, _: self.result([[now[-1] if now[-1] <= holds else 600] * 4] * 3, after=[[400] * 4] * 2)
+                original, calibrate.fix_clock = calibrate.fix_clock, fix
+                try:
+                    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                        code = c.run(["clock"])
+                finally:
+                    calibrate.fix_clock = original
+                return c.summary["clock_mhz"], code, now, bundles
+        self.assertEqual(stage(5000)[:3], (1800, 0, [2000, 1800, None]))
+        self.assertEqual(stage(1650)[:3], (1400, 0, [2000, 1800, 1600, 1400, None]))
+        self.assertEqual(stage(700)[:2], (None, 0))
+        self.assertEqual(stage(5000, can_set=False), (None, 1, [None, None], [("clock-hot", 120)]), "hot instead of fixed")
+
     def test_repeats_must_be_stated_and_close(self):
         self.assertTrue(calibrate.repeat_check([50_000, 52_000, 55_000])[0])
         self.assertFalse(calibrate.repeat_check([50_000, 52_000, 55_100])[0])
@@ -150,7 +247,7 @@ class CalibrationTest(unittest.TestCase):
     def stages(self, results, quick=False):
         """The stages that ran, the exit status and the page, if each stage ends as `results` says"""
         with tempfile.TemporaryDirectory() as out:
-            c = calibrate.Calibration(argparse.Namespace(out=out, quick=quick, threads=None), [0, 1], [2])
+            c = calibrate.Calibration(argparse.Namespace(out=out, quick=quick, threads=None, clock=None), [0, 1], [2])
             ran = []
 
             def stage(name):
@@ -169,27 +266,29 @@ class CalibrationTest(unittest.TestCase):
     def test_no_capacity_is_measured_on_a_bad_day(self):
         self.assertEqual(self.stages({})[:2], (list(calibrate.STAGES), 0))
         for bad in (False, RuntimeError("a server died")):
-            for name, expected in (("health", ["health"]), ("repeat", ["health", "repeat"])):
+            for name, expected in (("health", ["clock", "health"]), ("repeat", ["clock", "health", "repeat"])):
                 ran, code, page = self.stages({name: bad})
                 self.assertEqual((ran, code), (expected, 1))
                 self.assertIn("no capacity was measured", page)
 
     def test_a_stage_that_breaks_leaves_the_others_running(self):
-        ran, code, page = self.stages({"threads": RuntimeError("a server died")})
-        self.assertEqual((ran, code), (list(calibrate.STAGES), 1))
-        self.assertIn("a server died", page)
+        for name in ("clock", "threads"):
+            ran, code, page = self.stages({name: RuntimeError("a server died")})
+            self.assertEqual((ran, code), (list(calibrate.STAGES), 1))
+            self.assertIn("a server died", page)
 
     def test_an_interrupt_ends_it(self):
         ran, code, _ = self.stages({"repeat": calibrate.run.Interrupted()})
-        self.assertEqual((ran, code), (["health", "repeat"], 130))
+        self.assertEqual((ran, code), (["clock", "health", "repeat"], 130))
 
     def test_every_scenario_it_makes_is_valid(self):
-        args = argparse.Namespace(out="unused", quick=False, threads=None, build="", redis="")
+        args = argparse.Namespace(out="unused", quick=False, threads=None, clock=None, build="", redis="")
         c = calibrate.Calibration(args, [0, 1, 3, 6], [9, 10, 11, 12, 13, 14, 15])
         made = []
         c.capacity = lambda name, scenario, *_: made.append(scenario) or {
             e["name"]: {**bounds(100_000, 110_000), "settled": True} for e in scenario["engines"]}
         c.save = lambda: None
+        c.check_clock = lambda *_: []
         with contextlib.redirect_stdout(io.StringIO()):
             c.threads()
             c.baseline()

@@ -84,7 +84,8 @@ A late generator can only make a server look worse, because latency counts from 
 
 - **p99s are never averaged.** The report adds up the histograms of the repeats and shows the lowest and highest single run next to the result.
 - **N/A stays N/A.** If the generator couldn't state a percentile for one of the repeats, the report has none for that rate.
+- **A fixed clock.** A laptop's first seconds are more than twice as fast as what it can keep up, and how long they last depends on the run before. `calibrate.py` finds a clock the machine holds under full load and fixes every core to it.
 - **A bad day gives no results.** `calibrate.py` stops before measuring any capacity if the machine freezes, or if five identical runs have p99s more than 10% apart.
 - **The generator must be shown not to matter.** The studies use the most server threads for which 6 generator threads and 3 find the same limit.
 
-Tests: [`tests/`](tests), part of `ctest`. `tests/mutation/loadlab_runner_bugs.py` plants 18 bugs in the runner and `loadlab_analyzer_bugs.py` 45 in the analysis, the search and the calibration; all are caught.
+Tests: [`tests/`](tests), part of `ctest`. `tests/mutation/loadlab_runner_bugs.py` plants 18 bugs in the runner and `loadlab_analyzer_bugs.py` 55 in the analysis, the search and the calibration; all are caught.
