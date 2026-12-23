@@ -20,6 +20,7 @@ import unittest
 LOADLAB = pathlib.Path(os.environ.get("LOADLAB", pathlib.Path(__file__).resolve().parents[1]))
 sys.path[:0] = [str(LOADLAB), str(LOADLAB.parent)]
 
+import analyze
 import engines
 import environment
 import manifest
@@ -289,6 +290,27 @@ class RunTest(unittest.TestCase):
         self.assertEqual(done.returncode, 2)
         self.assertIn("never overwritten", done.stderr)
         self.assertEqual([p.name for p in self.out.iterdir()], ["precious"])
+
+    def test_the_thread_with_the_only_key_did_all_the_work(self):
+        """What the real server counts, not what its documentation says it does"""
+        raw = scenario()
+        raw["classes"][0].update(keys=1, connections=8)     # dealt to both threads
+        raw["engines"][0].update(threads=2, routing_seed="0123456789abcdef" * 2)
+        done = self.run_it(raw)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        result = json.loads(next(self.out.glob("runs/*/result.json")).read_text())
+        self.assertGreater(sum(t["forwarded_out"] for t in result["counters_after"][0]["threads"]), 50)
+        shares = analyze.key_owner_shares(result)
+        self.assertGreater(max(shares), 0.99)       # the INFO before it may be the other thread's
+        self.assertLessEqual(max(shares), 1)
+
+    def test_a_program_keeps_the_name_it_is_called_by(self):
+        """Ubuntu's redis-server is a link to redis-check-rdb, which decides by its name what it is"""
+        link = self.dir / "link" / "redis-server"
+        link.parent.mkdir()
+        link.symlink_to(sys.executable)
+        wanted = {"engines": [{"kind": "redis"}]}
+        self.assertEqual(runner.find_binaries(wanted, BUILD, str(link))["redis"], link)
 
     def test_both_engines_leave_the_same_evidence(self):
         raw = scenario(warmup_s=1, duration_s=2)

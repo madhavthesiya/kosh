@@ -211,7 +211,9 @@ def find_binaries(scenario, build, redis):
     for name, path in found.items():
         if path is None:
             raise manifest.ManifestError(f"no program at {wanted[name]} (see --build and --redis)")
-    return {name: pathlib.Path(path).resolve() for name, path in found.items()}
+    # Links stay as they are: Ubuntu's redis-server is one to redis-check-rdb, which
+    # goes by the name it is called with
+    return {name: pathlib.Path(path).absolute() for name, path in found.items()}
 
 
 def describe_plan(scenario, runs):

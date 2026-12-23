@@ -333,8 +333,8 @@ class MergeTest(BundleTest):
 class ShareTest(unittest.TestCase):
     def test_the_owner_of_a_key_is_the_thread_that_ran_it(self):
         zero = {"commands": 10, "forwarded_out": 10, "ran_for_others": 10}
-        # Thread 0 got 100 commands and passed 60 on; thread 1 got 50, kept 30, ran the 60
-        after = [{"commands": 110, "forwarded_out": 70, "ran_for_others": 30}, {"commands": 60, "forwarded_out": 30, "ran_for_others": 70}]
+        # Thread 0's clients sent 100, of which it passed 60 on; thread 1's sent 50, and it passed 20 on
+        after = [{"commands": 70, "forwarded_out": 70, "ran_for_others": 30}, {"commands": 100, "forwarded_out": 30, "ran_for_others": 70}]
         shares = analyze.key_owner_shares({"counters_before": [{"threads": [zero, zero]}], "counters_after": [{"threads": after}]})
         self.assertEqual(shares, [60 / 150, 90 / 150])
 

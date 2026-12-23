@@ -50,7 +50,7 @@ BUGS = [
     ("99.996% is printed as 100%", "report.py", "math.floor(fraction * 10000) / 100", "fraction * 100"),
     ("CPU time is divided by the whole run", "analyze.py", 'seconds = (last["t_ns"] - first["t_ns"]) / 1e9',
      'seconds = (result["cpu_samples"][-1]["t_ns"] - result["cpu_samples"][0]["t_ns"]) / 1e9'),
-    ("a thread's forwarded commands count as its own", "analyze.py", '- (a["forwarded_out"] - b["forwarded_out"])', ""),
+    ("commands from other threads count twice", "analyze.py", 'done = [a["commands"] - b["commands"] for', 'done = [a["commands"] - b["commands"] + a["ran_for_others"] - a["forwarded_out"] for'),
     ("bundles from different programs are mixed", "analyze.py", "if seen[part].setdefault(name, value) != value:", "if False:"),
     ("bundles with different seeds are mixed", "analyze.py", 'if k not in ("rates", "repeats", "engines", "question", "order_seed")}',
      'if k not in ("rates", "repeats", "engines", "question", "order_seed", "seed")}'),
