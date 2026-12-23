@@ -99,10 +99,8 @@ def key_owner_shares(result):
     def ran(b, a):
         return a["total_commands_processed"] - b["total_commands_processed"]
     if len(after) == 1 and after[0]["threads"]:
-        # Commands of its own clients that it ran itself, and those it ran for others
-        done = [(a["commands"] - b["commands"]) - (a["forwarded_out"] - b["forwarded_out"])
-                + (a["ran_for_others"] - b["ran_for_others"])
-                for b, a in zip(before[0]["threads"], after[0]["threads"])]
+        # A thread counts what it ran, other threads' commands included
+        done = [a["commands"] - b["commands"] for b, a in zip(before[0]["threads"], after[0]["threads"])]
     else:
         done = [ran(b, a) for b, a in zip(before, after)]
     total = sum(done)

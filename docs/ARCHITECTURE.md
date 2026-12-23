@@ -203,13 +203,13 @@ thread0:commands=109,forwarded_out=68,ran_for_others=75,batches_out=68,batches_i
 
 | Field | Counts |
 |---|---|
-| `commands` | Commands from this thread's own clients, answered. Over all threads they add up to `total_commands_processed` |
+| `commands` | Commands this thread ran, for its own clients and for others. One split over several threads counts once, on its client's thread. Over all threads they add up to `total_commands_processed` |
 | `forwarded_out` | Commands this thread sent to others. One split over several threads counts once per part sent |
 | `ran_for_others` | Commands this thread ran for other threads' clients |
 | `batches_out`, `batches_in` | Groups of commands sent and received; `forwarded_out / batches_out` is the average batch |
 | `clients`, `keys` | Connected to, and stored on, this thread |
 
-`commands` says who reads from the clients, `ran_for_others` who does the work: a thread that owns a hot key shows a high `ran_for_others` even if its own clients are quiet. When nothing is on its way between threads, `forwarded_out` and `ran_for_others` have the same total, and so do the batches. Under load each thread reports at a slightly different moment, so they can differ by what is in flight.
+`commands` says who does the work: a thread that owns a hot key shows a high count even if its own clients are quiet, and `ran_for_others` is the part that came from other threads' clients. When nothing is on its way between threads, `forwarded_out` and `ran_for_others` have the same total, and so do the batches. Under load each thread reports at a slightly different moment, so they can differ by what is in flight.
 
 Each counter is written only by its own thread, which also answers for it when `INFO` asks, so there are no atomics and no shared cache lines. `INFO`'s own messages aren't counted, so looking doesn't change the numbers. On Linux the threads are named `kosh-loop-1` and up in `top -H` and `perf`; thread 0 is the main thread and keeps the name `kosh-server`.
 

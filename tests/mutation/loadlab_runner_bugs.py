@@ -57,6 +57,11 @@ BUGS = [
      "PlanTest.test_each_repeat_runs_everything_once_in_an_order_the_seed_decides"),
     ("looking for changes locks the repository", "environment.py", '"--no-optional-locks", ', "",
      "EvidenceTest.test_looking_for_changes_takes_no_lock"),
+    ("commands from other threads count twice", "analyze.py",
+     'done = [a["commands"] - b["commands"] for', 'done = [a["commands"] - b["commands"] + a["ran_for_others"] - a["forwarded_out"] for',
+     "RunTest.test_the_thread_with_the_only_key_did_all_the_work"),
+    ("a link to a program is followed", "run.py", "pathlib.Path(path).absolute()", "pathlib.Path(path).resolve()",
+     "RunTest.test_a_program_keeps_the_name_it_is_called_by"),
 ]
 
 

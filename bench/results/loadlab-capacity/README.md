@@ -72,6 +72,7 @@ The studies were to use the most threads for which 6 generator threads and 3 fin
 
 - **One laptop, one sitting, loopback only.** The bounds come from 1 to 3 runs each.
 - **The clock wasn't the same for all.** All cores were set to 1,800 MHz. The fast ones ran at 2,000 most of the time, but Kosh on one thread got about 1,800 from 378,000 req/s on, and Redis on one thread only above its limit. This makes the comparison on one CPU harder on Kosh, not easier. The cause isn't known.
+- **Correction:** the reports' tables "Share of the commands" are slightly off for Kosh with several threads. The analyzer counted commands from other threads twice. With uniform keys the error is small, as in 49% instead of 49.7% for one of two threads. No result on this page uses them.
 - **64 connections.** With more of them, each would carry fewer requests, and the batches would be shorter.
 
 **What changes in the tool:** `calibrate.py` now looks for the clock with a load that did throttle this laptop, demands it of the generator's cores too, measures what the cores then really run at, and names every run that differs from that by more than 5% in either direction. Tried afterwards on this sitting's data, with 2,000 MHz (server) and 1,800 (generator) as the reference, it names all 28 runs with 3 and 4 threads, and 11 of Kosh's 16 baseline runs on one thread. The hot-key study starts with it, and measures its own uniform baseline again.

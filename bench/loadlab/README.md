@@ -88,4 +88,4 @@ A late generator can only make a server look worse, because latency counts from 
 - **A bad day gives no results.** `calibrate.py` stops before measuring any capacity if the machine freezes, or if five identical runs have p99s more than 10% apart.
 - **The generator must be shown not to matter.** The studies use the most server threads for which 6 generator threads and 3 find the same limit.
 
-Tests: [`tests/`](tests), part of `ctest`. `tests/mutation/loadlab_runner_bugs.py` plants 19 bugs in the runner and `loadlab_analyzer_bugs.py` 59 in the analysis, the search and the calibration; all are caught.
+Tests: [`tests/`](tests), part of `ctest`. `tests/mutation/loadlab_runner_bugs.py` plants 21 bugs in the runner and `loadlab_analyzer_bugs.py` 59 in the analysis, the search and the calibration; all are caught.
