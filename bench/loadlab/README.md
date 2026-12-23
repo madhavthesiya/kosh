@@ -2,7 +2,7 @@
 
 How much traffic can a server take while 99% of requests still finish within a deadline? `redis-benchmark` can't say: it waits for each reply before sending more, so a slow server gets less load. LoadLab sends requests on a schedule ([`kosh-loadgen`](../loadgen.cpp)), at rising rates, to Kosh and to Redis in the same way, and keeps the evidence for every run.
 
-This directory has the runner. The analysis and the studies come next.
+`run.py` makes the runs, and `analyze.py` turns them into a report. The studies come next.
 
 ## Run a scenario
 
@@ -14,6 +14,7 @@ redis=$(bench/loadlab/get_engines.sh ~/loadlab-engines)      # Redis 8.10.3, che
 
 python3 bench/loadlab/run.py bench/loadlab/scenarios/smoke.json --dry-run
 python3 bench/loadlab/run.py bench/loadlab/scenarios/smoke.json --out ~/smoke --redis "$redis"
+python3 bench/loadlab/analyze.py ~/smoke                     # writes ~/smoke/report.md
 ```
 
 `smoke.json` only checks that everything works. It takes about half a minute, and its numbers mean nothing.
@@ -49,6 +50,22 @@ OUT/runs/<id>/
 
 Neither is deleted, and neither stops the runs after it.
 
+## How runs become an answer
+
+The target was fixed before any run: at least 99% of all scheduled requests answered rightly within the deadline, and at most 0.1% wrong, refused or lost. A request that was never sent or never answered counts against it.
+
+| Verdict | When |
+|---|---|
+| PASS | The target was met, and the offered rate was really sent |
+| FAIL | It was missed, and the generator was on time: at most 1/10 of the deadline late at its 99th percentile |
+| INCONCLUSIVE | It was missed while the generator was late, or the run isn't evidence |
+
+A late generator can only make a server look worse, because latency counts from the moment a request was due. So a pass stands even then, and a failure doesn't.
+
+**Capacity is two numbers, never one:** the highest rate at which every repeat passed, and the lowest at which at least two of three failed. The limit is somewhere between them, and the report suggests the next rate to try. `analyze.py FIRST SECOND` adds those runs to the first ones, if programs, machine and scenario are the same.
+
+"The offered rate was really sent" allows 1%, or 3 standard deviations where random arrivals make that more. In 3 s at 50 requests/s, chance alone gives 150 ± 12 requests.
+
 ## Decisions
 
 - **A new server for every run.** Nothing carries over: not memory, not eviction state, not connections.
@@ -58,4 +75,7 @@ Neither is deleted, and neither stops the runs after it.
 - **Every key must fit.** Kosh gives each thread an equal share of `--maxkeys`, and one thread may own all the keys, so the runner insists on room for all of them on every thread.
 - **Nothing outlives the runner.** Ctrl-C and SIGTERM stop the generator, then the servers. If the runner itself is killed, the kernel kills its children.
 
-Tests: [`tests/test_run.py`](tests/test_run.py), part of `ctest`. `tests/mutation/loadlab_runner_bugs.py` plants 18 bugs in the runner; all 18 are caught.
+- **p99s are never averaged.** The report adds up the histograms of the repeats and shows the lowest and highest single run next to the result.
+- **N/A stays N/A.** If the generator couldn't state a percentile for one of the repeats, the report has none for that rate.
+
+Tests: [`tests/`](tests), part of `ctest`. `tests/mutation/loadlab_runner_bugs.py` plants 18 bugs in the runner and `loadlab_analyzer_bugs.py` 29 in the analysis; all are caught.

@@ -194,13 +194,7 @@ def narrowed(scenario, only, rates):
             raise manifest.ManifestError("--rates must be whole numbers, such as 100000,125000") from None
         for e in scenario["engines"]:
             e["rates"] = scenario["rates"]
-    # Filled-in defaults say None where a file would leave the field out, and
-    # name options of the other kind of engine
-    def as_written(item, kind=None):
-        foreign = {"kosh": manifest.REDIS_ONLY, "redis": manifest.KOSH_ONLY}.get(kind, ())
-        return {k: v for k, v in item.items() if v is not None and k not in foreign}
-    return manifest.check({**scenario, "classes": [as_written(c) for c in scenario["classes"]],
-                           "engines": [as_written(e, e["kind"]) for e in scenario["engines"]]})
+    return manifest.recheck(scenario)
 
 
 def find_binaries(scenario, build, redis):
