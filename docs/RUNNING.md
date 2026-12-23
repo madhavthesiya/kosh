@@ -173,11 +173,12 @@ kosh/
 └── tests/
     ├── test_main.cpp              # 142 unit tests
     ├── test_thread_safety.cpp     # Concurrency stress tests (5 tests x 8 threads)
-    ├── test_loadgen.cpp           # kosh-loadgen's histogram, reply scanner and refusal rules
+    ├── test_loadgen.cpp           # kosh-loadgen's histogram, reply scanner, outcomes and refusal rules
     ├── integration/
     │   ├── test_server.py         # Integration tests against the real server binary
     │   ├── test_clients.py        # redis-py and node-redis against it
     │   └── node_redis_check.cjs   # The node-redis half, run by test_clients.py
+    ├── mutation/                  # Plants bugs in kosh-loadgen and checks that the tests catch them
     ├── fuzz/                      # Fuzz target for the parser and commands, its driver, seed corpus
     ├── compat/
     │   └── compare_with_redis.py  # The same commands to Redis and Kosh, replies compared

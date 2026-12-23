@@ -80,6 +80,8 @@ The randomized replay test runs 4 seeds per eviction policy by default; `RANDOM_
 - `ctest` runs them twice: with the default poller, and with `--poller select`, so the path `epoll` replaced as the default stays tested.
 
 **The load generator** (`tests/test_loadgen.cpp` and `tests/integration/test_loadgen.py`, Linux): the histogram, the RESP reply scanner across every read boundary, and the rules for refusing a percentile; then a real server frozen for a known time, with the reported percentiles checked against the arithmetic.
+- Every measured request must end in exactly one outcome. The integration tests check that the outcomes add up after every run, and force each one: missing keys, values of another length, error replies, a deadline missed, a server killed mid-run, and a frozen server with full socket buffers.
+- `tests/mutation/loadgen_accounting.py` plants 12 bugs in a copy of the generator, one at a time, and checks that a test fails for each. All 12 are caught. It isn't part of `ctest`: run `python3 tests/mutation/loadgen_accounting.py build/kosh-server` (about half a minute).
 
 **Client libraries** (`tests/integration/test_clients.py`):
 - redis-py 8.1 and node-redis 6.3, the current versions, each through its own API, in RESP2 and RESP3, with and without a password.
