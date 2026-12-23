@@ -301,11 +301,11 @@ class RunTest(unittest.TestCase):
             ran = r["counters_after"][0]["total_commands_processed"] - r["counters_before"][0]["total_commands_processed"]
             self.assertEqual(ran, 1500 + 1)
             self.assertEqual(r["counters_before"][0]["keys"], 100)
-            # Samples on the generator's clock, from before its first measured
-            # second to after its last, one a second
+            # Samples on the generator's clock, one a second, from before its
+            # first measured second to its last reply, due 2 ms before the end
             times = [s["t_ns"] for s in r["cpu_samples"]]
             self.assertLess(times[0], r["loadgen"]["measured_from_ns"])
-            self.assertGreater(times[-1], r["loadgen"]["measured_from_ns"] + 2 * 10**9)
+            self.assertGreater(times[-1], r["loadgen"]["measured_from_ns"] + 19 * 10**8)
             self.assertGreaterEqual(len(times), 4)
             for earlier, later in zip(r["cpu_samples"], r["cpu_samples"][1:]):
                 for tid, ticks in earlier["ticks"].items():

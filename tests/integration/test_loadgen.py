@@ -514,9 +514,10 @@ class FailureTest(unittest.TestCase):
             self.assertEqual(status, 0, out)
             self.assertEqual(data["outcomes"]["wrong"], 0, "every key was there")
             # The start is on the clock Python's monotonic_ns reads: after the
-            # warm-up, and a measured second before the end
+            # warm-up, and almost a second before the end. The last request is
+            # due 2 ms before the second is over, and the run ends with its reply.
             self.assertGreater(data["measured_from_ns"], before + 10**9)
-            self.assertLess(data["measured_from_ns"], time.monotonic_ns() - 10**9)
+            self.assertLess(data["measured_from_ns"], time.monotonic_ns() - 9 * 10**8)
         finally:
             server.stop()
 
