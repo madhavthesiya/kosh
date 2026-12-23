@@ -43,7 +43,12 @@ def check_accounting(data):
     answered = sum(outcomes[k] for k in ("good", "late", "wrong", "server_error"))
     assert sum(outcomes.values()) == data["scheduled"], data["outcomes"]
     assert answered == data["answered"], data["outcomes"]
-    assert data["scheduled"] == data["rate"] * data["duration_s"], data["scheduled"]
+    for c in data["classes"]:
+        assert sum(c["outcomes"].values()) == c["scheduled"], c
+        assert sum(count for _, count in c["histograms"]["intended"]) == c["answered"], c["name"]
+        if c["arrivals"] == "constant" and not c["steps"]:
+            assert c["scheduled"] == c["rate"] * data["duration_s"], c["scheduled"]
+    assert sum(c["scheduled"] for c in data["classes"]) == data["scheduled"]
     assert sum(data["windows"]["scheduled"]) == data["scheduled"], data["windows"]
     assert sum(data["windows"]["good"]) == outcomes["good"], data["windows"]
     for name in ("intended", "actual"):
@@ -297,6 +302,105 @@ class OutcomeTest(unittest.TestCase):
         self.assertEqual(data["outcomes"]["no_reply"] + data["outcomes"]["never_sent"], data["unanswered"], out)
 
 
+class WorkloadTest(unittest.TestCase):
+    """The workload is checked exactly in tests/test_loadgen_workload.cpp; these
+    check that it reaches the server, by the server's own counts."""
+
+    @staticmethod
+    def _stats(port):
+        with test_server.Client(port) as client:
+            text = client.call("INFO", "stats").decode()
+        return dict(line.split(":", 1) for line in text.split("\r\n") if ":" in line)
+
+    @staticmethod
+    def _keys(port):
+        keys, cursor = set(), b"0"
+        with test_server.Client(port) as client:
+            while True:
+                cursor, batch = client.call("SCAN", cursor.decode(), "COUNT", "1000")
+                keys.update(batch)
+                if cursor == b"0":
+                    return keys
+
+    def test_classes_keep_their_own_keys_sizes_and_counts(self):
+        server = ServerProcess("--appendonly", "no")
+        try:
+            status, data, out = run_loadgen(
+                server.port, "--duration", 2, "--warmup", 0,
+                "--class", "small:rate=2000,conns=4,threads=2,arrivals=poisson,dist=zipf:0.99",
+                "--class", "large:rate=50,conns=2,size=100000,keys=20,tag=big,set=0.5")
+            with test_server.Client(server.port) as client:
+                self.assertEqual(len(client.call("GET", "key:000000000999")), 64)
+                self.assertEqual(len(client.call("GET", "{big}:key:000000000019")), 100000)
+                self.assertEqual(client.call("DBSIZE"), 1020)
+        finally:
+            server.stop()
+        self.assertEqual(status, 0, out)
+        small, large = data["classes"]
+        self.assertEqual(large["outcomes"]["good"], 100, out)
+        self.assertEqual(small["outcomes"]["good"], small["scheduled"], out)
+        self.assertLess(abs(small["scheduled"] - 4000), 320)          # 5 standard deviations
+        self.assertIn("== large: target 50 req/s", out)
+
+    def test_zipf_over_two_servers_sends_each_its_share(self):
+        first, second = ServerProcess("--appendonly", "no"), ServerProcess("--appendonly", "no")
+        try:
+            status, data, out = run_loadgen(
+                first.port, "--ports", f"{first.port},{second.port}", "--rate", 5000, "--duration", 2, "--warmup", 0,
+                "--arrivals", "poisson", "--dist", "zipf:1.2", "--set-ratio", 0)
+            self.assertEqual(status, 0, out)
+            hits = [int(self._stats(s.port)["keyspace_hits"]) for s in (first, second)]
+            misses = [int(self._stats(s.port)["keyspace_misses"]) for s in (first, second)]
+        finally:
+            first.stop()
+            second.stop()
+        instances = data["classes"][0]["instances"]
+        self.assertEqual([i["sent"] for i in instances], hits, out)
+        self.assertEqual(misses, [0, 0], out)
+        self.assertGreater(abs(hits[0] - hits[1]), 1000, "the skew should show")
+        for i in instances:
+            self.assertLess(abs(i["sent"] - i["expected"]), 0.05 * data["scheduled"], out)
+
+    def test_a_full_socket_does_not_change_the_requests(self):
+        """Each SET leaves its key behind, so the keys on the server show which
+        requests were made. A freeze that fills the sockets must not change them."""
+        seen = []
+        for freeze in (False, True):
+            server = ServerProcess("--appendonly", "no")
+            try:
+                def stall(pid=server.proc.pid):
+                    time.sleep(0.6)
+                    os.kill(pid, signal.SIGSTOP)
+                    time.sleep(1.0)
+                    os.kill(pid, signal.SIGCONT)
+
+                helper = threading.Thread(target=stall)
+                if freeze:
+                    helper.start()
+                status, data, out = run_loadgen(
+                    server.port, "--rate", 500, "--duration", 2, "--warmup", 0, "--connections", 4, "--set-ratio", 1,
+                    "--value-size", 100000, "--arrivals", "poisson")
+                if freeze:
+                    helper.join()
+                    self.assertGreater(data["max_ns"], 0.8e9, "the freeze should show")
+                self.assertEqual(status, 0, out)
+                seen.append(self._keys(server.port))
+            finally:
+                server.stop()
+        self.assertGreater(len(seen[0]), 400)
+        self.assertEqual(seen[0], seen[1])
+
+    def test_rate_steps(self):
+        server = ServerProcess("--appendonly", "no")
+        try:
+            status, data, out = run_loadgen(server.port, "--rate", 1000, "--duration", 3, "--warmup", 1,
+                                            "--steps", "1:500/2:2000")
+        finally:
+            server.stop()
+        self.assertEqual(status, 0, out)
+        self.assertEqual(data["windows"]["scheduled"], [1000, 500, 2000], out)
+
+
 class RefusalTest(unittest.TestCase):
     def test_too_few_samples_are_refused(self):
         server = ServerProcess()
@@ -399,6 +503,12 @@ class FailureTest(unittest.TestCase):
     def test_bad_arguments(self):
         for args in (["--rate", "0"], ["--rate", "-5"], ["--rate", "100", "--connections", "1", "--threads", "2"],
                      ["--rate", "100", "--set-ratio", "2"], ["--nonsense", "1"],
+                     ["--rate", "100", "--arrivals", "sometimes"], ["--rate", "100", "--dist", "zipf"],
+                     ["--rate", "100", "--steps", "5:10/5:20"], ["--rate", "100", "--steps", "40:10"],
+                     ["--rate", "100", "--shift-at", "3"], ["--rate", "100", "--shift-at", "3", "--shift-by", "5"],
+                     ["--rate", "100", "--ports", "1,2", "--dist", "zipf:1"], ["--rate", "100", "--tag", "a}b"],
+                     ["--class", "a:rate=1", "--class", "b:rate=1"], ["--class", "a:conns=1"],
+                     ["--class", "a:rate=1,tag=x", "--class", "a:rate=1"], ["--class", "a:rate=1,colour=red"],
                      ["--rate", "100", "--deadline-us", "0"], ["--rate", "100", "--deadline-us", "-5"],
                      ["--rate", "100", "--ports", "1,2,3", "--connections", "2"],
                      ["--rate", "100", "--ports", "1,2", "--keyspace", "1"]):

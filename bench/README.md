@@ -65,6 +65,12 @@ cmake --build build --target kosh-loadgen && ./build/kosh-loadgen --port 6380 --
 # The same, counting how many requests were answered correctly within 5 ms
 ./build/kosh-loadgen --port 6380 --rate 20000 --duration 30 --deadline-us 5000 --json out.json
 
+# Uneven traffic: small values with a few hot keys, next to a few large values.
+# Start Kosh with --maxkeys above the number of keys, or it evicts some of them.
+./build/kosh-loadgen --port 6380 --duration 30 --deadline-us 5000 \
+    --class small:rate=20000,arrivals=poisson,dist=zipf:0.99 \
+    --class large:rate=50,conns=2,size=262144,keys=1000,tag=large,set=0
+
 # Hash flooding and the keyed hash's cost (about a minute)
 cmake --build build --target hash_flood && taskset -c 2 ./build/hash_flood
 

@@ -174,6 +174,7 @@ kosh/
     ├── test_main.cpp              # 142 unit tests
     ├── test_thread_safety.cpp     # Concurrency stress tests (5 tests x 8 threads)
     ├── test_loadgen.cpp           # kosh-loadgen's histogram, reply scanner, outcomes and refusal rules
+    ├── test_loadgen_workload.cpp  # ...and what it sends: arrivals, changing rates, Zipf keys, several servers
     ├── integration/
     │   ├── test_server.py         # Integration tests against the real server binary
     │   ├── test_clients.py        # redis-py and node-redis against it

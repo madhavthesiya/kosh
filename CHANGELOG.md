@@ -20,9 +20,19 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
 - `kosh-loadgen --json` has `schema_version` 2: it adds the outcomes, good
   requests per second of the run, and the full histograms, so that runs can be
   merged exactly. Every earlier field is still there, and so are the exit codes.
+- `kosh-loadgen` can send uneven traffic: Poisson arrivals (`--arrivals`), Zipf
+  keys (`--dist zipf:S`), a rate that changes (`--steps`), a hot set that moves
+  (`--shift-at`, `--shift-by`) and hash-tagged keys (`--tag`). Several traffic
+  classes (`--class`) can run side by side, each on its own connections and
+  threads. The JSON shows what each server and the 20 hottest keys were sent,
+  next to what the distribution says.
 
 ### Changed
 
+- `kosh-loadgen` picks each request's key from the seed and the request's
+  position, not from a generator drawn from as requests are sent. The same
+  seed now gives the same requests even when a socket fills up, but not the
+  same ones as in 4.0.0.
 - The source files moved from the repository's root to `src/`. The code
   itself didn't change.
 - The README and the pages in `docs/` share one layout, with figures drawn by

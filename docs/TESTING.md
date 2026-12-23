@@ -79,9 +79,10 @@ The randomized replay test runs 4 seeds per eviction policy by default; `RANDOM_
   - the client-disconnect regression (Challenge 7).
 - `ctest` runs them twice: with the default poller, and with `--poller select`, so the path `epoll` replaced as the default stays tested.
 
-**The load generator** (`tests/test_loadgen.cpp` and `tests/integration/test_loadgen.py`, Linux): the histogram, the RESP reply scanner across every read boundary, and the rules for refusing a percentile; then a real server frozen for a known time, with the reported percentiles checked against the arithmetic.
+**The load generator** (`tests/test_loadgen.cpp`, `tests/test_loadgen_workload.cpp` and `tests/integration/test_loadgen.py`, Linux): the histogram, the RESP reply scanner across every read boundary, and the rules for refusing a percentile; then a real server frozen for a known time, with the reported percentiles checked against the arithmetic.
 - Every measured request must end in exactly one outcome. The integration tests check that the outcomes add up after every run, and force each one: missing keys, values of another length, error replies, a deadline missed, a server killed mid-run, and a frozen server with full socket buffers.
-- `tests/mutation/loadgen_accounting.py` plants 12 bugs in a copy of the generator, one at a time, and checks that a test fails for each. All 12 are caught. It isn't part of `ctest`: run `python3 tests/mutation/loadgen_accounting.py build/kosh-server` (about half a minute).
+- The workload is checked against the statistics it claims, with fixed seeds: Poisson gaps (mean within 1%, coefficient of variation within 2% of 1), Zipf keys (a chi-square test on the 50 most likely), each server's share of a skewed load, and rates and hot keys that change at the right moment. The integration tests then compare it with the server's own counts, and check that a frozen server with full sockets is sent the same requests as a healthy one.
+- `tests/mutation/loadgen_bugs.py` plants 24 bugs in a copy of the generator, one at a time, and checks that a test fails for each. All 24 are caught. It isn't part of `ctest`: run `python3 tests/mutation/loadgen_bugs.py build/kosh-server` (about a minute).
 
 **Client libraries** (`tests/integration/test_clients.py`):
 - redis-py 8.1 and node-redis 6.3, the current versions, each through its own API, in RESP2 and RESP3, with and without a password.
@@ -95,7 +96,7 @@ The randomized replay test runs 4 seeds per eviction policy by default; `RANDOM_
 - The fuzzer was checked first, with three planted bugs: a header split across reads, an inline limit set too low, and `AUTH` reading past its arguments. It found each within 1.2 s.
 - Then 10 minutes of random mutation of the real code under ASan + UBSan: 22.4 million inputs, no failures. Random mutation explores less than coverage-guided fuzzing, which CI runs on every push (below).
 
-All 17 `ctest` suites pass with AddressSanitizer + UndefinedBehaviorSanitizer, the client libraries' and the comparison with Redis included. The thread-safety and unit tests also pass under ThreadSanitizer, and so does the integration suite against a ThreadSanitizer build of the server (where the `everysec` sync thread runs alongside the event loop). The Windows build is compile-checked with MinGW-w64 (GCC 13). Only `tests/windows/port_test.ps1` runs it, on Windows 11: a second server on a port in use is refused, a restart right after closing connections works, and a failed bind reports its real error.
+All 18 `ctest` suites pass with AddressSanitizer + UndefinedBehaviorSanitizer, the client libraries' and the comparison with Redis included. The thread-safety and unit tests also pass under ThreadSanitizer, and so does the integration suite against a ThreadSanitizer build of the server (where the `everysec` sync thread runs alongside the event loop). The Windows build is compile-checked with MinGW-w64 (GCC 13). Only `tests/windows/port_test.ps1` runs it, on Windows 11: a second server on a port in use is refused, a restart right after closing connections works, and a failed bind reports its real error.
 
 ### Several threads
 

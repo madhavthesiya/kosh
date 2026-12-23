@@ -18,6 +18,10 @@
 // Every measured request ends in exactly one outcome (good, late, wrong, ...),
 // so requests that failed or never left can't drop out of the result.
 //
+// Traffic classes (--class) run side by side, each with connections and threads
+// of its own. On one connection a small reply would wait behind a large one
+// because RESP answers in order, which says nothing about the server.
+//
 // Each thread spins instead of sleeping, so it needs a core of its own: waking
 // from a sleep takes tens of microseconds, which would be counted as server
 // latency. Linux only (epoll).
@@ -26,6 +30,7 @@
 // Run:   ./build/kosh-loadgen --port 6380 --rate 50000 --duration 30
 
 #include "LoadgenCore.h"
+#include "LoadgenWorkload.h"
 
 #include <arpa/inet.h>
 #include <fcntl.h>
@@ -36,16 +41,18 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <chrono>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <random>
+#include <iterator>
 #include <sstream>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 using namespace loadgen;
@@ -60,15 +67,10 @@ struct Config {
     std::string host = "127.0.0.1";
     std::string port = "6379";          // or, with --ports, the list as given
     std::vector<std::string> ports;     // one per server instance
-    uint64_t rate = 0;
-    uint64_t connections = 8;
-    uint64_t threads = 1;
+    std::vector<ClassConfig> classes;
     uint64_t duration = 30;
     uint64_t warmup = 2;
     uint64_t drain = 10;
-    uint64_t keyspace = 100000;
-    uint64_t valueSize = 64;
-    double setRatio = 0.1;
     uint64_t seed = 1;
     uint64_t deadlineUs = 0;            // 0: none, so no reply is late
     bool prefill = true;
@@ -81,12 +83,11 @@ uint64_t nowNs() {
 }
 
 struct Conn {
-    Conn(uint64_t place, const Config& config)
-        : index(place), toSend(place, config.connections, config.rate) {}
+    Conn(const ClassPlan& plan, uint64_t number) : index(number), requests(plan, number) {}
 
     int fd = -1;
-    uint64_t index;            // its place in the schedule's round-robin
-    ConstantArrivals toSend;   // due time of the next request to start
+    uint64_t index;            // its number within the class
+    RequestStream requests;    // the next request to start
     uint64_t scheduled = 0;    // requests that have come due
     uint64_t sent = 0;         // requests started on the wire
     uint64_t replied = 0;
@@ -107,6 +108,8 @@ struct Result {
     std::vector<uint64_t> windowMax;
     std::vector<uint64_t> windowScheduled;   // per second of due time
     std::vector<uint64_t> windowGood;
+    std::vector<uint64_t> sentPerKey;
+    uint64_t sentPerPhase[2] = {0, 0};       // before and after the hot set moved
     Outcomes outcomes;
     uint64_t recorded = 0;
     uint64_t scheduledMeasured = 0;
@@ -132,32 +135,36 @@ struct Result {
             windowScheduled[i] += other.windowScheduled[i];
             windowGood[i] += other.windowGood[i];
         }
+        sentPerPhase[0] += other.sentPerPhase[0];
+        sentPerPhase[1] += other.sentPerPhase[1];
+        if(sentPerKey.size() < other.sentPerKey.size()) sentPerKey.resize(other.sentPerKey.size(), 0);
+        for(size_t i = 0; i < other.sentPerKey.size(); i++) sentPerKey[i] += other.sentPerKey[i];
     }
 };
 
 class RequestBuilder {
 public:
-    RequestBuilder(const Config& config, uint64_t seed)
-        : keyspace_(config.keyspace), instances_(config.ports.size()), setRatio_(config.setRatio), rng_(seed),
-          value_(config.valueSize, 'x'),
-          lengthPrefix_("$" + std::to_string(4 + kKeyDigits) + "\r\n"),
-          valueHeader_("$" + std::to_string(config.valueSize) + "\r\n") {}
+    explicit RequestBuilder(const ClassConfig& config)
+        : value_(config.valueSize, 'x'), keyPrefix_(config.tag.empty() ? "key:" : "{" + config.tag + "}:key:"),
+          valueHeader_("$" + std::to_string(config.valueSize) + "\r\n") {
+        lengthPrefix_ = "$" + std::to_string(keyPrefix_.size() + kKeyDigits) + "\r\n";
+    }
 
-    // A key of this instance: the instance of key k is k modulo the number of
-    // instances, as a client that shards its keys itself would do it. Returns
-    // whether the request is a SET.
-    bool buildRandom(std::string& out, uint64_t instance) {
-        const uint64_t key = (rng_() % (keyspace_ / instances_)) * instances_ + instance;
-        const bool isSet = setRatio_ > 0.0 && coin_(rng_) < setRatio_;
+    void build(std::string& out, uint64_t key, bool isSet) {
         if(isSet) buildSet(out, key);
         else buildGet(out, key);
-        return isSet;
     }
 
     void buildSet(std::string& out, uint64_t key) {
         out.assign("*3\r\n$3\r\nSET\r\n");
         appendKey(out, key);
         out.append(valueHeader_).append(value_).append("\r\n");
+    }
+
+    std::string keyName(uint64_t key) const {
+        std::string name = keyPrefix_;
+        appendDigits(name, key);
+        return name;
     }
 
 private:
@@ -167,34 +174,35 @@ private:
     }
 
     void appendKey(std::string& out, uint64_t key) {
-        out.append(lengthPrefix_).append("key:");
+        out.append(lengthPrefix_).append(keyPrefix_);
+        appendDigits(out, key);
+        out.append("\r\n");
+    }
+
+    static void appendDigits(std::string& out, uint64_t key) {
         char digits[kKeyDigits];
         for(int i = kKeyDigits - 1; i >= 0; i--) {
             digits[i] = static_cast<char>('0' + key % 10);
             key /= 10;
         }
-        out.append(digits, kKeyDigits).append("\r\n");
+        out.append(digits, kKeyDigits);
     }
 
-    uint64_t keyspace_;
-    uint64_t instances_;
-    double setRatio_;
-    std::mt19937_64 rng_;
-    std::uniform_real_distribution<double> coin_{0.0, 1.0};
     std::string value_;
+    std::string keyPrefix_;
     std::string lengthPrefix_;
     std::string valueHeader_;
 };
 
-// One thread's connections and its pass through the schedule. Connection i
-// takes requests i, i+C, i+2C, ... of the schedule (C connections in all), so
-// the arrivals are evenly spaced across the connections and across the threads.
+// One thread's connections, all of one class, and its pass through their
+// schedule. Connections are dealt to the class's threads one by one, so each
+// thread gets an even part of the traffic.
 class Worker {
 public:
-    Worker(const Config& config, std::vector<Conn>& conns, uint64_t startNs, uint64_t seed)
-        : config_(config), conns_(conns), startNs_(startNs), requests_(config, seed),
+    Worker(const Config& config, const ClassPlan& plan, std::vector<Conn>& conns, uint64_t startNs)
+        : config_(config), plan_(plan), conns_(conns), startNs_(startNs), builder_(plan.config()),
           span_{config.warmup * kNsPerSec, (config.warmup + config.duration) * kNsPerSec},
-          schedule_(placesOf(conns), config.connections, config.rate, span_.to),
+          schedule_(arrivalsOf(plan, conns), span_.to),
           deadlineNs_(config.deadlineUs == 0 ? kNoDeadline : config.deadlineUs * 1000),
           result_(config.duration) {}
 
@@ -203,9 +211,7 @@ public:
         for(Conn& c : conns_) control(c, EPOLL_CTL_ADD, EPOLLIN);
 
         while(nowNs() < startNs_) {}
-        const uint64_t requests = config_.rate * (config_.warmup + config_.duration);
-        const uint64_t lastDue = startNs_ + intendedNs(requests - 1, config_.rate);
-        const uint64_t giveUpAt = lastDue + config_.drain * kNsPerSec;
+        const uint64_t giveUpAt = startNs_ + span_.to + config_.drain * kNsPerSec;
 
         std::vector<char> buffer(64 * 1024);
         epoll_event events[64];
@@ -220,15 +226,31 @@ public:
         }
         close(epoll_);
         for(const Conn& c : conns_) result_.outcomes.add(c.ledger.settle(c.dead));
+        countTraffic();
     }
 
     Result& result() { return result_; }
 
 private:
-    static std::vector<uint64_t> placesOf(const std::vector<Conn>& conns) {
-        std::vector<uint64_t> places;
-        for(const Conn& c : conns) places.push_back(c.index);
-        return places;
+    static std::vector<Arrivals> arrivalsOf(const ClassPlan& plan, const std::vector<Conn>& conns) {
+        std::vector<Arrivals> arrivals;
+        for(const Conn& c : conns) arrivals.push_back(plan.arrivalsOf(c.index));
+        return arrivals;
+    }
+
+    // Which keys the measured requests were for. Counting them as they were sent
+    // would cost a cache miss each; the streams can simply be walked again.
+    void countTraffic() {
+        result_.sentPerKey.assign(plan_.config().keys, 0);
+        for(const Conn& c : conns_) {
+            RequestStream again(plan_, c.index);
+            for(uint64_t i = 0; i < c.sent; i++) {
+                const Request r = again.next();
+                if(!span_.contains(r.due)) continue;
+                result_.sentPerKey[r.key]++;
+                result_.sentPerPhase[plan_.phaseOf(r.due)]++;
+            }
+        }
     }
 
     // Everything due goes out now, a bounded number at a time so a generator
@@ -264,9 +286,10 @@ private:
         while(!c.blocked && !c.dead) {
             if(c.outOffset == c.out.size()) {
                 if(c.sent == c.scheduled) return;
-                c.writing.due = c.toSend.due();
-                c.toSend.advance();
-                c.writing.isSet = requests_.buildRandom(c.out, c.index % config_.ports.size());
+                const Request request = c.requests.next();
+                c.writing.due = request.due;
+                c.writing.isSet = request.isSet;
+                builder_.build(c.out, request.key, request.isSet);
                 c.outOffset = 0;
                 c.sent++;
             }
@@ -337,7 +360,7 @@ private:
         result_.actual.add(now > request.sent ? now - request.sent : 0);
         result_.recorded++;
 
-        const Verdict verdict = judge(reply, request.isSet, config_.valueSize, latency, deadlineNs_);
+        const Verdict verdict = judge(reply, request.isSet, plan_.config().valueSize, latency, deadlineNs_);
         c.ledger.answered(verdict);
         const size_t window = span_.windowOf(request.due);
         if(verdict == Verdict::Good) result_.windowGood[window]++;
@@ -359,11 +382,12 @@ private:
     }
 
     const Config& config_;
+    const ClassPlan& plan_;
     std::vector<Conn>& conns_;
     uint64_t startNs_;
-    RequestBuilder requests_;
+    RequestBuilder builder_;
     MeasuredSpan span_;
-    ConstantSchedule schedule_;
+    Schedule schedule_;
     uint64_t deadlineNs_;
     uint64_t outstanding_ = 0;
     int epoll_ = -1;
@@ -392,21 +416,23 @@ int connectTo(const Config& config, const std::string& port) {
     return fd;
 }
 
-// Writes every key of one instance once, in batches, so that GETs find values
+// Writes every key of one class and instance once, in batches, so that GETs find values
 // of the real size.
-bool prefillInstance(const Config& config, size_t instance) {
+bool prefillInstance(const Config& config, const ClassConfig& traffic, size_t instance) {
     const int fd = connectTo(config, config.ports[instance]);
     if(fd < 0) return false;
     const uint64_t instances = config.ports.size();
-    RequestBuilder builder(config, config.seed);
+    RequestBuilder builder(traffic);
+    // Large values go in smaller batches: about a megabyte at most
+    const uint64_t perBatch = std::max<uint64_t>(1, std::min<uint64_t>(1000, (1 << 20) / (traffic.valueSize + 64)));
     ReplyScanner scanner;
     std::string one, batch;
     std::vector<char> buffer(64 * 1024);
     bool ok = true;
-    for(uint64_t key = instance; key < config.keyspace && ok;) {
+    for(uint64_t key = instance; key < traffic.keys && ok;) {
         batch.clear();
         uint64_t count = 0;
-        for(; count < 1000 && key < config.keyspace; count++, key += instances) {
+        for(; count < perBatch && key < traffic.keys; count++, key += instances) {
             builder.buildSet(one, key);
             batch += one;
         }
@@ -431,8 +457,11 @@ bool prefillInstance(const Config& config, size_t instance) {
 }
 
 bool prefill(const Config& config) {
-    for(size_t instance = 0; instance < config.ports.size(); instance++) {
-        if(!prefillInstance(config, instance)) return false;
+    for(const ClassConfig& traffic : config.classes) {
+        if(traffic.setRatio >= 1.0) continue;      // nothing reads
+        for(size_t instance = 0; instance < config.ports.size(); instance++) {
+            if(!prefillInstance(config, traffic, instance)) return false;
+        }
     }
     return true;
 }
@@ -519,24 +548,39 @@ void writeHistogram(FILE* f, const char* name, const Histogram& histogram) {
 void usage() {
     std::fputs(
         "Usage: kosh-loadgen --rate REQ_PER_SEC [options]\n"
+        "       kosh-loadgen --class NAME:rate=R,... [--class ...] [options]\n"
+        "\n"
         "  --host H         server address (default 127.0.0.1)\n"
         "  --port P         server port (default 6379)\n"
         "  --ports P,P,...  several separate servers: connections are dealt to them in\n"
         "                   turn, and each gets its own share of the keys\n"
-        "  --connections N  connections in all (default 8)\n"
-        "  --threads N      threads, each spinning on a core (default 1)\n"
         "  --duration S     seconds measured (default 30)\n"
         "  --warmup S       seconds sent but not measured, first (default 2)\n"
         "  --drain S        seconds to wait for late replies (default 10)\n"
-        "  --keyspace N     distinct keys (default 100000)\n"
-        "  --value-size N   bytes per value (default 64)\n"
-        "  --set-ratio R    fraction of requests that are SET (default 0.1)\n"
-        "  --seed N         seed for keys and the GET/SET mix (default 1)\n"
+        "  --seed N         seed for the arrivals, the keys and the GET/SET mix (default 1)\n"
         "  --deadline-us N  a right reply later than this, from its intended send time,\n"
         "                   counts as late and not as good (default: no deadline)\n"
         "  --no-prefill     don't write every key before starting; a GET that finds\n"
         "                   nothing counts as wrong\n"
         "  --json PATH      also write the results as JSON\n"
+        "\n"
+        "Traffic, for the whole run or (in brackets) for one --class, where the\n"
+        "options before the brackets are the defaults:\n"
+        "  --rate R         requests per second [rate=]\n"
+        "  --connections N  connections in all (default 8) [conns=]\n"
+        "  --threads N      threads, each spinning on a core (default 1) [threads=]\n"
+        "  --keyspace N     distinct keys (default 100000) [keys=]\n"
+        "  --value-size N   bytes per value (default 64) [size=]\n"
+        "  --set-ratio R    fraction of requests that are SET (default 0.1) [set=]\n"
+        "  --arrivals A     constant (evenly spaced, the default) or poisson [arrivals=]\n"
+        "  --dist D         uniform (the default) or zipf:S, the key of rank r being\n"
+        "                   asked for in proportion to 1/r^S [dist=]\n"
+        "  --tag T          keys are {T}:key:N, so one Kosh thread owns them all [tag=]\n"
+        "  --steps S:R/...  from second S of the measured part, the rate is R [steps=]\n"
+        "  --shift-at S     at second S of the measured part, the Zipf ranks move on by\n"
+        "  --shift-by K     K keys, so other keys are hot [shift-at=, shift-by=]\n"
+        "Classes need different tags, so that they don't share keys.\n"
+        "\n"
         "Exit status: 0 ok, 1 bad arguments, 2 can't connect or protocol error,\n"
         "             3 finished but with error replies or unanswered requests\n", stderr);
 }
@@ -544,54 +588,321 @@ void usage() {
 bool parseUint(const char* text, uint64_t& out) {
     char* end = nullptr;
     errno = 0;
-    if(*text == '-' || *text == '\0') return false;
+    if(*text < '0' || *text > '9') return false;
     out = std::strtoull(text, &end, 10);
     return errno == 0 && *end == '\0';
 }
 
+bool parseDouble(const std::string& text, double low, double high, double& out) {
+    char* end = nullptr;
+    out = std::strtod(text.c_str(), &end);
+    return !text.empty() && *end == '\0' && out >= low && out <= high;
+}
+
+std::vector<std::string> split(const std::string& text, char separator) {
+    std::vector<std::string> parts;
+    std::stringstream list(text);
+    for(std::string part; std::getline(list, part, separator);) parts.push_back(part);
+    return parts;
+}
+
+// Names go into keys and into the JSON as they are
+bool isName(const std::string& text) {
+    return !text.empty() && text.size() <= 32 && text.find_first_not_of(
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") == std::string::npos;
+}
+
+// "10:5000/20:1000": from second 10 the rate is 5000, from second 20 it is 1000
+bool parseSteps(const std::string& text, ClassConfig& c) {
+    c.steps.clear();
+    for(const std::string& part : split(text, '/')) {
+        const size_t colon = part.find(':');
+        uint64_t second = 0, rate = 0;
+        if(colon == std::string::npos || !parseUint(part.substr(0, colon).c_str(), second) ||
+           !parseUint(part.substr(colon + 1).c_str(), rate) || rate > 1000000000) return false;
+        if(!c.steps.empty() && second <= c.steps.back().first) return false;
+        c.steps.emplace_back(second, rate);
+    }
+    return !c.steps.empty();
+}
+
+// One traffic option, by the name it has inside --class
+bool setTrafficOption(ClassConfig& c, const std::string& name, const std::string& value) {
+    const char* text = value.c_str();
+    if(name == "rate") return parseUint(text, c.rate);
+    if(name == "conns") return parseUint(text, c.connections);
+    if(name == "threads") return parseUint(text, c.threads);
+    if(name == "keys") return parseUint(text, c.keys);
+    if(name == "size") return parseUint(text, c.valueSize);
+    if(name == "set") return parseDouble(value, 0.0, 1.0, c.setRatio);
+    if(name == "arrivals") {
+        c.poisson = value == "poisson";
+        return c.poisson || value == "constant";
+    }
+    if(name == "dist") {
+        c.zipf = value.compare(0, 5, "zipf:") == 0;
+        return c.zipf ? parseDouble(value.substr(5), 0.0, 10.0, c.zipfS) : value == "uniform";
+    }
+    if(name == "tag") { c.tag = value; return isName(value); }
+    if(name == "steps") return parseSteps(value, c);
+    if(name == "shift-at") return parseUint(text, c.shiftAt);
+    if(name == "shift-by") return parseUint(text, c.shiftBy) && c.shiftBy > 0;
+    return false;
+}
+
+// "small:rate=1000,conns=8,dist=zipf:0.99"
+bool parseClass(const std::string& text, const ClassConfig& defaults, ClassConfig& c) {
+    const size_t colon = text.find(':');
+    c = defaults;
+    c.name = text.substr(0, colon);
+    if(!isName(c.name)) return false;
+    if(colon == std::string::npos) return true;
+    for(const std::string& option : split(text.substr(colon + 1), ',')) {
+        const size_t equals = option.find('=');
+        if(equals == std::string::npos || !setTrafficOption(c, option.substr(0, equals), option.substr(equals + 1))) return false;
+    }
+    return true;
+}
+
+// Why these options can't be run together, or an empty string
+std::string problemWith(const Config& config) {
+    if(config.duration < 1 || config.duration > 86400 || config.warmup > 86400 || config.drain > 86400) return "a bad duration";
+    const uint64_t instances = config.ports.size();
+    for(size_t i = 0; i < config.classes.size(); i++) {
+        const ClassConfig& c = config.classes[i];
+        if(c.rate < 1 || c.rate > 1000000000) return "--rate must be from 1 to 1000000000";
+        if(c.connections < 1 || c.threads < 1 || c.threads > c.connections) return "each thread needs a connection";
+        if(c.connections < instances) return "each server needs a connection";
+        if(c.keys < instances || c.keys > UINT32_MAX) return "each server needs a key, and 4294967295 is the most";
+        for(const auto& step : c.steps) {
+            if(step.first >= config.duration) return "a step after the end of the run";
+        }
+        if((c.shiftAt > 0) != (c.shiftBy > 0)) return "--shift-at and --shift-by go together";
+        if(c.shiftBy > 0 && (!c.zipf || c.shiftBy >= c.keys || c.shiftAt >= config.duration)) {
+            return "a shift needs --dist zipf, fewer places than keys, and a time within the run";
+        }
+        // Evenly spaced requests give every server the same rate
+        if(c.zipf && instances > 1 && !c.poisson) return "--dist zipf over several servers needs --arrivals poisson";
+        for(size_t j = 0; j < i; j++) {
+            if(config.classes[j].name == c.name) return "two classes with one name";
+            if(config.classes[j].tag == c.tag) return "two classes would share their keys: give them different tags";
+        }
+    }
+    return "";
+}
+
 bool parseArgs(int argc, char** argv, Config& config) {
+    static const std::pair<const char*, const char*> kTraffic[] = {
+        {"--rate", "rate"}, {"--connections", "conns"}, {"--threads", "threads"}, {"--keyspace", "keys"},
+        {"--value-size", "size"}, {"--set-ratio", "set"}, {"--arrivals", "arrivals"}, {"--dist", "dist"},
+        {"--tag", "tag"}, {"--steps", "steps"}, {"--shift-at", "shift-at"}, {"--shift-by", "shift-by"}};
+    ClassConfig defaults;
+    std::vector<std::string> classes;
     for(int i = 1; i < argc; i++) {
         const std::string name = argv[i];
         if(name == "--no-prefill") { config.prefill = false; continue; }
         if(i + 1 >= argc) return false;
         const char* value = argv[++i];
         bool ok = true;
-        if(name == "--host") config.host = value;
+        const auto* traffic = std::find_if(std::begin(kTraffic), std::end(kTraffic),
+                                           [&](const auto& option) { return name == option.first; });
+        if(traffic != std::end(kTraffic)) ok = setTrafficOption(defaults, traffic->second, value);
+        else if(name == "--class") classes.push_back(value);
+        else if(name == "--host") config.host = value;
         else if(name == "--port") { config.port = value; config.ports.clear(); }
         else if(name == "--ports") {
             config.port = value;
-            config.ports.clear();
-            std::stringstream list(value);
-            for(std::string port; std::getline(list, port, ',');) config.ports.push_back(port);
+            config.ports = split(value, ',');
             ok = !config.ports.empty();
         }
-        else if(name == "--rate") ok = parseUint(value, config.rate);
-        else if(name == "--connections") ok = parseUint(value, config.connections);
-        else if(name == "--threads") ok = parseUint(value, config.threads);
         else if(name == "--duration") ok = parseUint(value, config.duration);
         else if(name == "--warmup") ok = parseUint(value, config.warmup);
         else if(name == "--drain") ok = parseUint(value, config.drain);
-        else if(name == "--keyspace") ok = parseUint(value, config.keyspace);
-        else if(name == "--value-size") ok = parseUint(value, config.valueSize);
         else if(name == "--seed") ok = parseUint(value, config.seed);
         else if(name == "--deadline-us") {
             ok = parseUint(value, config.deadlineUs) && config.deadlineUs >= 1 && config.deadlineUs <= 86400000000;
         }
         else if(name == "--json") config.jsonPath = value;
-        else if(name == "--set-ratio") {
-            char* end = nullptr;
-            config.setRatio = std::strtod(value, &end);
-            ok = *end == '\0' && config.setRatio >= 0.0 && config.setRatio <= 1.0;
-        }
         else ok = false;
-        if(!ok) return false;
+        if(!ok) {
+            std::fprintf(stderr, "kosh-loadgen: bad option %s %s\n", name.c_str(), value);
+            return false;
+        }
     }
     if(config.ports.empty()) config.ports.push_back(config.port);
-    return config.rate >= 1 && config.rate <= 1000000000 && config.connections >= 1 &&
-           config.threads >= 1 && config.threads <= config.connections &&
-           config.connections >= config.ports.size() &&
-           config.duration >= 1 && config.duration <= 86400 && config.warmup <= 86400 &&
-           config.keyspace >= config.ports.size();
+    if(classes.empty()) config.classes.push_back(defaults);
+    for(const std::string& text : classes) {
+        ClassConfig c;
+        if(!parseClass(text, defaults, c)) {
+            std::fprintf(stderr, "kosh-loadgen: bad --class %s\n", text.c_str());
+            return false;
+        }
+        config.classes.push_back(c);
+    }
+    const std::string problem = problemWith(config);
+    if(!problem.empty()) std::fprintf(stderr, "kosh-loadgen: %s\n", problem.c_str());
+    return problem.empty();
+}
+
+unsigned long long ull(uint64_t value) { return value; }
+
+struct Percentiles {
+    std::vector<Quantile> intended;
+    std::vector<Quantile> actual;
+};
+
+Percentiles percentilesOf(const Result& r) {
+    static const uint32_t kPercentiles[] = {500000, 900000, 990000, 999000, 999900};
+    const uint64_t unfinished = r.scheduledMeasured - r.recorded;
+    Percentiles p;
+    for(uint32_t ppm : kPercentiles) {
+        p.intended.push_back(computeQuantile(r.intended, unfinished, ppm, &r.lag, r.windowMax));
+        p.actual.push_back(computeQuantile(r.actual, unfinished, ppm, nullptr, {}));
+    }
+    return p;
+}
+
+std::string describeTraffic(const ClassConfig& c) {
+    char text[160];
+    std::snprintf(text, sizeof(text), "target %llu req/s, %llu connections, %llu thread(s)",
+                  ull(c.rate), ull(c.connections), ull(c.threads));
+    return text;
+}
+
+void printResult(const Config& config, const Result& r) {
+    const uint64_t n = r.scheduledMeasured;
+    const uint64_t unfinished = n - r.recorded;
+    std::printf("requests: %llu scheduled, %llu answered, %llu error replies, %llu unanswered, "
+                "%llu connections lost\n", ull(n), ull(r.recorded), ull(r.errors), ull(unfinished), ull(r.lost));
+    const Outcomes& o = r.outcomes;
+    std::printf("outcomes: %llu good, %llu late, %llu wrong, %llu server errors, %llu never sent, "
+                "%llu no reply, %llu connection lost", ull(o.good), ull(o.late), ull(o.wrong), ull(o.serverError),
+                ull(o.neverSent), ull(o.noReply), ull(o.connectionLost));
+    if(config.deadlineUs > 0) std::printf("  (deadline %s)\n", formatNs(config.deadlineUs * 1000).c_str());
+    else std::printf("  (no deadline)\n");
+
+    const Percentiles p = percentilesOf(r);
+    std::printf("\nlatency from the intended send time (what a client waited):\n");
+    bool oneBurst = false;
+    for(const Quantile& q : p.intended) {
+        if(q.status == QuantileStatus::Ok) {
+            std::printf("  %-7s %-11s 95%% CI [%s, %s]  in %u of %llu s%s\n",
+                        percentileName(q.ppm).c_str(), formatNs(q.value).c_str(),
+                        formatNs(q.ciLow).c_str(), formatNs(q.ciHigh).c_str(), q.windowsAbove,
+                        ull(config.duration), q.windowsAbove == 1 ? "  *" : "");
+            oneBurst = oneBurst || q.windowsAbove == 1;
+        } else {
+            std::printf("  %-7s %s\n", percentileName(q.ppm).c_str(), describeRefusal(q, n).c_str());
+        }
+    }
+    std::printf("  %-7s %s%s\n", "max", unfinished > 0 ? "over " : "", formatNs(r.intended.max()).c_str());
+    if(oneBurst) std::printf("  * one second produced all of this tail: a single event, so the run can't say how often it recurs\n");
+
+    std::printf("\nlatency from the moment the kernel took the request (what a send-timed tool reports):\n");
+    for(const Quantile& q : p.actual) {
+        std::printf("  %-7s %s\n", percentileName(q.ppm).c_str(),
+                    q.status == QuantileStatus::Ok ? formatNs(q.value).c_str() : "N/A");
+    }
+    std::printf("  %-7s %s\n", "max", formatNs(r.actual.max()).c_str());
+
+    std::printf("\ngenerator's own lateness: p50 %s, p99 %s, max %s\n",
+                formatNs(r.lag.valueAtRank(rankOf(500000, r.lag.count()))).c_str(),
+                formatNs(r.lag.valueAtRank(rankOf(990000, r.lag.count()))).c_str(),
+                formatNs(r.lag.max()).c_str());
+    if(r.protocolErrors > 0) std::printf("protocol errors: %llu\n", ull(r.protocolErrors));
+}
+
+// The measurements of one class, or of all together: fields without braces
+void writeResultJson(FILE* f, const Result& r) {
+    std::fprintf(f, "\"scheduled\":%llu,\"answered\":%llu,\"errors\":%llu,\"unanswered\":%llu,"
+                    "\"connections_lost\":%llu,\"protocol_errors\":%llu,\"max_ns\":%llu,\"actual_max_ns\":%llu,"
+                    "\"lag_max_ns\":%llu",
+                 ull(r.scheduledMeasured), ull(r.recorded), ull(r.errors), ull(r.scheduledMeasured - r.recorded),
+                 ull(r.lost), ull(r.protocolErrors), ull(r.intended.max()), ull(r.actual.max()), ull(r.lag.max()));
+    const Percentiles p = percentilesOf(r);
+    auto writeRows = [f](const char* name, const std::vector<Quantile>& rows) {
+        std::fprintf(f, ",\"%s\":[", name);
+        for(size_t i = 0; i < rows.size(); i++) {
+            if(i > 0) std::fputc(',', f);
+            writeQuantileJson(f, rows[i]);
+        }
+        std::fputc(']', f);
+    };
+    writeRows("intended", p.intended);
+    writeRows("actual", p.actual);
+    const Outcomes& o = r.outcomes;
+    std::fprintf(f, ",\"outcomes\":{\"good\":%llu,\"late\":%llu,\"wrong\":%llu,\"server_error\":%llu,"
+                    "\"never_sent\":%llu,\"no_reply\":%llu,\"connection_lost\":%llu},\"windows\":{",
+                 ull(o.good), ull(o.late), ull(o.wrong), ull(o.serverError),
+                 ull(o.neverSent), ull(o.noReply), ull(o.connectionLost));
+    writeCounts(f, "scheduled", r.windowScheduled);
+    std::fputc(',', f);
+    writeCounts(f, "good", r.windowGood);
+    // A bucket's value is Histogram::upperEdge, with this many sub-bucket bits
+    std::fprintf(f, "},\"histograms\":{\"sub_bits\":%u,", Histogram::kSubBits);
+    writeHistogram(f, "intended", r.intended);
+    std::fputc(',', f);
+    writeHistogram(f, "actual", r.actual);
+    std::fputc(',', f);
+    writeHistogram(f, "lag", r.lag);
+    std::fputc('}', f);
+}
+
+// What was sent to each server and to the 20 hottest keys, next to what the
+// distribution says it should have been
+void writeTrafficJson(FILE* f, const Config& config, const ClassPlan& plan, const Result& r) {
+    const size_t phases = plan.config().shiftBy > 0 ? 2 : 1;
+    std::vector<uint64_t> sent(config.ports.size(), 0);
+    for(size_t key = 0; key < r.sentPerKey.size(); key++) sent[key % sent.size()] += r.sentPerKey[key];
+    std::fputs("\"instances\":[", f);
+    for(size_t i = 0; i < sent.size(); i++) {
+        double expected = 0.0;
+        for(size_t phase = 0; phase < phases; phase++) {
+            expected += static_cast<double>(r.sentPerPhase[phase]) * plan.keys().shareOf(i, phase);
+        }
+        std::fprintf(f, "%s{\"port\":\"%s\",\"sent\":%llu,\"expected\":%.1f}", i > 0 ? "," : "",
+                     config.ports[i].c_str(), ull(sent[i]), expected);
+    }
+
+    std::vector<double> expected(r.sentPerKey.size(), 0.0);
+    for(size_t phase = 0; phase < phases; phase++) {
+        plan.keys().forEachKey(phase, [&](uint64_t key, double probability) {
+            expected[key] += static_cast<double>(r.sentPerPhase[phase]) * probability;
+        });
+    }
+    std::vector<uint64_t> top(r.sentPerKey.size());
+    for(size_t i = 0; i < top.size(); i++) top[i] = i;
+    const size_t shown = std::min<size_t>(20, top.size());
+    std::partial_sort(top.begin(), top.begin() + static_cast<std::ptrdiff_t>(shown), top.end(),
+                      [&](uint64_t a, uint64_t b) {
+        return r.sentPerKey[a] != r.sentPerKey[b] ? r.sentPerKey[a] > r.sentPerKey[b] : a < b;
+    });
+    const RequestBuilder names(plan.config());
+    std::fputs("],\"top_keys\":[", f);
+    for(size_t i = 0; i < shown; i++) {
+        std::fprintf(f, "%s{\"key\":\"%s\",\"sent\":%llu,\"expected\":%.1f}", i > 0 ? "," : "",
+                     names.keyName(top[i]).c_str(), ull(r.sentPerKey[top[i]]), expected[top[i]]);
+    }
+    std::fputc(']', f);
+}
+
+void writeClassJson(FILE* f, const Config& config, const ClassPlan& plan, const Result& r) {
+    const ClassConfig& c = plan.config();
+    std::fprintf(f, "{\"name\":\"%s\",\"rate\":%llu,\"connections\":%llu,\"threads\":%llu,\"keys\":%llu,"
+                    "\"value_size\":%llu,\"set_ratio\":%g,\"arrivals\":\"%s\",\"zipf_s\":",
+                 c.name.c_str(), ull(c.rate), ull(c.connections), ull(c.threads), ull(c.keys), ull(c.valueSize),
+                 c.setRatio, c.poisson ? "poisson" : "constant");
+    if(c.zipf) std::fprintf(f, "%g", c.zipfS);
+    else std::fputs("null", f);
+    std::fprintf(f, ",\"tag\":\"%s\",\"steps\":[", c.tag.c_str());
+    for(size_t i = 0; i < c.steps.size(); i++) {
+        std::fprintf(f, "%s[%llu,%llu]", i > 0 ? "," : "", ull(c.steps[i].first), ull(c.steps[i].second));
+    }
+    std::fprintf(f, "],\"shift_at_s\":%llu,\"shift_by\":%llu,", ull(c.shiftAt), ull(c.shiftBy));
+    writeResultJson(f, r);
+    std::fputc(',', f);
+    writeTrafficJson(f, config, plan, r);
+    std::fputc('}', f);
 }
 
 } // namespace
@@ -604,100 +915,70 @@ int main(int argc, char** argv) {
     }
     std::signal(SIGPIPE, SIG_IGN);
 
-    if(config.setRatio < 1.0 && config.prefill && !prefill(config)) {
+    if(config.prefill && !prefill(config)) {
         std::fprintf(stderr, "kosh-loadgen: prefill failed at %s:%s\n", config.host.c_str(), config.port.c_str());
         return 2;
     }
 
-    // Connections are dealt to threads one by one, so each thread's requests
-    // stay evenly spread through the schedule
-    std::vector<std::vector<Conn>> perThread(config.threads);
-    for(uint64_t i = 0; i < config.connections; i++) {
-        Conn& c = perThread[i % config.threads].emplace_back(i, config);
-        c.fd = connectTo(config, config.ports[i % config.ports.size()]);
-        if(c.fd < 0 || fcntl(c.fd, F_SETFL, O_NONBLOCK) < 0) {
-            std::fprintf(stderr, "kosh-loadgen: can't connect to %s:%s\n", config.host.c_str(), config.port.c_str());
-            return 2;
+    std::vector<ClassPlan> plans;
+    for(size_t i = 0; i < config.classes.size(); i++) {
+        plans.emplace_back(config.classes[i], i, config.seed, config.ports.size(), config.warmup * kNsPerSec);
+    }
+
+    // Every thread belongs to one class. The connections and the plans stay
+    // where they are from here on: the workers point to them.
+    std::vector<size_t> classOf;
+    std::vector<std::vector<Conn>> perThread;
+    for(size_t k = 0; k < plans.size(); k++) {
+        const ClassConfig& c = plans[k].config();
+        const size_t firstThread = perThread.size();
+        perThread.resize(firstThread + c.threads);
+        classOf.resize(perThread.size(), k);
+        for(uint64_t i = 0; i < c.connections; i++) {
+            Conn& conn = perThread[firstThread + i % c.threads].emplace_back(plans[k], i);
+            conn.fd = connectTo(config, config.ports[plans[k].instanceOf(i)]);
+            if(conn.fd < 0 || fcntl(conn.fd, F_SETFL, O_NONBLOCK) < 0) {
+                std::fprintf(stderr, "kosh-loadgen: can't connect to %s:%s\n", config.host.c_str(), config.port.c_str());
+                return 2;
+            }
         }
     }
 
     const uint64_t startNs = nowNs() + 100000000;    // 100 ms for the threads to start
     std::vector<Worker> workers;
-    workers.reserve(config.threads);
-    for(uint64_t t = 0; t < config.threads; t++) {
-        workers.emplace_back(config, perThread[t], startNs, config.seed + t);
+    workers.reserve(perThread.size());
+    for(size_t t = 0; t < perThread.size(); t++) {
+        workers.emplace_back(config, plans[classOf[t]], perThread[t], startNs);
     }
     std::vector<std::thread> threads;
     for(Worker& w : workers) threads.emplace_back([&w] { w.run(); });
     for(std::thread& t : threads) t.join();
-
-    Result all(config.duration);
-    for(Worker& w : workers) all.add(w.result());
     for(auto& conns : perThread) {
         for(Conn& c : conns) close(c.fd);
     }
 
-    const uint64_t unfinished = all.scheduledMeasured - all.recorded;
-    const uint64_t n = all.scheduledMeasured;
-    static const uint32_t kPercentiles[] = {500000, 900000, 990000, 999000, 999900};
-
-    std::printf("kosh-loadgen  %s:%s  target %llu req/s, %llu connections, %llu thread(s), "
-                "%llu s measured after %llu s warm-up, %.0f%% SET\n",
-                config.host.c_str(), config.port.c_str(), static_cast<unsigned long long>(config.rate),
-                static_cast<unsigned long long>(config.connections), static_cast<unsigned long long>(config.threads),
-                static_cast<unsigned long long>(config.duration), static_cast<unsigned long long>(config.warmup),
-                config.setRatio * 100.0);
-    std::printf("requests: %llu scheduled, %llu answered, %llu error replies, %llu unanswered, "
-                "%llu connections lost\n",
-                static_cast<unsigned long long>(n), static_cast<unsigned long long>(all.recorded),
-                static_cast<unsigned long long>(all.errors), static_cast<unsigned long long>(unfinished),
-                static_cast<unsigned long long>(all.lost));
-    const Outcomes& o = all.outcomes;
-    std::printf("outcomes: %llu good, %llu late, %llu wrong, %llu server errors, %llu never sent, "
-                "%llu no reply, %llu connection lost",
-                static_cast<unsigned long long>(o.good), static_cast<unsigned long long>(o.late),
-                static_cast<unsigned long long>(o.wrong), static_cast<unsigned long long>(o.serverError),
-                static_cast<unsigned long long>(o.neverSent), static_cast<unsigned long long>(o.noReply),
-                static_cast<unsigned long long>(o.connectionLost));
-    if(config.deadlineUs > 0) {
-        std::printf("  (deadline %s)\n", formatNs(config.deadlineUs * 1000).c_str());
-    } else {
-        std::printf("  (no deadline)\n");
+    std::vector<Result> results(plans.size(), Result(config.duration));
+    for(size_t t = 0; t < workers.size(); t++) results[classOf[t]].add(workers[t].result());
+    Result all(config.duration);
+    uint64_t totalRate = 0;
+    for(size_t k = 0; k < plans.size(); k++) {
+        all.add(results[k]);
+        totalRate += plans[k].config().rate;
     }
-    std::printf("\nlatency from the intended send time (what a client waited):\n");
 
-    std::vector<Quantile> intendedRows, actualRows;
-    for(uint32_t ppm : kPercentiles) {
-        intendedRows.push_back(computeQuantile(all.intended, unfinished, ppm, &all.lag, all.windowMax));
-        actualRows.push_back(computeQuantile(all.actual, unfinished, ppm, nullptr, {}));
-    }
-    bool oneBurst = false;
-    for(const Quantile& q : intendedRows) {
-        if(q.status == QuantileStatus::Ok) {
-            std::printf("  %-7s %-11s 95%% CI [%s, %s]  in %u of %llu s%s\n",
-                        percentileName(q.ppm).c_str(), formatNs(q.value).c_str(),
-                        formatNs(q.ciLow).c_str(), formatNs(q.ciHigh).c_str(), q.windowsAbove,
-                        static_cast<unsigned long long>(config.duration), q.windowsAbove == 1 ? "  *" : "");
-            oneBurst = oneBurst || q.windowsAbove == 1;
-        } else {
-            std::printf("  %-7s %s\n", percentileName(q.ppm).c_str(), describeRefusal(q, n).c_str());
+    std::printf("kosh-loadgen  %s:%s  ", config.host.c_str(), config.port.c_str());
+    if(plans.size() == 1) std::printf("%s, ", describeTraffic(plans[0].config()).c_str());
+    std::printf("%llu s measured after %llu s warm-up", ull(config.duration), ull(config.warmup));
+    if(plans.size() == 1) std::printf(", %.0f%% SET", plans[0].config().setRatio * 100.0);
+    std::printf("\n");
+    for(size_t k = 0; k < plans.size(); k++) {
+        const ClassConfig& c = plans[k].config();
+        if(plans.size() > 1) {
+            std::printf("\n== %s: %s, %llu-byte values, %.0f%% SET\n", c.name.c_str(), describeTraffic(c).c_str(),
+                        ull(c.valueSize), c.setRatio * 100.0);
         }
+        printResult(config, results[k]);
     }
-    std::printf("  %-7s %s%s\n", "max", unfinished > 0 ? "over " : "", formatNs(all.intended.max()).c_str());
-    if(oneBurst) std::printf("  * one second produced all of this tail: a single event, so the run can't say how often it recurs\n");
-
-    std::printf("\nlatency from the moment the kernel took the request (what a send-timed tool reports):\n");
-    for(const Quantile& q : actualRows) {
-        std::printf("  %-7s %s\n", percentileName(q.ppm).c_str(),
-                    q.status == QuantileStatus::Ok ? formatNs(q.value).c_str() : "N/A");
-    }
-    std::printf("  %-7s %s\n", "max", formatNs(all.actual.max()).c_str());
-
-    std::printf("\ngenerator's own lateness: p50 %s, p99 %s, max %s\n",
-                formatNs(all.lag.valueAtRank(rankOf(500000, all.lag.count()))).c_str(),
-                formatNs(all.lag.valueAtRank(rankOf(990000, all.lag.count()))).c_str(),
-                formatNs(all.lag.max()).c_str());
-    if(all.protocolErrors > 0) std::printf("protocol errors: %llu\n", static_cast<unsigned long long>(all.protocolErrors));
 
     if(!config.jsonPath.empty()) {
         FILE* f = std::fopen(config.jsonPath.c_str(), "w");
@@ -705,48 +986,21 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "kosh-loadgen: can't write %s\n", config.jsonPath.c_str());
             return 1;
         }
-        std::fprintf(f, "{\"schema_version\":2,\"rate\":%llu,\"duration_s\":%llu,\"scheduled\":%llu,\"answered\":%llu,"
-                        "\"errors\":%llu,\"unanswered\":%llu,\"connections_lost\":%llu,\"protocol_errors\":%llu,"
-                        "\"max_ns\":%llu,\"actual_max_ns\":%llu,\"lag_max_ns\":%llu,\"intended\":[",
-                     static_cast<unsigned long long>(config.rate), static_cast<unsigned long long>(config.duration),
-                     static_cast<unsigned long long>(n), static_cast<unsigned long long>(all.recorded),
-                     static_cast<unsigned long long>(all.errors), static_cast<unsigned long long>(unfinished),
-                     static_cast<unsigned long long>(all.lost), static_cast<unsigned long long>(all.protocolErrors),
-                     static_cast<unsigned long long>(all.intended.max()), static_cast<unsigned long long>(all.actual.max()),
-                     static_cast<unsigned long long>(all.lag.max()));
-        for(size_t i = 0; i < intendedRows.size(); i++) {
-            if(i > 0) std::fputc(',', f);
-            writeQuantileJson(f, intendedRows[i]);
+        std::fprintf(f, "{\"schema_version\":2,\"rate\":%llu,\"duration_s\":%llu,\"warmup_s\":%llu,\"seed\":%llu,"
+                        "\"deadline_us\":", ull(totalRate), ull(config.duration), ull(config.warmup), ull(config.seed));
+        if(config.deadlineUs > 0) std::fprintf(f, "%llu,", ull(config.deadlineUs));
+        else std::fputs("null,", f);
+        writeResultJson(f, all);
+        std::fputs(",\"classes\":[", f);
+        for(size_t k = 0; k < plans.size(); k++) {
+            if(k > 0) std::fputc(',', f);
+            writeClassJson(f, config, plans[k], results[k]);
         }
-        std::fputs("],\"actual\":[", f);
-        for(size_t i = 0; i < actualRows.size(); i++) {
-            if(i > 0) std::fputc(',', f);
-            writeQuantileJson(f, actualRows[i]);
-        }
-        std::fputs("],\"deadline_us\":", f);
-        if(config.deadlineUs > 0) std::fprintf(f, "%llu", static_cast<unsigned long long>(config.deadlineUs));
-        else std::fputs("null", f);
-        std::fprintf(f, ",\"outcomes\":{\"good\":%llu,\"late\":%llu,\"wrong\":%llu,\"server_error\":%llu,"
-                        "\"never_sent\":%llu,\"no_reply\":%llu,\"connection_lost\":%llu},\"windows\":{",
-                     static_cast<unsigned long long>(o.good), static_cast<unsigned long long>(o.late),
-                     static_cast<unsigned long long>(o.wrong), static_cast<unsigned long long>(o.serverError),
-                     static_cast<unsigned long long>(o.neverSent), static_cast<unsigned long long>(o.noReply),
-                     static_cast<unsigned long long>(o.connectionLost));
-        writeCounts(f, "scheduled", all.windowScheduled);
-        std::fputc(',', f);
-        writeCounts(f, "good", all.windowGood);
-        // A bucket's value is Histogram::upperEdge, with this many sub-bucket bits
-        std::fprintf(f, "},\"histograms\":{\"sub_bits\":%u,", Histogram::kSubBits);
-        writeHistogram(f, "intended", all.intended);
-        std::fputc(',', f);
-        writeHistogram(f, "actual", all.actual);
-        std::fputc(',', f);
-        writeHistogram(f, "lag", all.lag);
-        std::fputs("}}\n", f);
+        std::fputs("]}\n", f);
         std::fclose(f);
     }
 
     if(all.protocolErrors > 0) return 2;
-    if(all.errors > 0 || unfinished > 0 || all.lost > 0) return 3;
+    if(all.errors > 0 || all.scheduledMeasured > all.recorded || all.lost > 0) return 3;
     return 0;
 }

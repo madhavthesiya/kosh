@@ -4,7 +4,6 @@
 // Histogram     log-linear latency histogram, at most 0.78% above the true value
 // ReplyScanner  finds RESP replies in a byte stream, across any read boundary
 // intendedNs    when the n-th request of the schedule should be sent
-// ConstantArrivals, ConstantSchedule  one connection's and one thread's share of it
 // MeasuredSpan  which requests count, decided by when they were due
 // judge, Ledger exactly one outcome for every measured request
 // computeQuantile  a percentile, or the reason it can't be stated
@@ -197,51 +196,6 @@ private:
 inline uint64_t intendedNs(uint64_t n, uint64_t rate) {
     return static_cast<uint64_t>(static_cast<unsigned __int128>(n) * 1000000000u / rate);
 }
-
-// The due times of one connection's requests: connection i of C takes requests
-// i, i+C, i+2C, ... of the schedule.
-class ConstantArrivals {
-public:
-    ConstantArrivals(uint64_t index, uint64_t connections, uint64_t rate)
-        : n_(index), step_(connections), rate_(rate) {}
-    uint64_t due() const { return intendedNs(n_, rate_); }
-    void advance() { n_ += step_; }
-
-private:
-    uint64_t n_;
-    uint64_t step_;
-    uint64_t rate_;
-};
-
-// One thread's share of the schedule: which of its connections has the next
-// request, and when that is due. `indexes` are its connections' places in the
-// schedule, in increasing order, so taking them in turn gives due times in order.
-class ConstantSchedule {
-public:
-    ConstantSchedule(const std::vector<uint64_t>& indexes, uint64_t connections, uint64_t rate, uint64_t endNs)
-        : endNs_(endNs) {
-        for(uint64_t index : indexes) arrivals_.emplace_back(index, connections, rate);
-        nextDue_ = arrivals_[0].due();
-    }
-
-    bool done() const { return nextDue_ >= endNs_; }
-    uint64_t nextDue() const { return nextDue_; }
-
-    // Moves past the next request; returns the position of its connection
-    size_t take() {
-        const size_t taken = cursor_;
-        arrivals_[taken].advance();
-        if(++cursor_ == arrivals_.size()) cursor_ = 0;
-        nextDue_ = arrivals_[cursor_].due();
-        return taken;
-    }
-
-private:
-    std::vector<ConstantArrivals> arrivals_;
-    size_t cursor_ = 0;
-    uint64_t nextDue_ = 0;
-    uint64_t endNs_;
-};
 
 // The measured requests are those due in [from, to), in ns after the start.
 // Due time decides, not the request's number or when it was really sent, so a
