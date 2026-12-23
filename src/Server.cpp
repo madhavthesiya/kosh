@@ -7,6 +7,7 @@
 #include <csignal>
 #include <thread>
 #ifndef _WIN32
+#include <pthread.h>
 #include <signal.h>
 #include <sys/resource.h>
 #endif
@@ -245,7 +246,14 @@ void Server::stop() {
 void Server::run() {
     std::vector<std::thread> threads;
     for(size_t i = 1; i < loops_.size(); i++) {
-        threads.emplace_back([this, i] { loops_[i]->run(); });
+        threads.emplace_back([this, i] {
+#ifdef __linux__
+            // For top -H, perf and /proc. Thread 0 keeps the program's name: it
+            // is the main thread, and renaming that would rename the process.
+            pthread_setname_np(pthread_self(), ("kosh-loop-" + std::to_string(i)).c_str());
+#endif
+            loops_[i]->run();
+        });
     }
     loops_[0]->run();
     for(auto& thread : threads) thread.join();

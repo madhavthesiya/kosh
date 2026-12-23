@@ -177,7 +177,7 @@ Neither mode of the server contends for this lock: with one thread there is no o
 
 With `--threads N` (Linux, `epoll`), each thread has its own event loop, its own key table, its own eviction queue and its own AOF file. No thread touches another's keys. With one thread, the default, none of the machinery below is used.
 
-**Which thread owns a key.** `SipHash-1-3(key) mod N`, under a random key kept in the AOF manifest. It is a different key from the tables', because a table picks its bucket from the hash's low bits: with one hash, each thread's table would use only 1/N of its buckets. If the key contains a non-empty `{tag}`, only the tag is hashed, with Redis Cluster's rule, so that keys used together can share a thread.
+**Which thread owns a key.** `SipHash-1-3(key) mod N`, under a random key kept in the AOF manifest. (`--routing-seed` fixes the key, for benchmarks that need the same placement every time.) It is a different key from the tables', because a table picks its bucket from the hash's low bits: with one hash, each thread's table would use only 1/N of its buckets. If the key contains a non-empty `{tag}`, only the tag is hashed, with Redis Cluster's rule, so that keys used together can share a thread.
 
 **How a command gets there.** Thread 0 accepts connections and deals them out in turn. A connection stays on its home thread, which reads, parses and checks the command. If the key is local it runs at once, exactly as with one thread. If not, it joins a batch for the owning thread. One bounded single-producer, single-consumer ring per ordered pair of threads ([`SpscRing.h`](../src/SpscRing.h)) carries the batches: each counter has one writer, so acquire and release are enough, with no lock and no compare-and-swap. Replies come back in the same batch, which is then reused, so nothing is allocated per command once batches have grown.
 
@@ -192,6 +192,26 @@ With `--threads N` (Linux, `epoll`), each thread has its own event loop, its own
 **Transactions and `MSET`** must have all their keys on one thread, or they are refused with `-CROSSSLOT`, as in Redis Cluster. `EXEC` then runs as one task on that thread. Making them atomic across threads would need a stop-the-world pause or a locking protocol, and a commit that spans files to survive a crash: cut as more than this project needs.
 
 **The AOF.** One file per thread (`<aof>.shard-i`), because one shared file would make every thread queue on one lock. A thread writes its file before it publishes the replies to the commands it ran, so a reply still means what it means with one thread. `<aof>.manifest` holds the thread count and the routing key. It is written last and atomically, so a manifest means every file exists, and a missing file is lost data. Replay checks that each key belongs to its file. The thread count can't change between restarts: a key's thread depends on it, and moving keys between files would need a rewrite of all of them.
+
+### What each thread did
+
+`INFO threads` has one line per thread:
+
+```
+thread0:commands=109,forwarded_out=68,ran_for_others=75,batches_out=68,batches_in=66,clients=3,keys=66
+```
+
+| Field | Counts |
+|---|---|
+| `commands` | Commands from this thread's own clients, answered. Over all threads they add up to `total_commands_processed` |
+| `forwarded_out` | Commands this thread sent to others. One split over several threads counts once per part sent |
+| `ran_for_others` | Commands this thread ran for other threads' clients |
+| `batches_out`, `batches_in` | Groups of commands sent and received; `forwarded_out / batches_out` is the average batch |
+| `clients`, `keys` | Connected to, and stored on, this thread |
+
+`commands` says who reads from the clients, `ran_for_others` who does the work: a thread that owns a hot key shows a high `ran_for_others` even if its own clients are quiet. When nothing is on its way between threads, `forwarded_out` and `ran_for_others` have the same total, and so do the batches. Under load each thread reports at a slightly different moment, so they can differ by what is in flight.
+
+Each counter is written only by its own thread, which also answers for it when `INFO` asks, so there are no atomics and no shared cache lines. `INFO`'s own messages aren't counted, so looking doesn't change the numbers. On Linux the threads are named `kosh-loop-1` and up in `top -H` and `perf`; thread 0 is the main thread and keeps the name `kosh-server`.
 
 Measured against Redis 8, Valkey 8.1 and N Redis processes in [`bench/results/shard-per-core`](../bench/results/shard-per-core/README.md).
 

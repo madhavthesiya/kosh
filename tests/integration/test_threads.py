@@ -1021,12 +1021,155 @@ def test_the_key_limit_is_shared_out():
     port_server.stop()
 
 
+# ---- What each thread did (INFO threads), and which keys it owns
+
+SEED = "00112233445566778899aabbccddeeff"
+
+
+def thread_info(client):
+    """INFO threads and stats in one reply, so both are from the same moment"""
+    threads, fields = [], {}
+    for line in client.call("INFO", "threads", "stats", "clients", "keyspace").decode().split("\r\n"):
+        if line.startswith("thread"):
+            number, values = line.split(":", 1)
+            check(number == f"thread{len(threads)}", f"threads in order: {line}")
+            threads.append({k: int(v) for k, v in (pair.split("=") for pair in values.split(","))})
+        elif ":" in line:
+            name, value = line.split(":", 1)
+            fields[name] = value
+    return threads, fields
+
+
+def total(threads, name):
+    return sum(thread[name] for thread in threads)
+
+
+def test_info_threads_adds_up():
+    server = Server("--threads", "4")
+    clients = [Client(server.port) for _ in range(12)]
+    keys = [f"t{i}" for i in range(300)]
+    for i, key in enumerate(keys):
+        clients[i % 12].call("SET", key, "v")
+    for client in clients:
+        client.send("MGET", *keys)
+        check(len(client.read_value()) == 300, "MGET over every thread")
+        for command in (("MULTI",), ("SET", "{tag}a", "1"), ("SET", "{tag}b", "2"), ("EXEC",)):
+            client.send(*command)
+            client.read_value()
+        client.call("DBSIZE")
+    time.sleep(0.1)
+    threads, fields = thread_info(clients[0])
+    check(len(threads) == 4, "one line per thread")
+    check(total(threads, "commands") == int(fields["total_commands_processed"]), f"commands add up: {threads}")
+    check(total(threads, "clients") == 12 == int(fields["connected_clients"]), f"clients add up: {threads}")
+    check(f"keys={total(threads, 'keys')}," in fields["db0"], f"keys add up: {threads}, {fields['db0']}")
+    # At least each MGET's and DBSIZE's parts for the 3 other threads. How many
+    # SETs leave depends on the random routing key.
+    check(total(threads, "forwarded_out") == total(threads, "ran_for_others") >= 12 * (3 + 3), f"every command sent away was run: {threads}")
+    check(total(threads, "batches_out") == total(threads, "batches_in") > 0, f"every batch arrived: {threads}")
+    check(total(threads, "batches_in") <= total(threads, "ran_for_others"), "no batch is empty")
+
+    # Looking changes nothing but the count of commands, and nothing is reset
+    again, _ = thread_info(clients[0])
+    for before, after in zip(threads, again):
+        same = {k: v for k, v in before.items() if k != "commands"} == {k: v for k, v in after.items() if k != "commands"}
+        check(same and after["commands"] >= before["commands"], f"INFO doesn't disturb the counters: {before}, {after}")
+    check(total(again, "commands") == total(threads, "commands") + 1, "only the INFO itself was added")
+    for client in clients:
+        client.close()
+    time.sleep(0.2)
+    last = Client(server.port)
+    check(total(thread_info(last)[0], "clients") == 1, "clients that left aren't counted")
+    last.close()
+    server.stop()
+
+
+def test_info_threads_names_the_right_thread():
+    """One client asks 50 times for one key: the owner ran them, and if the
+    client is on another thread, that one sent them away."""
+    server = Server("--threads", "4", "--routing-seed", SEED)
+    clients = [Client(server.port) for _ in range(4)]
+    kept = sent_away = 0
+    for client in clients:
+        for key in ("a", "b", "c", "d", "e", "f"):
+            before, _ = thread_info(client)
+            for _ in range(50):
+                client.call("GET", key)
+            after, _ = thread_info(client)
+            change = [{k: a[k] - b[k] for k in a} for a, b in zip(after, before)]
+            home = [i for i, c in enumerate(change) if c["forwarded_out"] == 50]
+            owner = [i for i, c in enumerate(change) if c["commands"] >= 50]
+            check(len(owner) == 1, f"one thread ran them: {change}")
+            if home:
+                sent_away += 1
+                check(home != owner and change[owner[0]]["ran_for_others"] == 50, f"sent away and run there: {change}")
+                check(change[home[0]]["batches_out"] == change[owner[0]]["batches_in"] == 50, f"one batch each: {change}")
+            else:
+                kept += 1
+                check(total(change, "ran_for_others") == 0 == total(change, "batches_out"), f"nothing left the thread: {change}")
+    check(kept > 0 and sent_away > 0, f"both cases were seen: {kept} kept, {sent_away} sent away")
+    for client in clients:
+        client.close()
+    server.stop()
+
+
+def test_one_thread_has_one_line():
+    server = Server()
+    client = Client(server.port)
+    client.call("SET", "k", "v")
+    threads, fields = thread_info(client)
+    check(len(threads) == 1 and threads[0]["keys"] == 1 and threads[0]["clients"] == 1, f"its own numbers: {threads}")
+    check(threads[0]["commands"] == int(fields["total_commands_processed"]), "the same as the total")
+    check(total(threads, "forwarded_out") + total(threads, "batches_out") == 0, "nothing to forward")
+    check(b"Threads" not in client.call("INFO"), "a plain INFO has no such section")
+    client.close()
+    server.stop()
+    check("Routing" not in server.output(), "and the log says nothing about routing")
+
+
+def test_threads_have_names():
+    server = Server("--threads", "4")
+    pid = server.process.pid
+    names = {}
+    for task in os.listdir(f"/proc/{pid}/task"):
+        with open(f"/proc/{pid}/task/{task}/comm") as comm:
+            names[int(task)] = comm.read().strip()
+    check(names[pid] == "kosh-server", f"the process keeps its name: {names}")
+    check({f"kosh-loop-{i}" for i in (1, 2, 3)} <= set(names.values()), f"the other loops are named: {names}")
+    server.stop()
+
+
+def placement(*options):
+    server = Server("--threads", "4", *options)
+    client = Client(server.port)
+    for i in range(500):
+        client.call("SET", f"place{i}", "v")
+    threads, _ = thread_info(client)
+    client.close()
+    server.stop()
+    return [thread["keys"] for thread in threads], server.output()
+
+
+def test_routing_seed_fixes_the_placement():
+    first, log = placement("--routing-seed", SEED)
+    check(sum(first) == 500 and min(first) > 60, f"spread over the threads: {first}")
+    check("fixed by --routing-seed" in log, f"the log says so: {log[:400]}")
+    check(SEED not in log and SEED[:16] not in log, "but not what the seed is")
+    check(placement("--routing-seed", SEED)[0] == first, "the same seed gives the same placement after a restart")
+    check(placement("--routing-seed", SEED[::-1])[0] != first, "another seed gives another")
+    check("Routing of keys to threads: random" in placement()[1], "without one it's random, and the log says so")
+
+
 def test_options_for_shards():
     for options, message in ((["--threads", "4", "--maxkeys", "3", "--appendonly", "no"], "at least --threads"),
+                             (["--routing-seed", SEED], "needs --threads above 1"),
+                             (["--threads", "2", "--routing-seed", SEED + "0"], "32 hexadecimal digits"),
+                             (["--threads", "2", "--routing-seed", "x" * 32], "32 hexadecimal digits"),
                              ):
         result = subprocess.run([SERVER, "--port", "1", *options], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 text=True, timeout=20)
         check(result.returncode == 2 and message in result.stdout, f"{options} is refused: {result.stdout!r}")
+        check(SEED not in result.stdout and "x" * 32 not in result.stdout, "a seed is never printed")
 
 
 if __name__ == "__main__":

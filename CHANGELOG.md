@@ -26,6 +26,15 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
   classes (`--class`) can run side by side, each on its own connections and
   threads. The JSON shows what each server and the 20 hottest keys were sent,
   next to what the distribution says.
+- `INFO threads`: one line per thread with its commands, the commands it sent to
+  other threads and ran for them, its batches, clients and keys. A plain `INFO`
+  is unchanged.
+- `kosh-server --routing-seed HEX` fixes which thread owns each key, for
+  benchmarks that must be repeatable. The default is still random. A seed that
+  isn't the one existing AOF files were written with is refused, and the seed is
+  never logged.
+- On Linux the event loops' threads are named `kosh-loop-1` and up, for `top -H`
+  and `perf`.
 
 ### Changed
 

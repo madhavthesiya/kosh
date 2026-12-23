@@ -3108,6 +3108,15 @@ TEST(test_info_sections_and_command_count) {
     ASSERT_TRUE(two.find("# Clients") == std::string::npos);
     ASSERT_EQ(executeCommand(ctx, {"INFO", "nosuch"}), "$0\r\n\r\n");
     ASSERT_TRUE(executeCommand(ctx, {"INFO", "everything"}).find("# Memory") != std::string::npos);
+    // The threads' own numbers come only when asked for, not in a plain INFO
+    server.clients = 2;
+    for(const char* name : {"threads", "ALL", "everything"}) {
+        const std::string line = "# Threads\r\nthread0:commands=" + std::to_string(server.commands_processed) +
+                                 ",forwarded_out=0,ran_for_others=0,batches_out=0,batches_in=0,clients=2,keys=0\r\n";
+        ASSERT_TRUE(executeCommand(ctx, {"INFO", name}).find(line) != std::string::npos);
+    }
+    ASSERT_TRUE(all.find("# Threads") == std::string::npos);
+    ASSERT_TRUE(executeCommand(ctx, {"INFO", "default"}).find("# Threads") == std::string::npos);
     executeCommand(ctx, {"SET", "k", "v"});
     ASSERT_TRUE(executeCommand(ctx, {"INFO", "keyspace"}).find("db0:keys=1,expires=0\r\n") != std::string::npos);
 

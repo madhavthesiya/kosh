@@ -116,7 +116,8 @@ private:
         long long sum = 0;                  // Sum
         std::vector<std::string> values;    // Values: each key's reply
         std::vector<std::vector<uint32_t>> keys_of_part;    // Values: which keys
-        InfoData info;                      // Info
+        InfoData info;                      // Info: all threads, added up
+        std::vector<InfoData> threads;      // Info: each thread's own
         std::vector<std::string> args;      // Info: its sections
         size_t thread = 0;                  // ScanStep: which thread ran it
         std::string scan_reply;             // ScanStep

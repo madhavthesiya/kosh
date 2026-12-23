@@ -282,6 +282,32 @@ def test_a_missing_file_is_refused():
         check(code == 1 and "missing" in out, f"a missing file is refused: {out}")
 
 
+def test_a_routing_seed_must_match_the_files():
+    seed, other = "00112233445566778899aabbccddeeff", "ffeeddccbbaa99887766554433221100"
+    keys = [f"key{i}" for i in range(300)]
+    with tempfile.TemporaryDirectory() as d:
+        server = AofServer(d, "--threads", "4", "--routing-seed", seed)
+        client = Client(server.port)
+        check(all(client.call("SET", key, "v") == b"+OK" for key in keys), "SET")
+        client.close()
+        server.term()
+        with open(os.path.join(d, AOF + ".manifest")) as f:
+            before = f.read()
+        check(f"routing-key {seed[:16]} {seed[16:]}" in before, "the manifest records the seed")
+
+        code, out = refused(d, "--threads", "4", "--routing-seed", other)
+        check(code == 1 and "isn't the one this data was written with" in out, f"another seed is refused: {out}")
+        check(seed[:16] not in out and other[:16] not in out, "and neither is printed")
+
+        for options, source in ((("--routing-seed", seed), "fixed by --routing-seed"), ((), "from the AOF's manifest")):
+            server = AofServer(d, "--threads", "4", *options)
+            check(present(server.port, keys) == 300, f"every key is found, {options}")
+            check(source in server.output(), f"the log says where the routing comes from: {source}")
+            server.term()
+        with open(os.path.join(d, AOF + ".manifest")) as f:
+            check(f.read() == before, "the manifest doesn't change")
+
+
 def test_a_missing_manifest_is_refused():
     with tempfile.TemporaryDirectory() as d:
         fill(d)

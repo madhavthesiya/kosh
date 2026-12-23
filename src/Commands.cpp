@@ -283,7 +283,8 @@ uint64_t processId() {
 // - used_memory (glibc's count would miss the key table), and avg_ttl, which
 //   Kosh doesn't track. Kosh's limit is maxkeys, not maxmemory.
 void cmdInfo(CommandContext& ctx, const Args& args, std::string& out) {
-    appendInfo(localInfo(ctx), args, ctx.protocol, out);
+    const InfoData info = localInfo(ctx);
+    appendInfo(info, {info}, args, ctx.protocol, out);
 }
 
 // ---- Strings ----
@@ -792,7 +793,8 @@ void mergeInfo(InfoData& into, const InfoData& other) {
     into.aof_failing = into.aof_failing || other.aof_failing;
 }
 
-void appendInfo(const InfoData& info, const Args& args, int protocol, std::string& out) {
+void appendInfo(const InfoData& info, const std::vector<InfoData>& threads, const Args& args, int protocol,
+                std::string& out) {
     auto wanted = [&](const char* section) {
         if(args.size() == 1) return true;
         for(size_t i = 1; i < args.size(); i++) {
@@ -865,6 +867,25 @@ void appendInfo(const InfoData& info, const Args& args, int protocol, std::strin
         section("Keyspace");
         if(keys.keys > 0) {
             field("db0", "keys=" + std::to_string(keys.keys) + ",expires=" + std::to_string(keys.expires));
+        }
+    }
+    // Only when asked for, as Redis does with its longer sections, so that a
+    // plain INFO stays what clients expect
+    const bool wants_threads = std::any_of(args.begin() + 1, args.end(), [](const std::string& name) {
+        return equalsIgnoreCase(name, "threads") || equalsIgnoreCase(name, "all") || equalsIgnoreCase(name, "everything");
+    });
+    if(wants_threads) {
+        section("Threads");
+        for(size_t i = 0; i < threads.size(); i++) {
+            const ServerStats& own = threads[i].server;
+            field(("thread" + std::to_string(i)).c_str(),
+                  "commands=" + std::to_string(own.commands_processed) +
+                  ",forwarded_out=" + std::to_string(own.forwarded_out) +
+                  ",ran_for_others=" + std::to_string(own.ran_for_others) +
+                  ",batches_out=" + std::to_string(own.batches_out) +
+                  ",batches_in=" + std::to_string(own.batches_in) +
+                  ",clients=" + std::to_string(own.clients) +
+                  ",keys=" + std::to_string(threads[i].keys.keys));
         }
     }
     RespParser::appendVerbatim(out, text, protocol);

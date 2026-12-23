@@ -49,6 +49,29 @@ void testSameTagSameShard() {
     }
 }
 
+void testFixedKey() {
+    SipKey seed;
+    check(SipKey::parse("000102030405060708090a0b0c0d0e0f", seed), "32 hex digits");
+    check(seed.k0 == 0x0001020304050607u && seed.k1 == 0x08090a0b0c0d0e0fu, "the first 16 are k0, the rest k1");
+    const SipKey before = seed;
+    for(const char* bad : {"", "00", "000102030405060708090a0b0c0d0e0", "000102030405060708090a0b0c0d0e0f0",
+                           "0x0102030405060708090a0b0c0d0e0f", "000102030405060g08090a0b0c0d0e0f",
+                           "000102030405060708090a0b0c0d0e0 ", "-00102030405060708090a0b0c0d0e0f"}) {
+        check(!SipKey::parse(bad, seed) && seed == before, std::string("refused, and nothing changed: ") + bad);
+    }
+
+    SipKey other = seed;
+    other.k1++;
+    const Router first(4, seed), again(4, seed), different(4, other);
+    int moved = 0;
+    for(int i = 0; i < 10000; i++) {
+        const std::string key = "key:" + std::to_string(i);
+        check(first.shardOf(key) == again.shardOf(key), "the same seed gives the same placement");
+        moved += first.shardOf(key) != different.shardOf(key) ? 1 : 0;
+    }
+    check(moved > 7000 && moved < 8000, "another seed moves about 3 keys in 4: " + std::to_string(moved));
+}
+
 void testEvenSpread() {
     Router router(8);
     std::vector<int> counts(8);
@@ -132,6 +155,7 @@ int main() {
     testHashTags();
     testRange();
     testSameTagSameShard();
+    testFixedKey();
     testEvenSpread();
     testKeyedPerRouter();
     testShardKeysFillTheTable();

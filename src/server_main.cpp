@@ -36,6 +36,7 @@ struct ServerConfig {
     std::string poller = defaultPollerName();
     size_t maxClients = Server::kDefaultMaxClients;
     size_t threads = 1;
+    std::optional<SipKey> routingSeed;      // none: random, or the AOF manifest's
 };
 
 static void printUsage(std::ostream& out) {
@@ -64,6 +65,9 @@ static void printUsage(std::ostream& out) {
            "                           select elsewhere; select serves about 1,000 clients)\n"
            "  --threads <1-256>        Event loops, one per thread, each owning a share of the\n"
            "                           keys (default 1). Above 1 needs Linux and epoll\n"
+           "  --routing-seed <hex>     32 hex digits that fix which thread owns each key, for\n"
+           "                           repeatable benchmarks (default: random at every start).\n"
+           "                           Clients who know it can aim all keys at one thread\n"
            "  --version                Print the version and exit\n"
            "  --help                   Show this message\n";
 }
@@ -121,7 +125,8 @@ static ParseResult parseArgs(int argc, char* argv[], ServerConfig& config) {
            option != "--requirepass" && option != "--requirepass-file" &&
            option != "--maxkeys" && option != "--eviction" &&
            option != "--appendonly" && option != "--appendfilename" && option != "--appendfsync" &&
-           option != "--maxclients" && option != "--poller" && option != "--threads") {
+           option != "--maxclients" && option != "--poller" && option != "--threads" &&
+           option != "--routing-seed") {
             std::cerr << "Unknown option '" << option << "' (see --help)\n";
             return ParseResult::Error;
         }
@@ -173,6 +178,14 @@ static ParseResult parseArgs(int argc, char* argv[], ServerConfig& config) {
             ok = parseNumber<size_t>(value, 1, 1000000, config.maxClients);
         } else if(option == "--threads") {
             ok = parseNumber<size_t>(value, 1, 256, config.threads);
+        } else if(option == "--routing-seed") {
+            // Not the generic message below, which would print the seed
+            SipKey seed;
+            if(!SipKey::parse(value, seed)) {
+                std::cerr << "Invalid --routing-seed: it must be 32 hexadecimal digits\n";
+                return ParseResult::Error;
+            }
+            config.routingSeed = seed;
         } else if(option == "--poller") {
             // Rejected here if this system has no such poller (no epoll outside Linux)
             ok = makePoller(value) != nullptr;
@@ -189,6 +202,10 @@ static ParseResult parseArgs(int argc, char* argv[], ServerConfig& config) {
     // Each thread needs a wakeup it can watch alongside its sockets, an eventfd
     if(config.threads > 1 && config.poller != "epoll") {
         std::cerr << "--threads above 1 needs epoll (Linux); the poller here is " << config.poller << "\n";
+        return ParseResult::Error;
+    }
+    if(config.routingSeed && config.threads == 1) {
+        std::cerr << "--routing-seed needs --threads above 1: one thread owns every key\n";
         return ParseResult::Error;
     }
     // Each thread holds its share of the keys, and a share of none can't hold any
@@ -226,7 +243,8 @@ int main(int argc, char* argv[]) {
     // so it survives a process crash; --appendfsync decides when it reaches
     // the disk, which is what survives a power cut. With several threads each
     // has a file of its own: see AofManifest.h.
-    SipKey routingKey = SipKey::random();
+    SipKey routingKey = config.routingSeed ? *config.routingSeed : SipKey::random();
+    const char* routingFrom = config.routingSeed ? "fixed by --routing-seed" : "random";
     bool writeManifest = false;
     if(config.appendOnly) {
         AofLayout layout = checkAofLayout(config.appendFilename, config.threads);
@@ -234,7 +252,17 @@ int main(int argc, char* argv[]) {
             std::cerr << "Cannot start: " << layout.error << "\n";
             return 1;
         }
-        if(config.threads > 1) routingKey = layout.routing_key;
+        if(config.threads > 1 && !layout.fresh) {
+            // The files were written with the manifest's key, so another one
+            // would look for their keys on the wrong threads
+            if(config.routingSeed && !(*config.routingSeed == layout.routing_key)) {
+                std::cerr << "Cannot start: --routing-seed isn't the one this data was written with, which is in "
+                          << manifestPath(config.appendFilename) << "; leave the option out to use that one\n";
+                return 1;
+            }
+            routingKey = layout.routing_key;
+            if(!config.routingSeed) routingFrom = "from the AOF's manifest";
+        }
         writeManifest = layout.fresh;
     }
     const Router router(config.threads, routingKey);
@@ -306,6 +334,7 @@ int main(int argc, char* argv[]) {
     else if(config.threads == 1) std::cout << config.appendFilename << " (fsync: " << fsync_name << ")";
     else std::cout << config.appendFilename << ".shard-0 to -" << config.threads - 1 << " (fsync: " << fsync_name << ")";
     std::cout << "\n";
+    if(config.threads > 1) std::cout << "Routing of keys to threads: " << routingFrom << "\n";
 
     Server server(config.port, shardPointers, aofPointers, router, makePoller(config.poller), config.maxClients);
     server.setBindAddress(config.bindAddress);

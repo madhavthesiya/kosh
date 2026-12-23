@@ -39,6 +39,15 @@ struct ServerStats {
     uint64_t commands_processed = 0;        // commands that ran (executeCommand counts them)
     uint64_t ops_per_sec = 0;               // commands per second, recently (see EventLoop.cpp)
     uint64_t peak_pending_replies = 0;      // most replies one client has been waiting for from other threads
+
+    // One thread's own work (INFO threads). Only that thread writes them, and
+    // it answers INFO itself, so they need no atomics. A command split over
+    // several threads counts once for each part that leaves.
+    uint64_t clients = 0;                   // connected to this thread
+    uint64_t forwarded_out = 0;             // commands its clients sent that other threads ran
+    uint64_t ran_for_others = 0;            // commands it ran for other threads' clients
+    uint64_t batches_out = 0;               // groups of commands sent to other threads
+    uint64_t batches_in = 0;                // ...and received from them
 };
 
 // What a command can use besides its arguments
@@ -95,7 +104,9 @@ struct InfoData {
 };
 InfoData localInfo(const CommandContext& ctx);
 void mergeInfo(InfoData& into, const InfoData& other);      // Adds another thread's counts
-void appendInfo(const InfoData& info, const Args& args, int protocol, std::string& out);
+// `threads`: each thread's own numbers, for INFO threads
+void appendInfo(const InfoData& info, const std::vector<InfoData>& threads, const Args& args, int protocol,
+                std::string& out);
 
 // How the answers of several threads to one command become one reply
 enum class Merge : uint8_t {

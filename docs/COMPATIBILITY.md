@@ -69,7 +69,7 @@ Both libraries open every connection with `HELLO 3`, and gave up on Kosh before 
 
 **Different from Redis on purpose:**
 - Kosh listens on 127.0.0.1 by default; Redis, without a config file, listens on every interface.
-- `INFO` has no `redis_version`.
+- `INFO` has no `redis_version`. It has a section Redis lacks, `threads`, shown only when asked for by name or with `INFO all`.
 - Keys are limited by `--maxkeys`, not `maxmemory`. The AOF is the only persistence: there are no RDB snapshots.
 - `BGREWRITEAOF` is refused inside `MULTI`.
 
