@@ -196,6 +196,24 @@ class EvidenceTest(unittest.TestCase):
         for word in ("virtual machine", "plugged in", "balanced", "uncommitted", "address"):
             self.assertIn(word, said)
 
+    def test_looking_for_changes_takes_no_lock(self):
+        """A plain "git status" rewrites the index under .git/index.lock, and killed
+        in that moment it leaves the lock behind"""
+        with tempfile.TemporaryDirectory() as repo:
+            def git(*argv):
+                subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.com", *argv], check=True, capture_output=True)
+            file, index = pathlib.Path(repo) / "file", pathlib.Path(repo) / ".git" / "index"
+            file.write_text("a")
+            git("init")
+            git("add", "file")
+            git("commit", "-m", "x")
+            os.utime(file, (1, 1))      # the same content with another time: the index wants a refresh
+            before = index.read_bytes()
+            self.assertFalse(environment.uncommitted_changes(repo))
+            self.assertEqual(index.read_bytes(), before)
+            file.write_text("b")
+            self.assertTrue(environment.uncommitted_changes(repo))
+
 
 class RunTest(unittest.TestCase):
     """The real programs, copied to a directory of this test's own, so that any

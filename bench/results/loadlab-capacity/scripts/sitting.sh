@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The whole calibration sitting on the Ubuntu live USB, in one command: installs
-# what is missing, builds everything, sets the machine up, measures for about 45
+# what is missing, builds everything, sets the machine up, measures for about 75
 # minutes, and packs the results into one file.
 #
 #   sudo apt-get update && sudo apt-get install -y git
@@ -69,7 +69,7 @@ sudo snap refresh --hold=6h > /dev/null 2>&1 || true
 gsettings set org.gnome.desktop.session idle-delay 0 2> /dev/null || true
 gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type nothing 2> /dev/null || true
 
-echo "== 4/4 Calibration, about 45 minutes ($(date +%H:%M)). Please don't use the laptop now."
+echo "== 4/4 Calibration, about 75 minutes ($(date +%H:%M)). Please don't use the laptop now."
 code=0
 python3 bench/loadlab/calibrate.py --out "$OUT/calibration" --redis "$REDIS" || code=$?
 if [ "$code" -eq 130 ] || [ "$code" -eq 2 ]; then exit "$code"; fi
