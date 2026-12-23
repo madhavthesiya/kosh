@@ -69,36 +69,62 @@ def round_scenario(scenario, rates, number):
     return manifest.recheck(result)
 
 
+class Search:
+    """One search, a round at a time, so that several can take turns"""
+
+    def __init__(self, scenario, out, build, redis):
+        self.scenario, self.out, self.build, self.redis = scenario, out, build, redis
+        self.rates = {e["name"]: e["rates"] for e in scenario["engines"]}
+        self.bundles, self.result = [], None        # result: the last analysis, or None if there is none
+
+    @property
+    def settled(self):
+        return not any(self.rates.values())
+
+    def next_scenario(self):
+        return round_scenario(self.scenario, self.rates, len(self.bundles) + 1)
+
+    def seconds(self):
+        return manifest.seconds(self.next_scenario())
+
+    def round(self):
+        """Runs the next rates and chooses the ones after them. Returns run.py's exit status."""
+        this_round = self.next_scenario()
+        number = len(self.bundles) + 1
+        print(f"\n== {self.scenario['name']}, round {number}: " + ", ".join(f"{name} at {', '.join(f'{r:,}' for r in rs)}"
+                                                   for name, rs in self.rates.items() if rs), flush=True)
+        self.bundles.append(self.out / f"round-{number}")
+        code = run.run_bundle(this_round, self.bundles[-1], self.build, self.redis)
+        if code not in (0, 1):      # 1: some runs aren't evidence, which the analysis takes into account
+            return code
+        try:
+            self.result = analyze.analyze(self.bundles)
+            analyze.write(self.result, self.out)
+        except run.Interrupted:
+            return 130
+        print(report.capacity_table(self.result), flush=True)
+        self.rates = {name: next_rates(e["ladder"], self.scenario["repeats"]) for name, e in self.result["engines"].items()}
+        return code
+
+
 def search(scenario, out, build, redis, max_rounds=20, max_minutes=90):
     """Searches into the directory `out`. Returns the exit status and the last
     analysis, or None if there is none."""
     started = time.monotonic()
-    rates = {e["name"]: e["rates"] for e in scenario["engines"]}
-    bundles, result = [], None
+    one = Search(scenario, out, build, redis)
     for number in range(1, max_rounds + 1):
-        this_round = round_scenario(scenario, rates, number)
-        minutes = (time.monotonic() - started + manifest.seconds(this_round)) / 60
+        minutes = (time.monotonic() - started + one.seconds()) / 60
         if minutes > max_minutes:
             print(f"search.py: stopping, as round {number} would take it to {minutes:.0f} minutes", file=sys.stderr)
-            return (1 if bundles else 2), result
-        print(f"\n== round {number}: " + ", ".join(f"{name} at {', '.join(f'{r:,}' for r in rs)}"
-                                                   for name, rs in rates.items() if rs), flush=True)
-        bundles.append(out / f"round-{number}")
-        code = run.run_bundle(this_round, bundles[-1], build, redis)
-        if code not in (0, 1):      # 1: some runs aren't evidence, which the analysis takes into account
-            return code, result
-        try:
-            result = analyze.analyze(bundles)
-            analyze.write(result, out)
-        except run.Interrupted:
-            return 130, result
-        print(report.capacity_table(result), flush=True)
-        rates = {name: next_rates(e["ladder"], scenario["repeats"]) for name, e in result["engines"].items()}
-        if not any(rates.values()):
+            return (1 if one.bundles else 2), one.result
+        code = one.round()
+        if code not in (0, 1):
+            return code, one.result
+        if one.settled:
             print(f"\nSettled after {number} rounds and {(time.monotonic() - started) / 60:.0f} minutes: {out / 'report.md'}")
-            return 0, result
+            return 0, one.result
     print(f"search.py: not settled after {max_rounds} rounds", file=sys.stderr)
-    return 1, result
+    return 1, one.result
 
 
 def main():

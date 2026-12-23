@@ -223,6 +223,9 @@ def fix_clock(cpus, mhz, directory="/sys/devices/system/cpu"):
 # ---------------------------------------------------------------- the stages
 
 class Calibration:
+    STAGES = STAGES
+    MAX_SERVER_CPUS = None      # a study may use only some of them, the last ones
+
     def __init__(self, args, server_cpus, generator_cpus):
         self.sizes = QuickSizes if args.quick else Sizes
         self.args, self.server_cpus, self.generator_cpus = args, server_cpus, generator_cpus
@@ -233,20 +236,25 @@ class Calibration:
 
     def save(self):
         (self.out / "summary.json").write_text(json.dumps(self.summary, indent=1) + "\n", encoding="utf-8")
-        (self.out / "summary.md").write_text(markdown(self.summary), encoding="utf-8")
+        (self.out / "summary.md").write_text(self.markdown(), encoding="utf-8")
+
+    def markdown(self):
+        return markdown(self.summary)
 
     def check(self, what, passed, measured, limit):
         self.summary["checks"].append({"check": what, "passed": passed, "measured": measured, "limit": limit})
         print(f"{'PASS' if passed else 'FAIL'}  {what}: {measured} (needs {limit})", flush=True)
         return passed
 
-    def scenario(self, name, question, engines, rates, sizes, repeats, arrivals="poisson", threads=None, connections=None):
+    def scenario(self, name, question, engines, rates, sizes, repeats, arrivals="poisson", threads=None, connections=None,
+                 deadline_us=DEADLINE_US, **of_the_class):
         return manifest.check({
-            "schema_version": 1, "name": name, "question": question, "seed": SEED, "deadline_us": DEADLINE_US,
+            "schema_version": 1, "name": name, "question": question, "seed": SEED, "deadline_us": deadline_us,
             "warmup_s": sizes["warmup_s"], "duration_s": sizes["duration_s"], "drain_s": 3, "repeats": repeats, "rates": rates,
             "classes": [{"name": "main", "share": 1, "connections": connections or self.sizes.connections,
                          "threads": threads or self.sizes.generator_threads, "keys": self.sizes.keys, "value_size": 64,
-                         "set_ratio": 0.1, "arrivals": arrivals}],
+                         "set_ratio": 0.1, "arrivals": arrivals,
+                         **{k: v for k, v in of_the_class.items() if v is not None}}],
             "engines": engines})
 
     def engine(self, kind, cpus, **options):
@@ -537,12 +545,13 @@ def wait_until_quiet(limit=1.0, patience=300):
         time.sleep(15)
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Checks the machine and finds the baseline capacity.")
+def main(study=Calibration, description="Checks the machine and finds the baseline capacity."):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--out", required=True)
     run.add_program_options(parser)
-    parser.add_argument("--stages", default=",".join(STAGES), help="some of them, comma-separated")
-    parser.add_argument("--threads", type=int, help="for the baseline, without the stage that chooses it")
+    parser.add_argument("--stages", default=",".join(study.STAGES), help="some of them, comma-separated")
+    if "threads" in study.STAGES:
+        parser.add_argument("--threads", type=int, help="for the baseline, without the stage that chooses it")
     parser.add_argument("--clock", type=int, metavar="MHZ", help="a fixed clock, without the stage that finds it")
     parser.add_argument("--server-cpus")
     parser.add_argument("--generator-cpus")
@@ -550,8 +559,8 @@ def main():
     args = parser.parse_args()
     stages = args.stages.split(",")
     try:
-        if not set(stages) <= set(STAGES):
-            raise manifest.ManifestError(f"--stages takes {', '.join(STAGES)}")
+        if not set(stages) <= set(study.STAGES):
+            raise manifest.ManifestError(f"--stages takes {', '.join(study.STAGES)}")
         found = run.find_binaries({"engines": [{"kind": "kosh"}, {"kind": "redis"}]}, args.build, args.redis)
         about = environment.describe(found, args.build, sorted(environment.online_cpus()))
         given = (args.server_cpus, args.generator_cpus)
@@ -559,6 +568,9 @@ def main():
         if cpus is None or len(cpus[0]) < 2 or len(cpus[1]) < Sizes.generator_threads or set(cpus[0]) & set(cpus[1]):
             raise manifest.ManifestError(f"needs 2 server CPUs and {Sizes.generator_threads} others for the generator: "
                                          "give --server-cpus and --generator-cpus")
+        if study.MAX_SERVER_CPUS:
+            cpus = cpus[0][-study.MAX_SERVER_CPUS:], cpus[1]
+        args.threads = getattr(args, "threads", None)
         if args.threads is not None and not 2 <= args.threads <= len(cpus[0]):
             raise manifest.ManifestError(f"--threads must be from 2 to {len(cpus[0])}")
         problems = environment.warnings({"engines": []}, about)
@@ -566,16 +578,16 @@ def main():
             raise manifest.ManifestError("not starting: " + "; ".join(problems))
         out = run.prepare_output(args.out)
     except manifest.ManifestError as error:
-        print(f"calibrate.py: {error}", file=sys.stderr)
+        print(f"{parser.prog}: {error}", file=sys.stderr)
         return 2
     if not args.quick:
         load = wait_until_quiet()
         if load > 1:
-            print(f"calibrate.py: not starting: something else is running (load average {load})", file=sys.stderr)
+            print(f"{parser.prog}: not starting: something else is running (load average {load})", file=sys.stderr)
             return 2
     args.out = str(out)
     run.write_json(out / "environment.json", about)
-    calibration = Calibration(args, *cpus)
+    calibration = study(args, *cpus)
     code = calibration.run(stages)
     print(f"\n{out / 'summary.md'}")
     return code
