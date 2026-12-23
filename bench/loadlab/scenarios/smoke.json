@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "name": "smoke",
+  "question": "Does the whole path work: both engines, one process and several, two traffic classes? Its numbers answer nothing else.",
+  "seed": 1,
+  "deadline_us": 5000,
+  "warmup_s": 1,
+  "duration_s": 3,
+  "drain_s": 3,
+  "repeats": 1,
+  "rates": [5000, 10000],
+  "classes": [
+    {"name": "small", "share": 1.0, "connections": 16, "threads": 1, "keys": 10000, "value_size": 64,
+     "set_ratio": 0.1, "zipf_s": 0.99},
+    {"name": "large", "rate": 50, "connections": 2, "threads": 1, "keys": 20, "value_size": 65536,
+     "set_ratio": 0, "tag": "large"}
+  ],
+  "engines": [
+    {"name": "kosh-2", "kind": "kosh", "threads": 2, "routing_seed": "6b6f73682d6c6f61646c61622d303031",
+     "server_cpus": "0-1", "generator_cpus": "2-3"},
+    {"name": "redis-2x", "kind": "redis", "instances": 2, "server_cpus": "0-1", "generator_cpus": "2-3"}
+  ]
+}

@@ -33,6 +33,13 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
   benchmarks that must be repeatable. The default is still random. A seed that
   isn't the one existing AOF files were written with is refused, and the seed is
   never logged.
+- `bench/loadlab/run.py` runs a load scenario from a JSON file: Kosh or Redis,
+  one process or several, at every rate and repeat in a shuffled order. It keeps
+  the machine, the binaries' checksums, every counter and each server thread's
+  CPU time next to the results, and marks a run whose keys were evicted or
+  missing as invalid.
+- `kosh-loadgen --prefill-only` writes the keys and stops, and its JSON says when
+  the measured part began (`measured_from_ns`).
 - On Linux the event loops' threads are named `kosh-loop-1` and up, for `top -H`
   and `perf`.
 

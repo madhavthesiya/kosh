@@ -84,6 +84,8 @@ The randomized replay test runs 4 seeds per eviction policy by default; `RANDOM_
 - The workload is checked against the statistics it claims, with fixed seeds: Poisson gaps (mean within 1%, coefficient of variation within 2% of 1), Zipf keys (a chi-square test on the 50 most likely), each server's share of a skewed load, and rates and hot keys that change at the right moment. The integration tests then compare it with the server's own counts, and check that a frozen server with full sockets is sent the same requests as a healthy one.
 - `tests/mutation/loadgen_bugs.py` plants 24 bugs in a copy of the generator, one at a time, and checks that a test fails for each. All 24 are caught. It isn't part of `ctest`: run `python3 tests/mutation/loadgen_bugs.py build/kosh-server` (about a minute).
 
+**The LoadLab runner** (`bench/loadlab/tests/test_run.py`, Linux): bad scenarios are refused with the field's name, both engines leave the same evidence, and the counts a server reports equal what was sent. No process may be left after a run, a signal in the middle of one, a server that doesn't start or dies, or the runner itself being killed. `tests/mutation/loadlab_runner_bugs.py` plants 18 bugs; all 18 are caught.
+
 **What each thread reports** (`INFO threads`, `--routing-seed`; in `test_threads.py` and `test_shard_aof.py`): the threads' numbers add up to the server's totals, a command shows on the thread that sent it and the one that ran it, and reading the counters doesn't change them. One seed gives the same placement after a restart, and a seed that doesn't match the AOF files is refused. `tests/mutation/thread_diagnostics_bugs.py` plants 12 bugs in the server; all 12 are caught (about a minute, not part of `ctest`).
 
 **Client libraries** (`tests/integration/test_clients.py`):
@@ -98,7 +100,7 @@ The randomized replay test runs 4 seeds per eviction policy by default; `RANDOM_
 - The fuzzer was checked first, with three planted bugs: a header split across reads, an inline limit set too low, and `AUTH` reading past its arguments. It found each within 1.2 s.
 - Then 10 minutes of random mutation of the real code under ASan + UBSan: 22.4 million inputs, no failures. Random mutation explores less than coverage-guided fuzzing, which CI runs on every push (below).
 
-All 18 `ctest` suites pass with AddressSanitizer + UndefinedBehaviorSanitizer, the client libraries' and the comparison with Redis included. The thread-safety and unit tests also pass under ThreadSanitizer, and so does the integration suite against a ThreadSanitizer build of the server (where the `everysec` sync thread runs alongside the event loop). The Windows build is compile-checked with MinGW-w64 (GCC 13). Only `tests/windows/port_test.ps1` runs it, on Windows 11: a second server on a port in use is refused, a restart right after closing connections works, and a failed bind reports its real error.
+All 19 `ctest` suites pass with AddressSanitizer + UndefinedBehaviorSanitizer, the client libraries' and the comparison with Redis included. The thread-safety and unit tests also pass under ThreadSanitizer, and so does the integration suite against a ThreadSanitizer build of the server (where the `everysec` sync thread runs alongside the event loop). The Windows build is compile-checked with MinGW-w64 (GCC 13). Only `tests/windows/port_test.ps1` runs it, on Windows 11: a second server on a port in use is refused, a restart right after closing connections works, and a failed bind reports its real error.
 
 ### Several threads
 
