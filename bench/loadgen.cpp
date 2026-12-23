@@ -15,6 +15,9 @@
 // Taken from Lancet (ATC 2019): say N/A rather than print a number that isn't
 // backed by the data.
 //
+// Every measured request ends in exactly one outcome (good, late, wrong, ...),
+// so requests that failed or never left can't drop out of the result.
+//
 // Each thread spins instead of sleeping, so it needs a core of its own: waking
 // from a sleep takes tens of microseconds, which would be counted as server
 // latency. Linux only (epoll).
@@ -67,6 +70,7 @@ struct Config {
     uint64_t valueSize = 64;
     double setRatio = 0.1;
     uint64_t seed = 1;
+    uint64_t deadlineUs = 0;            // 0: none, so no reply is late
     bool prefill = true;
     std::string jsonPath;
 };
@@ -76,38 +80,13 @@ uint64_t nowNs() {
         std::chrono::steady_clock::now().time_since_epoch()).count());
 }
 
-// In-flight send times for one connection, in order. Grows to the deepest the
-// socket buffers ever hold, then stops allocating.
-class Fifo {
-public:
-    Fifo() : items_(64) {}
-    void push(uint64_t value) {
-        if(size_ == items_.size()) grow();
-        items_[(head_ + size_) & (items_.size() - 1)] = value;
-        size_++;
-    }
-    bool empty() const { return size_ == 0; }
-    uint64_t pop() {
-        const uint64_t value = items_[head_];
-        head_ = (head_ + 1) & (items_.size() - 1);
-        size_--;
-        return value;
-    }
-private:
-    void grow() {
-        std::vector<uint64_t> bigger(items_.size() * 2);
-        for(size_t i = 0; i < size_; i++) bigger[i] = items_[(head_ + i) & (items_.size() - 1)];
-        items_.swap(bigger);
-        head_ = 0;
-    }
-    std::vector<uint64_t> items_;
-    size_t head_ = 0;
-    size_t size_ = 0;
-};
-
 struct Conn {
+    Conn(uint64_t place, const Config& config)
+        : index(place), toSend(place, config.connections, config.rate) {}
+
     int fd = -1;
-    uint64_t index = 0;        // its place in the schedule's round-robin
+    uint64_t index;            // its place in the schedule's round-robin
+    ConstantArrivals toSend;   // due time of the next request to start
     uint64_t scheduled = 0;    // requests that have come due
     uint64_t sent = 0;         // requests started on the wire
     uint64_t replied = 0;
@@ -115,8 +94,10 @@ struct Conn {
     bool dead = false;
     std::string out;           // the request being written
     size_t outOffset = 0;
-    Fifo sentAt;
+    InFlight writing;          // what `out` holds
+    InFlightQueue inFlight;
     ReplyScanner scanner;
+    Ledger ledger;
 };
 
 struct Result {
@@ -124,11 +105,34 @@ struct Result {
     Histogram actual;          // latency from when the kernel took the request
     Histogram lag;             // how late the generator itself was
     std::vector<uint64_t> windowMax;
+    std::vector<uint64_t> windowScheduled;   // per second of due time
+    std::vector<uint64_t> windowGood;
+    Outcomes outcomes;
     uint64_t recorded = 0;
     uint64_t scheduledMeasured = 0;
     uint64_t errors = 0;
     uint64_t lost = 0;
     uint64_t protocolErrors = 0;
+
+    explicit Result(uint64_t seconds)
+        : windowMax(seconds, 0), windowScheduled(seconds, 0), windowGood(seconds, 0) {}
+
+    void add(const Result& other) {
+        intended.merge(other.intended);
+        actual.merge(other.actual);
+        lag.merge(other.lag);
+        outcomes.add(other.outcomes);
+        recorded += other.recorded;
+        scheduledMeasured += other.scheduledMeasured;
+        errors += other.errors;
+        lost += other.lost;
+        protocolErrors += other.protocolErrors;
+        for(size_t i = 0; i < windowMax.size(); i++) {
+            windowMax[i] = std::max(windowMax[i], other.windowMax[i]);
+            windowScheduled[i] += other.windowScheduled[i];
+            windowGood[i] += other.windowGood[i];
+        }
+    }
 };
 
 class RequestBuilder {
@@ -140,12 +144,14 @@ public:
           valueHeader_("$" + std::to_string(config.valueSize) + "\r\n") {}
 
     // A key of this instance: the instance of key k is k modulo the number of
-    // instances, as a client that shards its keys itself would do it
-    void buildRandom(std::string& out, uint64_t instance) {
+    // instances, as a client that shards its keys itself would do it. Returns
+    // whether the request is a SET.
+    bool buildRandom(std::string& out, uint64_t instance) {
         const uint64_t key = (rng_() % (keyspace_ / instances_)) * instances_ + instance;
         const bool isSet = setRatio_ > 0.0 && coin_(rng_) < setRatio_;
         if(isSet) buildSet(out, key);
         else buildGet(out, key);
+        return isSet;
     }
 
     void buildSet(std::string& out, uint64_t key) {
@@ -187,17 +193,18 @@ class Worker {
 public:
     Worker(const Config& config, std::vector<Conn>& conns, uint64_t startNs, uint64_t seed)
         : config_(config), conns_(conns), startNs_(startNs), requests_(config, seed),
-          total_(config.rate * (config.warmup + config.duration)),
-          measuredFrom_(config.rate * config.warmup) {
-        result_.windowMax.assign(config.duration, 0);
-    }
+          span_{config.warmup * kNsPerSec, (config.warmup + config.duration) * kNsPerSec},
+          schedule_(placesOf(conns), config.connections, config.rate, span_.to),
+          deadlineNs_(config.deadlineUs == 0 ? kNoDeadline : config.deadlineUs * 1000),
+          result_(config.duration) {}
 
     void run() {
         epoll_ = epoll_create1(0);
         for(Conn& c : conns_) control(c, EPOLL_CTL_ADD, EPOLLIN);
 
         while(nowNs() < startNs_) {}
-        const uint64_t lastDue = startNs_ + intendedNs(total_ - 1, config_.rate);
+        const uint64_t requests = config_.rate * (config_.warmup + config_.duration);
+        const uint64_t lastDue = startNs_ + intendedNs(requests - 1, config_.rate);
         const uint64_t giveUpAt = lastDue + config_.drain * kNsPerSec;
 
         std::vector<char> buffer(64 * 1024);
@@ -208,40 +215,46 @@ public:
             for(int i = 0; i < ready; i++) {
                 handleEvent(*static_cast<Conn*>(events[i].data.ptr), events[i].events, buffer);
             }
-            const bool scheduleDone = nextRequest() >= total_;
-            if(scheduleDone && outstanding_ == 0) break;
-            if(scheduleDone && nowNs() >= giveUpAt) break;
+            if(schedule_.done() && outstanding_ == 0) break;
+            if(schedule_.done() && nowNs() >= giveUpAt) break;
         }
         close(epoll_);
+        for(const Conn& c : conns_) result_.outcomes.add(c.ledger.settle(c.dead));
     }
 
     Result& result() { return result_; }
 
 private:
-    uint64_t nextRequest() const {
-        return cycle_ * config_.connections + conns_[cursor_].index;
+    static std::vector<uint64_t> placesOf(const std::vector<Conn>& conns) {
+        std::vector<uint64_t> places;
+        for(const Conn& c : conns) places.push_back(c.index);
+        return places;
     }
 
     // Everything due goes out now, a bounded number at a time so a generator
     // that has fallen behind still reads replies.
     void sendDue() {
         for(int i = 0; i < kSendsPerPoll; i++) {
-            const uint64_t n = nextRequest();
-            if(n >= total_) return;
-            const uint64_t due = startNs_ + intendedNs(n, config_.rate);
+            if(schedule_.done()) return;
+            const uint64_t intended = schedule_.nextDue();
+            const uint64_t due = startNs_ + intended;
             const uint64_t now = nowNs();
             if(due > now) return;
 
-            Conn& c = conns_[cursor_];
-            if(++cursor_ == conns_.size()) { cursor_ = 0; cycle_++; }
-            if(n >= measuredFrom_) result_.scheduledMeasured++;
+            Conn& c = conns_[schedule_.take()];
+            const bool measured = span_.contains(intended);
+            if(measured) {
+                c.ledger.scheduled();
+                result_.scheduledMeasured++;
+                result_.windowScheduled[span_.windowOf(intended)]++;
+            }
             if(c.dead) continue;
             c.scheduled++;
             outstanding_++;
             // A full socket means the server isn't reading: that wait belongs
             // to the server, and isn't the generator being late.
             if(!c.blocked) {
-                if(n >= measuredFrom_) result_.lag.add(now - due);
+                if(measured) result_.lag.add(now - due);
                 flush(c);
             }
         }
@@ -251,7 +264,9 @@ private:
         while(!c.blocked && !c.dead) {
             if(c.outOffset == c.out.size()) {
                 if(c.sent == c.scheduled) return;
-                requests_.buildRandom(c.out, c.index % config_.ports.size());
+                c.writing.due = c.toSend.due();
+                c.toSend.advance();
+                c.writing.isSet = requests_.buildRandom(c.out, c.index % config_.ports.size());
                 c.outOffset = 0;
                 c.sent++;
             }
@@ -259,7 +274,11 @@ private:
                                          c.out.size() - c.outOffset, MSG_NOSIGNAL);
             if(written > 0) {
                 c.outOffset += static_cast<size_t>(written);
-                if(c.outOffset == c.out.size()) c.sentAt.push(nowNs());
+                if(c.outOffset == c.out.size()) {
+                    c.writing.sent = nowNs();
+                    c.inFlight.push(c.writing);
+                    if(span_.contains(c.writing.due)) c.ledger.sent();
+                }
             } else if(written < 0 && errno == EINTR) {
                 continue;
             } else if(written < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
@@ -287,8 +306,8 @@ private:
         const uint64_t now = nowNs();
         const ssize_t got = recv(c.fd, buffer.data(), buffer.size(), 0);
         if(got > 0) {
-            const bool ok = c.scanner.feed(buffer.data(), static_cast<size_t>(got), [&](bool isError) {
-                recordReply(c, isError, now);
+            const bool ok = c.scanner.feed(buffer.data(), static_cast<size_t>(got), [&](const Reply& reply) {
+                recordReply(c, reply, now);
             });
             if(!ok) {
                 result_.protocolErrors++;
@@ -299,30 +318,29 @@ private:
         }
     }
 
-    void recordReply(Conn& c, bool isError, uint64_t now) {
+    void recordReply(Conn& c, const Reply& reply, uint64_t now) {
         if(c.dead) return;
-        if(c.sentAt.empty()) {         // a reply to a request not yet fully sent
+        if(c.inFlight.empty()) {         // a reply to a request not yet fully sent
             result_.protocolErrors++;
             markDead(c);
             return;
         }
-        const uint64_t sentAt = c.sentAt.pop();
-        const uint64_t n = c.replied * config_.connections + c.index;
+        const InFlight request = c.inFlight.pop();
         c.replied++;
         outstanding_--;
-        if(isError) result_.errors++;
-        if(n < measuredFrom_) return;
+        if(reply.kind == ReplyKind::Error) result_.errors++;
+        if(!span_.contains(request.due)) return;
 
-        const uint64_t intended = intendedNs(n, config_.rate);
-        const uint64_t due = startNs_ + intended;
+        const uint64_t due = startNs_ + request.due;
         const uint64_t latency = now > due ? now - due : 0;
         result_.intended.add(latency);
-        result_.actual.add(now > sentAt ? now - sentAt : 0);
+        result_.actual.add(now > request.sent ? now - request.sent : 0);
         result_.recorded++;
 
-        const size_t window = std::min<size_t>(
-            static_cast<size_t>((intended - config_.warmup * kNsPerSec) / kNsPerSec),
-            result_.windowMax.size() - 1);
+        const Verdict verdict = judge(reply, request.isSet, config_.valueSize, latency, deadlineNs_);
+        c.ledger.answered(verdict);
+        const size_t window = span_.windowOf(request.due);
+        if(verdict == Verdict::Good) result_.windowGood[window]++;
         result_.windowMax[window] = std::max(result_.windowMax[window], latency);
     }
 
@@ -344,10 +362,9 @@ private:
     std::vector<Conn>& conns_;
     uint64_t startNs_;
     RequestBuilder requests_;
-    uint64_t total_;
-    uint64_t measuredFrom_;
-    size_t cursor_ = 0;
-    uint64_t cycle_ = 0;
+    MeasuredSpan span_;
+    ConstantSchedule schedule_;
+    uint64_t deadlineNs_;
     uint64_t outstanding_ = 0;
     int epoll_ = -1;
     Result result_;
@@ -403,9 +420,9 @@ bool prefillInstance(const Config& config, size_t instance) {
         while(ok && replies < count) {
             const ssize_t got = recv(fd, buffer.data(), buffer.size(), 0);
             if(got <= 0) { ok = false; break; }
-            ok = scanner.feed(buffer.data(), static_cast<size_t>(got), [&](bool isError) {
+            ok = scanner.feed(buffer.data(), static_cast<size_t>(got), [&](const Reply& reply) {
                 replies++;
-                if(isError) ok = false;
+                if(reply.kind == ReplyKind::Error) ok = false;
             }) && ok;
         }
     }
@@ -480,6 +497,25 @@ void writeQuantileJson(FILE* f, const Quantile& q) {
                  static_cast<unsigned long long>(q.samplesAbove), q.windowsAbove);
 }
 
+void writeCounts(FILE* f, const char* name, const std::vector<uint64_t>& counts) {
+    std::fprintf(f, "\"%s\":[", name);
+    for(size_t i = 0; i < counts.size(); i++) {
+        std::fprintf(f, "%s%llu", i > 0 ? "," : "", static_cast<unsigned long long>(counts[i]));
+    }
+    std::fputc(']', f);
+}
+
+// As [bucket, count] pairs, so that runs can be merged exactly later
+void writeHistogram(FILE* f, const char* name, const Histogram& histogram) {
+    std::fprintf(f, "\"%s\":[", name);
+    bool first = true;
+    histogram.forEachBucket([&](size_t bucket, uint64_t count) {
+        std::fprintf(f, "%s[%zu,%llu]", first ? "" : ",", bucket, static_cast<unsigned long long>(count));
+        first = false;
+    });
+    std::fputc(']', f);
+}
+
 void usage() {
     std::fputs(
         "Usage: kosh-loadgen --rate REQ_PER_SEC [options]\n"
@@ -496,7 +532,10 @@ void usage() {
         "  --value-size N   bytes per value (default 64)\n"
         "  --set-ratio R    fraction of requests that are SET (default 0.1)\n"
         "  --seed N         seed for keys and the GET/SET mix (default 1)\n"
-        "  --no-prefill     don't write every key before starting\n"
+        "  --deadline-us N  a right reply later than this, from its intended send time,\n"
+        "                   counts as late and not as good (default: no deadline)\n"
+        "  --no-prefill     don't write every key before starting; a GET that finds\n"
+        "                   nothing counts as wrong\n"
         "  --json PATH      also write the results as JSON\n"
         "Exit status: 0 ok, 1 bad arguments, 2 can't connect or protocol error,\n"
         "             3 finished but with error replies or unanswered requests\n", stderr);
@@ -535,6 +574,9 @@ bool parseArgs(int argc, char** argv, Config& config) {
         else if(name == "--keyspace") ok = parseUint(value, config.keyspace);
         else if(name == "--value-size") ok = parseUint(value, config.valueSize);
         else if(name == "--seed") ok = parseUint(value, config.seed);
+        else if(name == "--deadline-us") {
+            ok = parseUint(value, config.deadlineUs) && config.deadlineUs >= 1 && config.deadlineUs <= 86400000000;
+        }
         else if(name == "--json") config.jsonPath = value;
         else if(name == "--set-ratio") {
             char* end = nullptr;
@@ -571,19 +613,11 @@ int main(int argc, char** argv) {
     // stay evenly spread through the schedule
     std::vector<std::vector<Conn>> perThread(config.threads);
     for(uint64_t i = 0; i < config.connections; i++) {
-        perThread[i % config.threads].emplace_back();
-    }
-    uint64_t index = 0;
-    for(uint64_t round = 0; index < config.connections; round++) {
-        for(uint64_t t = 0; t < config.threads && index < config.connections; t++) {
-            if(round >= perThread[t].size()) continue;
-            Conn& c = perThread[t][round];
-            c.index = index++;
-            c.fd = connectTo(config, config.ports[c.index % config.ports.size()]);
-            if(c.fd < 0 || fcntl(c.fd, F_SETFL, O_NONBLOCK) < 0) {
-                std::fprintf(stderr, "kosh-loadgen: can't connect to %s:%s\n", config.host.c_str(), config.port.c_str());
-                return 2;
-            }
+        Conn& c = perThread[i % config.threads].emplace_back(i, config);
+        c.fd = connectTo(config, config.ports[i % config.ports.size()]);
+        if(c.fd < 0 || fcntl(c.fd, F_SETFL, O_NONBLOCK) < 0) {
+            std::fprintf(stderr, "kosh-loadgen: can't connect to %s:%s\n", config.host.c_str(), config.port.c_str());
+            return 2;
         }
     }
 
@@ -597,22 +631,8 @@ int main(int argc, char** argv) {
     for(Worker& w : workers) threads.emplace_back([&w] { w.run(); });
     for(std::thread& t : threads) t.join();
 
-    Result all;
-    all.windowMax.assign(config.duration, 0);
-    for(Worker& w : workers) {
-        Result& r = w.result();
-        all.intended.merge(r.intended);
-        all.actual.merge(r.actual);
-        all.lag.merge(r.lag);
-        all.recorded += r.recorded;
-        all.scheduledMeasured += r.scheduledMeasured;
-        all.errors += r.errors;
-        all.lost += r.lost;
-        all.protocolErrors += r.protocolErrors;
-        for(size_t i = 0; i < all.windowMax.size(); i++) {
-            all.windowMax[i] = std::max(all.windowMax[i], r.windowMax[i]);
-        }
-    }
+    Result all(config.duration);
+    for(Worker& w : workers) all.add(w.result());
     for(auto& conns : perThread) {
         for(Conn& c : conns) close(c.fd);
     }
@@ -632,6 +652,18 @@ int main(int argc, char** argv) {
                 static_cast<unsigned long long>(n), static_cast<unsigned long long>(all.recorded),
                 static_cast<unsigned long long>(all.errors), static_cast<unsigned long long>(unfinished),
                 static_cast<unsigned long long>(all.lost));
+    const Outcomes& o = all.outcomes;
+    std::printf("outcomes: %llu good, %llu late, %llu wrong, %llu server errors, %llu never sent, "
+                "%llu no reply, %llu connection lost",
+                static_cast<unsigned long long>(o.good), static_cast<unsigned long long>(o.late),
+                static_cast<unsigned long long>(o.wrong), static_cast<unsigned long long>(o.serverError),
+                static_cast<unsigned long long>(o.neverSent), static_cast<unsigned long long>(o.noReply),
+                static_cast<unsigned long long>(o.connectionLost));
+    if(config.deadlineUs > 0) {
+        std::printf("  (deadline %s)\n", formatNs(config.deadlineUs * 1000).c_str());
+    } else {
+        std::printf("  (no deadline)\n");
+    }
     std::printf("\nlatency from the intended send time (what a client waited):\n");
 
     std::vector<Quantile> intendedRows, actualRows;
@@ -673,7 +705,7 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "kosh-loadgen: can't write %s\n", config.jsonPath.c_str());
             return 1;
         }
-        std::fprintf(f, "{\"rate\":%llu,\"duration_s\":%llu,\"scheduled\":%llu,\"answered\":%llu,"
+        std::fprintf(f, "{\"schema_version\":2,\"rate\":%llu,\"duration_s\":%llu,\"scheduled\":%llu,\"answered\":%llu,"
                         "\"errors\":%llu,\"unanswered\":%llu,\"connections_lost\":%llu,\"protocol_errors\":%llu,"
                         "\"max_ns\":%llu,\"actual_max_ns\":%llu,\"lag_max_ns\":%llu,\"intended\":[",
                      static_cast<unsigned long long>(config.rate), static_cast<unsigned long long>(config.duration),
@@ -691,7 +723,26 @@ int main(int argc, char** argv) {
             if(i > 0) std::fputc(',', f);
             writeQuantileJson(f, actualRows[i]);
         }
-        std::fputs("]}\n", f);
+        std::fputs("],\"deadline_us\":", f);
+        if(config.deadlineUs > 0) std::fprintf(f, "%llu", static_cast<unsigned long long>(config.deadlineUs));
+        else std::fputs("null", f);
+        std::fprintf(f, ",\"outcomes\":{\"good\":%llu,\"late\":%llu,\"wrong\":%llu,\"server_error\":%llu,"
+                        "\"never_sent\":%llu,\"no_reply\":%llu,\"connection_lost\":%llu},\"windows\":{",
+                     static_cast<unsigned long long>(o.good), static_cast<unsigned long long>(o.late),
+                     static_cast<unsigned long long>(o.wrong), static_cast<unsigned long long>(o.serverError),
+                     static_cast<unsigned long long>(o.neverSent), static_cast<unsigned long long>(o.noReply),
+                     static_cast<unsigned long long>(o.connectionLost));
+        writeCounts(f, "scheduled", all.windowScheduled);
+        std::fputc(',', f);
+        writeCounts(f, "good", all.windowGood);
+        // A bucket's value is Histogram::upperEdge, with this many sub-bucket bits
+        std::fprintf(f, "},\"histograms\":{\"sub_bits\":%u,", Histogram::kSubBits);
+        writeHistogram(f, "intended", all.intended);
+        std::fputc(',', f);
+        writeHistogram(f, "actual", all.actual);
+        std::fputc(',', f);
+        writeHistogram(f, "lag", all.lag);
+        std::fputs("}}\n", f);
         std::fclose(f);
     }
 

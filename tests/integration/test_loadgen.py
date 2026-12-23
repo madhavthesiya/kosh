@@ -33,7 +33,29 @@ def run_loadgen(port, *args, timeout=60):
         if os.path.exists(path):
             with open(path) as f:
                 data = json.load(f)
+            check_accounting(data)
         return done.returncode, data, done.stdout
+
+
+def check_accounting(data):
+    """Holds for every run, whatever happened in it."""
+    outcomes = data["outcomes"]
+    answered = sum(outcomes[k] for k in ("good", "late", "wrong", "server_error"))
+    assert sum(outcomes.values()) == data["scheduled"], data["outcomes"]
+    assert answered == data["answered"], data["outcomes"]
+    assert data["scheduled"] == data["rate"] * data["duration_s"], data["scheduled"]
+    assert sum(data["windows"]["scheduled"]) == data["scheduled"], data["windows"]
+    assert sum(data["windows"]["good"]) == outcomes["good"], data["windows"]
+    for name in ("intended", "actual"):
+        assert sum(count for _, count in data["histograms"][name]) == answered, name
+
+
+def bucket_of(value, sub_bits):
+    """Histogram::indexOf, for reading the JSON's [bucket, count] pairs"""
+    if value < 1 << sub_bits:
+        return value
+    shift = value.bit_length() - 1 - sub_bits
+    return ((shift + 1) << sub_bits) + (value >> shift) - (1 << sub_bits)
 
 
 def percentile(rows, name):
@@ -156,6 +178,125 @@ class StallTest(unittest.TestCase):
         self.assertLess(percentile(data["intended"], "p50")["value_ns"] / 1e9, 0.02, out)
 
 
+class OutcomeTest(unittest.TestCase):
+    """run_loadgen checks that the outcomes add up in every test of this file;
+    these check that each request gets the right one."""
+
+    def _run(self, *args, server_args=("--appendonly", "no"), during=None):
+        """`during` gets the server process, on another thread, as the run starts"""
+        server = ServerProcess(*server_args)
+        try:
+            helper = threading.Thread(target=during, args=(server.proc,)) if during else None
+            if helper:
+                helper.start()
+            result = run_loadgen(server.port, *args)
+            if helper:
+                helper.join()
+        finally:
+            if server.is_running():
+                server.proc.send_signal(signal.SIGCONT)
+            server.stop()
+        return result
+
+    def assertOutcomes(self, data, out, **expected):
+        seen = {k: v for k, v in data["outcomes"].items() if v}
+        self.assertEqual(seen, expected, out)
+
+    def test_healthy_run_is_all_good(self):
+        status, data, out = self._run("--rate", 2000, "--duration", 2, "--warmup", 1, "--set-ratio", 0.5)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(data["schema_version"], 2)
+        self.assertIsNone(data["deadline_us"])
+        self.assertOutcomes(data, out, good=4000)
+        self.assertEqual(data["windows"]["scheduled"], [2000, 2000])
+        self.assertIn("outcomes: 4000 good, 0 late", out)
+
+    def test_missing_keys_are_wrong(self):
+        status, data, out = self._run("--rate", 500, "--duration", 1, "--warmup", 0, "--set-ratio", 0, "--no-prefill")
+        self.assertEqual(status, 0, out)      # unchanged for old command lines
+        self.assertOutcomes(data, out, wrong=500)
+
+    def test_values_of_another_length_are_wrong(self):
+        server = ServerProcess("--appendonly", "no")
+        try:
+            run_loadgen(server.port, "--rate", 100, "--duration", 1, "--warmup", 0, "--value-size", 64)
+            _, data, out = run_loadgen(server.port, "--rate", 500, "--duration", 1, "--warmup", 0,
+                                       "--value-size", 65, "--set-ratio", 0, "--no-prefill")
+        finally:
+            server.stop()
+        self.assertOutcomes(data, out, wrong=500)
+
+    def test_error_replies(self):
+        # The warm-up's errors are in "errors", as before, but not in the outcomes
+        status, data, out = self._run("--rate", 500, "--duration", 1, "--warmup", 1, "--no-prefill",
+                                      server_args=("--requirepass", "secret"))
+        self.assertEqual(status, 3, out)
+        self.assertEqual(data["errors"], 1000, out)
+        self.assertOutcomes(data, out, server_error=500)
+
+    def test_deadline_nothing_can_meet(self):
+        status, data, out = self._run("--rate", 500, "--duration", 1, "--warmup", 0, "--deadline-us", 1)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(data["deadline_us"], 1)
+        self.assertOutcomes(data, out, late=500)
+
+    def test_stall_makes_the_requests_due_in_it_late(self):
+        """With a stall of S and a deadline D, the requests due in its first
+        S - D seconds are late. More are late while the server clears the
+        backlog, and how many depends on its speed, so the exact number is
+        checked against the run's own histogram instead."""
+        measured = {}
+
+        def stall(proc):
+            time.sleep(1.5)
+            os.kill(proc.pid, signal.SIGSTOP)
+            begin = time.monotonic()
+            time.sleep(0.6)
+            measured["stall"] = time.monotonic() - begin
+            os.kill(proc.pid, signal.SIGCONT)
+
+        rate = 5000
+        _, data, out = self._run("--rate", rate, "--duration", 3, "--warmup", 0, "--deadline-us", 200000, during=stall)
+        late = data["outcomes"]["late"]
+        self.assertGreaterEqual(late, int(rate * (measured["stall"] - 0.2)), out)
+
+        # The deadline falls inside a bucket, whose samples may be on either side
+        deadline_bucket = bucket_of(200000 * 1000, data["histograms"]["sub_bits"])
+        counts = data["histograms"]["intended"]
+        above = sum(count for bucket, count in counts if bucket > deadline_bucket)
+        inside = sum(count for bucket, count in counts if bucket == deadline_bucket)
+        self.assertGreaterEqual(late, above, out)
+        self.assertLessEqual(late, above + inside, out)
+        self.assertEqual(data["outcomes"]["late"] + data["outcomes"]["good"], 3 * rate, out)
+
+    def test_server_killed_mid_run(self):
+        def kill(proc):
+            time.sleep(1.2)
+            proc.kill()
+
+        status, data, out = self._run("--rate", 1000, "--duration", 3, "--warmup", 0, "--no-prefill",
+                                      "--set-ratio", 1, during=kill)
+        self.assertEqual(status, 3, out)
+        self.assertEqual(data["connections_lost"], 8, out)
+        # Including the requests that came due after the connections died
+        self.assertGreater(data["outcomes"]["connection_lost"], 1500, out)
+        self.assertEqual(data["outcomes"]["never_sent"] + data["outcomes"]["no_reply"], 0, out)
+
+    def test_frozen_server_splits_sent_from_never_sent(self):
+        """100 KB values fill the socket buffers, so some requests are sent and
+        unanswered while the later ones never leave the generator."""
+        def freeze(proc):
+            time.sleep(1.0)
+            os.kill(proc.pid, signal.SIGSTOP)
+
+        status, data, out = self._run("--rate", 1000, "--duration", 2, "--warmup", 0, "--drain", 1, "--no-prefill",
+                                      "--set-ratio", 1, "--value-size", 100000, "--connections", 2, during=freeze)
+        self.assertEqual(status, 3, out)
+        self.assertGreater(data["outcomes"]["no_reply"], 0, out)
+        self.assertGreater(data["outcomes"]["never_sent"], 300, out)
+        self.assertEqual(data["outcomes"]["no_reply"] + data["outcomes"]["never_sent"], data["unanswered"], out)
+
+
 class RefusalTest(unittest.TestCase):
     def test_too_few_samples_are_refused(self):
         server = ServerProcess()
@@ -258,6 +399,7 @@ class FailureTest(unittest.TestCase):
     def test_bad_arguments(self):
         for args in (["--rate", "0"], ["--rate", "-5"], ["--rate", "100", "--connections", "1", "--threads", "2"],
                      ["--rate", "100", "--set-ratio", "2"], ["--nonsense", "1"],
+                     ["--rate", "100", "--deadline-us", "0"], ["--rate", "100", "--deadline-us", "-5"],
                      ["--rate", "100", "--ports", "1,2,3", "--connections", "2"],
                      ["--rate", "100", "--ports", "1,2", "--keyspace", "1"]):
             done = subprocess.run([LOADGEN, *args], capture_output=True, text=True, timeout=10)

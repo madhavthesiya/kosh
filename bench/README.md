@@ -62,6 +62,9 @@ cmake --build build --target alloc_count && ./build/alloc_count
 # Each thread spins on a core. See results/open-loop/ for what a stall looks like.
 cmake --build build --target kosh-loadgen && ./build/kosh-loadgen --port 6380 --rate 20000 --duration 30
 
+# The same, counting how many requests were answered correctly within 5 ms
+./build/kosh-loadgen --port 6380 --rate 20000 --duration 30 --deadline-us 5000 --json out.json
+
 # Hash flooding and the keyed hash's cost (about a minute)
 cmake --build build --target hash_flood && taskset -c 2 ./build/hash_flood
 

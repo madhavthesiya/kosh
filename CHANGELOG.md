@@ -10,6 +10,17 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
 
 ## [Unreleased]
 
+### Added
+
+- `kosh-loadgen` puts every measured request in exactly one of seven outcomes:
+  good, late, wrong, server error, never sent, no reply, connection lost. They
+  always add up to the requests scheduled. A missing key or a value of the
+  wrong length used to pass as an ordinary answer; it now counts as wrong.
+- `kosh-loadgen --deadline-us N`: a right reply later than this counts as late.
+- `kosh-loadgen --json` has `schema_version` 2: it adds the outcomes, good
+  requests per second of the run, and the full histograms, so that runs can be
+  merged exactly. Every earlier field is still there, and so are the exit codes.
+
 ### Changed
 
 - The source files moved from the repository's root to `src/`. The code

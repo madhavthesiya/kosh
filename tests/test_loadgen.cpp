@@ -1,11 +1,13 @@
 // Exact checks of what kosh-loadgen prints: the histogram, the RESP reply
-// scanner, the schedule, and the rules for refusing a percentile.
+// scanner, the schedule, the one outcome each request ends in, and the rules
+// for refusing a percentile.
 
 #include "../bench/LoadgenCore.h"
 
 #include <iostream>
 #include <random>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace loadgen;
@@ -89,13 +91,82 @@ void testSchedule() {
     }
 }
 
-struct Scanned { size_t replies = 0; size_t errors = 0; bool ok = true; };
+// What the schedule was before it was split by connection: request n belongs to
+// connection n % C and is due at intendedNs(n). Constant mode must not have moved.
+void testConstantScheduleMatchesTheFormula() {
+    struct Case { uint64_t connections, threads, rate, warmup, duration; };
+    for(const Case& k : {Case{8, 1, 1000, 1, 3}, Case{64, 4, 7919, 2, 2}, Case{7, 3, 333, 0, 5},
+                         Case{5, 5, 3, 1, 4}, Case{100, 6, 50, 1, 1}}) {
+        const uint64_t total = k.rate * (k.warmup + k.duration);
+        const MeasuredSpan span{k.warmup * 1000000000, (k.warmup + k.duration) * 1000000000};
+        uint64_t seen = 0, measured = 0;
+        bool same = true;
+        for(uint64_t t = 0; t < k.threads; t++) {
+            std::vector<uint64_t> places;
+            for(uint64_t i = t; i < k.connections; i += k.threads) places.push_back(i);
+            ConstantSchedule schedule(places, k.connections, k.rate, span.to);
+            uint64_t cycle = 0;
+            size_t cursor = 0;
+            while(!schedule.done()) {
+                const uint64_t n = cycle * k.connections + places[cursor];
+                same = same && n < total && schedule.nextDue() == intendedNs(n, k.rate);
+                same = same && span.contains(schedule.nextDue()) == (n >= k.rate * k.warmup);
+                measured += span.contains(schedule.nextDue()) ? 1 : 0;
+                const size_t taken = schedule.take();      // always, or a failure would loop forever
+                same = same && taken == cursor;
+                seen++;
+                if(++cursor == places.size()) { cursor = 0; cycle++; }
+            }
+        }
+        const std::string name = std::to_string(k.connections) + " connections at " + std::to_string(k.rate) + "/s";
+        check(same, "same requests, same due times: " + name);
+        check(seen == total, "every request, once: " + name);
+        check(measured == k.rate * k.duration, "measured by due time: " + name);
+    }
+}
+
+void testMeasuredSpan() {
+    const MeasuredSpan span{2000000000, 5000000000};
+    check(!span.contains(1999999999) && span.contains(2000000000), "the span starts at the end of the warm-up");
+    check(span.contains(4999999999) && !span.contains(5000000000), "and ends before the first request after it");
+    check(span.windowOf(2000000000) == 0 && span.windowOf(2999999999) == 0 && span.windowOf(3000000000) == 1 &&
+          span.windowOf(4999999999) == 2, "one window per second");
+}
+
+void testInFlightQueue() {
+    // Interleaved, so that it wraps around and grows while wrapped
+    InFlightQueue queue;
+    uint64_t pushed = 0, popped = 0;
+    bool same = true;
+    auto pop = [&] {
+        const InFlight item = queue.pop();
+        same = same && item.due == popped && item.sent == popped * 3 && item.isSet == (popped % 5 == 0);
+        popped++;
+    };
+    for(int round = 0; round < 200; round++) {
+        for(int i = 0; i < 7; i++, pushed++) queue.push({pushed, pushed * 3, pushed % 5 == 0});
+        for(int i = 0; i < 4; i++) pop();
+    }
+    while(!queue.empty()) pop();
+    check(same && popped == pushed, "each request keeps its own due time, in order");
+}
+
+struct Scanned {
+    std::vector<Reply> all;
+    size_t replies = 0;
+    size_t errors = 0;
+    bool ok = true;
+};
 
 Scanned scanInPieces(const std::string& bytes, const std::vector<size_t>& cuts) {
     ReplyScanner scanner;
     Scanned out;
     size_t from = 0;
-    auto onReply = [&](bool isError) { out.replies++; if(isError) out.errors++; };
+    auto onReply = [&](const Reply& reply) {
+        out.all.push_back(reply);
+        out.replies++;
+        if(reply.kind == ReplyKind::Error) out.errors++;
+    };
     for(size_t cut : cuts) {
         out.ok = scanner.feed(bytes.data() + from, cut - from, onReply) && out.ok;
         from = cut;
@@ -126,6 +197,130 @@ void testReplyScanner() {
     }
     Scanned partial = scanInPieces("$5\r\nhel", {});
     check(partial.ok && partial.replies == 0, "an unfinished value isn't a reply yet");
+}
+
+void testReplyKinds() {
+    struct Expected { const char* bytes; ReplyKind kind; uint64_t length; bool isOk; };
+    const std::vector<Expected> expected = {
+        {"+OK\r\n", ReplyKind::Simple, 2, true},
+        {"+OKAY\r\n", ReplyKind::Simple, 4, false},
+        {"+O\r\n", ReplyKind::Simple, 1, false},
+        {"+QUEUED\r\n", ReplyKind::Simple, 6, false},
+        {"-OK\r\n", ReplyKind::Error, 2, false},
+        {"-ERR no\r\n", ReplyKind::Error, 6, false},
+        {":42\r\n", ReplyKind::Integer, 2, false},
+        {"$-1\r\n", ReplyKind::Nil, 0, false},
+        {"$0\r\n\r\n", ReplyKind::Bulk, 0, false},
+        {"$2\r\nOK\r\n", ReplyKind::Bulk, 2, false},
+        {"$11\r\n+OK\r\n-ERR\r\n\r\n", ReplyKind::Bulk, 11, false},
+        {"+OK\r\n", ReplyKind::Simple, 2, true},
+    };
+    std::string stream;
+    for(const Expected& e : expected) stream += e.bytes;
+    std::vector<size_t> everyByte;
+    for(size_t i = 1; i < stream.size(); i++) everyByte.push_back(i);
+
+    auto matches = [&](const Scanned& s) {
+        if(!s.ok || s.all.size() != expected.size()) return false;
+        for(size_t i = 0; i < expected.size(); i++) {
+            const Reply& got = s.all[i];
+            if(got.kind != expected[i].kind || got.length != expected[i].length || got.isOk != expected[i].isOk) return false;
+        }
+        return true;
+    };
+    check(matches(scanInPieces(stream, everyByte)), "kinds and lengths, one byte at a time");
+    for(size_t cut = 0; cut <= stream.size(); cut++) {
+        check(matches(scanInPieces(stream, {cut})), "kinds and lengths, cut at byte " + std::to_string(cut));
+    }
+}
+
+void testJudge() {
+    const Reply ok{ReplyKind::Simple, 2, true}, value{ReplyKind::Bulk, 64, false}, nil{ReplyKind::Nil, 0, false};
+    const uint64_t deadline = 5000000;
+
+    check(judge(value, false, 64, deadline - 1, deadline) == Verdict::Good, "1 ns before the deadline is good");
+    check(judge(value, false, 64, deadline, deadline) == Verdict::Good, "exactly on the deadline is good");
+    check(judge(value, false, 64, deadline + 1, deadline) == Verdict::Late, "1 ns after the deadline is late");
+    check(judge(ok, true, 64, deadline + 1, deadline) == Verdict::Late, "a SET can be late too");
+    check(judge(value, false, 64, UINT64_MAX - 1, kNoDeadline) == Verdict::Good, "without a deadline nothing is late");
+
+    check(judge(nil, false, 64, 1, deadline) == Verdict::Wrong, "a missing key isn't good");
+    check(judge(nil, false, 0, 1, deadline) == Verdict::Wrong, "a missing key isn't an empty value");
+    check(judge(Reply{ReplyKind::Bulk, 63, false}, false, 64, 1, deadline) == Verdict::Wrong, "a value of another length");
+    check(judge(ok, false, 64, 1, deadline) == Verdict::Wrong, "+OK to a GET");
+    check(judge(value, true, 64, 1, deadline) == Verdict::Wrong, "a value to a SET");
+    check(judge(Reply{ReplyKind::Simple, 6, false}, true, 64, 1, deadline) == Verdict::Wrong, "+QUEUED to a SET");
+    check(judge(nil, false, 64, deadline + 1, deadline) == Verdict::Wrong, "wrong wins over late");
+    check(judge(Reply{ReplyKind::Error, 6, false}, false, 64, deadline + 1, deadline) == Verdict::ServerError, "an error is an error, late or not");
+}
+
+// Random connections that stop at a random point, some because they died. A
+// second count, request by request, says what the ledger should have found.
+void testEveryRequestHasOneOutcome() {
+    std::mt19937_64 rng(11);
+    bool same = true, complete = true;
+    Outcomes all;
+    uint64_t scheduledInAll = 0;
+    for(int run = 0; run < 20000; run++) {
+        const uint64_t scheduled = rng() % 20;
+        const uint64_t sent = rng() % (scheduled + 1);
+        const uint64_t answered = rng() % (sent + 1);
+        const bool died = rng() % 3 == 0;
+
+        Ledger ledger;
+        Outcomes expected;
+        for(uint64_t i = 0; i < scheduled; i++) {
+            ledger.scheduled();
+            if(i < sent) ledger.sent();
+            if(i < answered) {
+                const auto verdict = static_cast<Verdict>(rng() % 4);
+                ledger.answered(verdict);
+                if(verdict == Verdict::Good) expected.good++;
+                else if(verdict == Verdict::Late) expected.late++;
+                else if(verdict == Verdict::Wrong) expected.wrong++;
+                else expected.serverError++;
+            } else if(died) {
+                expected.connectionLost++;
+            } else if(i < sent) {
+                expected.noReply++;
+            } else {
+                expected.neverSent++;
+            }
+        }
+        const Outcomes got = ledger.settle(died);
+        complete = complete && got.total() == scheduled;
+        same = same && got.good == expected.good && got.late == expected.late && got.wrong == expected.wrong &&
+               got.serverError == expected.serverError && got.neverSent == expected.neverSent &&
+               got.noReply == expected.noReply && got.connectionLost == expected.connectionLost;
+        all.add(got);
+        scheduledInAll += scheduled;
+    }
+    check(complete, "the outcomes add up to the requests scheduled");
+    check(same, "each request has the outcome it should");
+    check(all.total() == scheduledInAll, "and still add up over all connections");
+}
+
+void testHistogramBucketsRebuildIt() {
+    Histogram h;
+    std::mt19937_64 rng(5);
+    for(int i = 0; i < 5000; i++) h.add(rng() % 100000000);
+    uint64_t count = 0;
+    size_t last = 0;
+    bool rising = true;
+    std::vector<std::pair<size_t, uint64_t>> pairs;
+    h.forEachBucket([&](size_t bucket, uint64_t n) {
+        rising = rising && n > 0 && (pairs.empty() || bucket > last);
+        last = bucket;
+        count += n;
+        pairs.emplace_back(bucket, n);
+    });
+    check(rising && count == h.count(), "every sample, in rising buckets");
+    uint64_t seen = 0, p50 = 0;
+    for(const auto& [bucket, n] : pairs) {
+        seen += n;
+        if(seen >= rankOf(500000, count)) { p50 = Histogram::upperEdge(bucket); break; }
+    }
+    check(p50 == h.valueAtRank(rankOf(500000, count)), "the pairs give the same percentile");
 }
 
 Histogram uniformHistogram(uint64_t n) {
@@ -180,7 +375,14 @@ int main() {
     testRanksAndMerge();
     testRankOf();
     testSchedule();
+    testConstantScheduleMatchesTheFormula();
+    testMeasuredSpan();
+    testInFlightQueue();
     testReplyScanner();
+    testReplyKinds();
+    testJudge();
+    testEveryRequestHasOneOutcome();
+    testHistogramBucketsRebuildIt();
     testRefusals();
     std::cout << (failures == 0 ? "ALL PASSED\n" : "SOME FAILED\n");
     return failures == 0 ? 0 : 1;
