@@ -84,6 +84,7 @@ SCENARIO = {
     "name": (a_name, REQUIRED),
     "question": (text(r"(?s).+", "a sentence"), REQUIRED),
     "seed": (integer(0, 2**63 - 1), REQUIRED),
+    "order_seed": (integer(0, 2**64), None),    # of the runs' order alone (default: the seed)
     "deadline_us": (integer(1, 60_000_000), REQUIRED),
     "warmup_s": (integer(0, 3600), 5),
     "duration_s": (integer(1, 3600), REQUIRED),
@@ -229,7 +230,7 @@ def recheck(checked):
     names the options of the other kind of engine."""
     def as_written(item, foreign=()):
         return {k: v for k, v in item.items() if v is not None and k not in foreign}
-    return check({**checked, "classes": [as_written(c) for c in checked["classes"]],
+    return check({**as_written(checked), "classes": [as_written(c) for c in checked["classes"]],
                   "engines": [as_written(e, REDIS_ONLY if e["kind"] == "kosh" else KOSH_ONLY)
                               for e in checked["engines"]]})
 
@@ -263,7 +264,7 @@ def plan(scenario):
     in its own shuffled order, so that a machine that gets slower with time
     (heat, a background job) slows no engine or rate more than another. The
     order depends only on the seed."""
-    order = random.Random(scenario["seed"])
+    order = random.Random(scenario["seed"] if scenario["order_seed"] is None else scenario["order_seed"])
     runs = []
     for repeat in range(1, scenario["repeats"] + 1):
         block = [(e["name"], rate) for e in scenario["engines"] for rate in e["rates"]]
