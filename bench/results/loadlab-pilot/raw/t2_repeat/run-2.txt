@@ -1,0 +1,23 @@
+taskset -c 9,10 /home/ubuntu/kosh/build/kosh-loadgen --port 35699 --rate 20000 --connections 64 --threads 2 --duration 20 --warmup 5 --drain 10 --json /home/ubuntu/m0/raw/t2_repeat/run-2.json
+
+kosh-loadgen  127.0.0.1:35699  target 20000 req/s, 64 connections, 2 thread(s), 20 s measured after 5 s warm-up, 10% SET
+requests: 400000 scheduled, 400000 answered, 0 error replies, 0 unanswered, 0 connections lost
+
+latency from the intended send time (what a client waited):
+  p50     8.7 us      95% CI [8.7 us, 8.7 us]  in 20 of 20 s
+  p90     9.5 us      95% CI [9.5 us, 9.5 us]  in 20 of 20 s
+  p99     N/A: generator was 2.0 us late here, over 1/10 of the 12.2 us measured
+  p99.9   N/A: generator was 7.8 us late here, over 1/10 of the 33.0 us measured
+  p99.99  1.17 ms     95% CI [929.8 us, 1.80 ms]  in 1 of 20 s  *
+  max     3.10 ms
+  * one second produced all of this tail: a single event, so the run can't say how often it recurs
+
+latency from the moment the kernel took the request (what a send-timed tool reports):
+  p50     5.3 us
+  p90     5.9 us
+  p99     6.5 us
+  p99.9   18.7 us
+  p99.99  1.17 ms
+  max     3.08 ms
+
+generator's own lateness: p50 72 ns, p99 2.0 us, max 72.6 us
