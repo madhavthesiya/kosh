@@ -1,0 +1,22 @@
+taskset -c 9,10 /home/ubuntu/kosh/build/kosh-loadgen --port 46685 --rate 400000 --connections 64 --threads 2 --duration 10 --warmup 2 --drain 5 --json /home/ubuntu/m0/raw/t4_ceiling/rate-400000-gen-2.json
+
+kosh-loadgen  127.0.0.1:46685  target 400000 req/s, 64 connections, 2 thread(s), 10 s measured after 2 s warm-up, 10% SET
+requests: 4000000 scheduled, 4000000 answered, 0 error replies, 0 unanswered, 0 connections lost
+
+latency from the intended send time (what a client waited):
+  p50     N/A: generator was 2.433 s late here, over 1/10 of the 2.433 s measured
+  p90     N/A: generator was 3.825 s late here, over 1/10 of the 3.825 s measured
+  p99     N/A: generator was 4.110 s late here, over 1/10 of the 4.110 s measured
+  p99.9   N/A: generator was 4.144 s late here, over 1/10 of the 4.144 s measured
+  p99.99  N/A: generator was 4.145 s late here, over 1/10 of the 4.145 s measured
+  max     4.145 s
+
+latency from the moment the kernel took the request (what a send-timed tool reports):
+  p50     216.1 us
+  p90     370.7 us
+  p99     436.2 us
+  p99.9   831.5 us
+  p99.99  1.76 ms
+  max     2.41 ms
+
+generator's own lateness: p50 2.433 s, p99 4.110 s, max 4.145 s

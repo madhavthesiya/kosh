@@ -1,0 +1,102 @@
+{
+  "when": "2026-12-23 07:23:50 +0000",
+  "os_release": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"26.04\"\nVERSION=\"26.04.1 LTS (Resolute Raccoon)\"\nVERSION_CODENAME=resolute\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=resolute\nLOGO=ubuntu-logo",
+  "kernel": "7.0.0-30-generic",
+  "virtualization": "none",
+  "cpu_model": "Intel(R) Core(TM) Ultra 5 125H",
+  "lscpu_extended": "CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE    MAXMHZ   MINMHZ       MHZ\n  0    0      0    0 16:16:4:0        yes 4500.0000 400.0000 3873.4009\n  1    0      0    1 8:8:2:0          yes 4500.0000 400.0000 3015.5640\n  2    -      -    - -                 no         -        -         -\n  3    0      0    2 12:12:3:0        yes 4500.0000 400.0000 3359.4661\n  4    -      -    - -                 no         -        -         -\n  5    -      -    - -                 no         -        -         -\n  6    0      0    3 20:20:5:0        yes 4500.0000 400.0000 1540.3960\n  7    -      -    - -                 no         -        -         -\n  8    0      0    4 0:0:0:0          yes 3600.0000 400.0000 1450.5420\n  9    0      0    5 2:2:0:0          yes 3600.0000 400.0000 3125.0171\n 10    0      0    6 4:4:0:0          yes 3600.0000 400.0000  400.0000\n 11    0      0    7 6:6:0:0          yes 3600.0000 400.0000  400.0000\n 12    0      0    8 1:0              yes 3600.0000 400.0000  400.0000\n 13    0      0    9 10:10:1:0        yes 3600.0000 400.0000  400.0000\n 14    0      0   10 1:0              yes 3600.0000 400.0000 3601.5620\n 15    0      0   11 14:14:1:0        yes 3600.0000 400.0000  400.0000\n 16    0      0   12 64:64:8          yes 2500.0000 400.0000  400.0000\n 17    0      0   13 66:66:8          yes 2500.0000 400.0000 1099.1160",
+  "cpus_online": "0-1,3,6,8-17",
+  "smt_control": "off",
+  "no_turbo": "0",
+  "power_profile": "performance",
+  "governor": {
+    "0": "powersave",
+    "1": "powersave",
+    "3": "powersave",
+    "6": "powersave"
+  },
+  "energy_preference": {
+    "0": "performance",
+    "1": "performance",
+    "3": "performance",
+    "6": "performance"
+  },
+  "mains_power_online": {
+    "ADP1": "1"
+  },
+  "memory": "MemTotal:       15776096 kB",
+  "loadavg_at_start": "0.08 0.88 0.78 2/820 8890",
+  "top_processes_at_start": "%CPU     PID COMMAND\n23.0    8880 python3\n 4.3    4317 gnome-shell\n 1.6    3747 python3.12\n 0.8    2330 snapd\n 0.8    7882 ptyxis\n 0.7    5295 ibus-extension-\n 0.6       1 systemd\n 0.4     294 usb-storage\n 0.3    2132 kworker/u73:14-loop0\n 0.3    2123 kworker/u73:8-events_unbound\n 0.3    2323 networkd-dispat\n 0.3    4572 update-notifier\n 0.3    4524 ibus-daemon\n 0.3    2133 kworker/u73:15-events_power_efficient\n 0.3    3824 dbus-daemon\n 0.3    2513 wpa_supplicant\n 0.3     143 irq/9-acpi\n 0.3    2317 dbus-daemon\n 0.2      12 kworker/u72:0-i915\n 0.2     163 kworker/u73:3-events_power_efficient\n 0.2    1729 irq/162-rtw89_pci\n 0.2     135 kworker/u73:2-events_unbound\n 0.2    4487 evolution-sourc\n 0.2    4566 evolution-alarm\n 0.2    3802 systemd\n 0.1    2510 NetworkManager\n 0.1    5322 localsearch-3\n 0.1    2324 polkitd\n 0.1    4480 gnome-shell-cal\n 0.1    3831 wireplumber\n 0.1    1244 systemd-udevd\n 0.1     282 irq/88-ELAN010B:00\n 0.1     165 kworker/u73:4-loop0\n 0.1    7433 gjs\n 0.0    2335 accounts-daemon\n 0.0    1182 systemd-journal\n 0.0      15 rcu_preempt\n 0.0    7127 kworker/u76:2-rtw89_tx_wq\n 0.0     182 kworker/u76:0-i915_flip\n 0.0    5399 xdg-desktop-por\n 0.0    4804 evolution-addre\n 0.0     288 kworker/17:1-i915-unordered\n 0.0    2128 kworker/u73:12-events_power_efficient\n 0.0     153 kworker/u72:1-i915\n 0.0    2471 rsyslogd\n 0.0    2347 thermald\n 0.0    4842 Xwayland\n 0.0    2346 systemd-logind\n 0.0    1316 kworker/u74:1-events_unbound\n 0.0    5579 mutter-x11-fram\n 0.0    4305 gnome-session-s\n 0.0    2576 ModemManager\n 0.0    2435 udisksd\n 0.0     125 kworker/u73:0-events_unbound\n 0.0    2512 upowerd\n 0.0    5373 xdg-desktop-por\n 0.0    4530 gsd-media-keys\n 0.0    5623 xdg-desktop-por\n 0.0    3825 pipewire\n 0.0    4437 colord\n 0.0    1237 systemd-oomd\n 0.0    2639 unattended-upgr\n 0.0    2473 chronyd\n 0.0    5466 ibus-engine-sim\n 0.0    7889 ptyxis-agent\n 0.0    2315 bluetoothd\n 0.0    2316 chronyd-starter\n 0.0    1423 kworker/u74:2-events_unbound\n 0.0     183 kworker/u77:0-i915_flip\n 0.0    5743 ibus-x11\n 0.0    2340 cron\n 0.0    5548 gsd-xsettings\n 0.0    4790 evolution-calen\n 0.0    4539 gsd-smartcard\n 0.0    4724 gjs\n 0.0    8063 packagekitd\n 0.0    5822 snapd-desktop-i\n 0.0    1241 systemd-resolve\n 0.0    2341 switcheroo-cont\n 0.0    4531 gsd-power\n 0.0    4538 gsd-sharing\n 0.0     177 kworker/6:1-events\n 0.0      11 kworker/0:1-events\n 0.0    4503 gjs\n 0.0     433 kworker/6:1H-i915_cleanup\n 0.0     432 kworker/3:1H-i915_cleanup\n 0.0     429 kworker/13:1H-kblockd\n 0.0     312 kworker/3:2-events\n 0.0     181 kworker/u75:0-hci0\n 0.0    3833 pipewire-pulse\n 0.0    5756 user-session-he\n 0.0     176 kworker/2:1-mm_percpu_wq\n 0.0    5532 power-profiles-\n 0.0    4540 gsd-sound\n 0.0    4528 gsd-housekeepin\n 0.0    7916 bash\n 0.0    3829 gnome-keyring-d\n 0.0    2610 cupsd\n 0.0     157 kworker/3:1-events\n 0.0    4764 goa-identity-se\n 0.0    4711 goa-daemon\n 0.0    4124 gvfsd\n 0.0    2350 zed\n 0.0    2314 avahi-daemon\n 0.0    1239 kworker/1:2-events\n 0.0     619 kworker/1:1H-kblockd\n 0.0    4529 gsd-keyboard\n 0.0    4526 gsd-color\n 0.0    3938 gnome-session-i\n 0.0    3870 xdg-document-po\n 0.0    3717 subiquity-serve\n 0.0    5287 kworker/u76:1-rtw89_tx_wq\n 0.0    4495 dconf-service\n 0.0    3770 gdm3\n 0.0    2839 cups-browsed\n 0.0    2127 kworker/u73:11-events_unbound\n 0.0     431 kworker/5:1H-i915_cleanup\n 0.0     430 kworker/14:1H-kblockd\n 0.0    4877 gvfsd-metadata\n 0.0    4682 gsd-printer\n 0.0    4533 gsd-print-notif\n 0.0    4537 gsd-screensaver\n 0.0    4081 ssh-agent\n 0.0    3958 fusermount3\n 0.0    3830 mpris-proxy\n 0.0     837 kworker/2:1H-kblockd\n 0.0     607 kworker/0:1H-kblockd\n 0.0     175 kworker/16:1-events\n 0.0      42 migration/8\n 0.0      44 kworker/8:0-mm_percpu_wq\n 0.0    5294 ibus-dconf\n 0.0    4941 gvfs-afc-volume\n 0.0    4926 gvfs-mtp-volume\n 0.0    4878 gvfs-udisks2-vo\n 0.0    4534 gsd-rfkill\n 0.0    4541 gsd-usb-protect\n 0.0    4525 gsd-a11y-settin\n 0.0    4527 gsd-datetime\n 0.0    4432 dbus-daemon\n 0.0    3909 xdg-permission-\n 0.0    3875 gdm-wayland-ses\n 0.0    3832 pipewire\n 0.0    3777 gdm-session-wor\n 0.0    2066 kworker/5:2-events\n 0.0    1983 irq/163-AudioDSP\n 0.0    1317 kworker/7:1H-kblockd\n 0.0     653 kworker/4:1H-kblockd\n 0.0     525 kworker/8:1H-i915_cleanup\n 0.0     289 kworker/7:1-events\n 0.0     290 kworker/4:1-mm_percpu_wq\n 0.0     173 kworker/10:1-events\n 0.0     144 kworker/8:1-events\n 0.0      91 migration/16\n 0.0     116 ksoftirqd/5\n 0.0      37 ksoftirqd/6\n 0.0      43 ksoftirqd/8\n 0.0      48 migration/9\n 0.0      49 ksoftirqd/9\n 0.0      50 kworker/9:0-events\n 0.0      55 migration/10\n 0.0      75 kworker/13:0-mm_percpu_wq\n 0.0    5427 gvfsd-trash\n 0.0    5319 ibus-portal\n 0.0    4931 gvfs-gphoto2-vo\n 0.0    4563 gsd-disk-utilit\n 0.0    4542 gsd-wwan\n 0.0    4436 at-spi2-registr\n 0.0    4425 at-spi-bus-laun\n 0.0    4130 gvfsd-fuse\n 0.0    4078 gcr-ssh-agent\n 0.0    3944 rtkit-daemon\n 0.0    2478 chronyd\n 0.0    2085 arc_evict\n 0.0    2086 arc_reap\n 0.0    2088 dbuf_evict\n 0.0    1675 kworker/16:2-events\n 0.0    1327 kworker/14:2-events\n 0.0    1315 kworker/17:1H-i915_cleanup\n 0.0    1206 kworker/11:2-events\n 0.0     624 kworker/10:1H-i915_cleanup\n 0.0     529 kworker/9:1H-i915_cleanup\n 0.0     172 kworker/1:1-mm_percpu_wq\n 0.0     179 kworker/14:1-events\n 0.0     164 hwrng\n 0.0     137 kcompactd0\n 0.0      79 migration/14\n 0.0      85 migration/15\n 0.0      87 kworker/15:0-events\n 0.0      97 migration/17\n 0.0     110 ksoftirqd/4\n 0.0      14 ksoftirqd/0\n 0.0      18 migration/0\n 0.0      24 migration/1\n 0.0      25 ksoftirqd/1\n 0.0      30 migration/3\n 0.0      31 ksoftirqd/3\n 0.0      36 migration/6\n 0.0      56 ksoftirqd/10\n 0.0      61 migration/11\n 0.0      62 ksoftirqd/11\n 0.0      67 migration/12\n 0.0      73 migration/13\n 0.0       2 kthreadd\n 0.0       3 pool_workqueue_release\n 0.0       4 kworker/R-rcu_gp\n 0.0       5 kworker/R-sync_wq\n 0.0       6 kworker/R-kvfree_rcu_reclaim\n 0.0       7 kworker/R-slub_flushwq\n 0.0       8 kworker/R-netns\n 0.0      10 kworker/0:0H-kblockd\n 0.0      13 kworker/R-mm_percpu_wq\n 0.0      16 rcu_exp_par_gp_kthread_worker/1\n 0.0      17 rcu_exp_gp_kthread_worker\n 0.0      19 kprobe-optimizer\n 0.0      20 idle_inject/0\n 0.0      21 cpuhp/0\n 0.0      22 cpuhp/1\n 0.0      23 idle_inject/1\n 0.0      27 kworker/1:0H-kblockd\n 0.0      28 cpuhp/3\n 0.0      29 idle_inject/3\n 0.0      33 kworker/3:0H-kblockd\n 0.0      34 cpuhp/6\n 0.0      35 idle_inject/6\n 0.0      39 kworker/6:0H-kblockd\n 0.0      40 cpuhp/8\n 0.0      41 idle_inject/8\n 0.0      45 kworker/8:0H-kblockd\n 0.0      46 cpuhp/9\n 0.0      47 idle_inject/9\n 0.0      51 kworker/9:0H-kblockd\n 0.0      52 rcu_exp_par_gp_kthread_worker/2\n 0.0      53 cpuhp/10\n 0.0      54 idle_inject/10\n 0.0      58 kworker/10:0H-kblockd\n 0.0      59 cpuhp/11\n 0.0      60 idle_inject/11\n 0.0      63 kworker/11:0-events\n 0.0      64 kworker/11:0H-kblockd\n 0.0      65 cpuhp/12\n 0.0      66 idle_inject/12\n 0.0      68 ksoftirqd/12\n 0.0      69 kworker/12:0-events\n 0.0      70 kworker/12:0H-kblockd\n 0.0      71 cpuhp/13\n 0.0      72 idle_inject/13\n 0.0      74 ksoftirqd/13\n 0.0      76 kworker/13:0H-kblockd\n 0.0      77 cpuhp/14\n 0.0      78 idle_inject/14\n 0.0      80 ksoftirqd/14\n 0.0      82 kworker/14:0H-kblockd\n 0.0      83 cpuhp/15\n 0.0      84 idle_inject/15\n 0.0      86 ksoftirqd/15\n 0.0      88 kworker/15:0H-kblockd\n 0.0      89 cpuhp/16\n 0.0      90 idle_inject/16\n 0.0      92 ksoftirqd/16\n 0.0      94 kworker/16:0H-kblockd\n 0.0      95 cpuhp/17\n 0.0      96 idle_inject/17\n 0.0      98 ksoftirqd/17\n 0.0     100 kworker/17:0H-kblockd\n 0.0     101 cpuhp/2\n 0.0     102 idle_inject/2\n 0.0     103 migration/2\n 0.0     104 ksoftirqd/2\n 0.0     106 kworker/2:0H-kblockd\n 0.0     107 cpuhp/4\n 0.0     108 idle_inject/4\n 0.0     109 migration/4\n 0.0     112 kworker/4:0H-kblockd\n 0.0     113 cpuhp/5\n 0.0     114 idle_inject/5\n 0.0     115 migration/5\n 0.0     117 kworker/5:0-kacpi_notify\n 0.0     118 kworker/5:0H\n 0.0     119 cpuhp/7\n 0.0     120 idle_inject/7\n 0.0     121 migration/7\n 0.0     122 ksoftirqd/7\n 0.0     124 kworker/7:0H-kblockd\n 0.0     127 kdevtmpfs\n 0.0     128 kworker/R-inet_frag_wq\n 0.0     129 rcu_tasks_kthread\n 0.0     130 rcu_tasks_rude_kthread\n 0.0     131 kauditd\n 0.0     132 khungtaskd\n 0.0     133 oom_reaper\n 0.0     136 kworker/R-writeback\n 0.0     138 ksmd\n 0.0     139 khugepaged\n 0.0     140 kworker/R-kblockd\n 0.0     141 kworker/R-blkcg_punt_bio\n 0.0     142 kworker/R-kintegrityd\n 0.0     147 kworker/R-tpm_dev_wq\n 0.0     148 kworker/R-ata_sff\n 0.0     149 kworker/R-md_bitmap\n 0.0     150 kworker/R-md_llbitmap_io\n 0.0     151 kworker/R-md_llbitmap_unplug\n 0.0     152 kworker/R-edac-poller\n 0.0     154 kworker/R-devfreq_wq\n 0.0     155 watchdogd\n 0.0     156 kworker/R-quota_events_unbound\n 0.0     158 kswapd0\n 0.0     159 ecryptfs-kthread\n 0.0     160 kworker/R-kthrotld\n 0.0     162 kworker/R-acpi_thermal_pm\n 0.0     167 kworker/R-hfi-updates\n 0.0     168 kworker/9:2-cgroup_free\n 0.0     169 kworker/R-mld\n 0.0     170 kworker/R-ipv6_addrconf\n 0.0     171 kworker/R-kstrp\n 0.0     195 kworker/15:2-mm_percpu_wq\n 0.0     197 kworker/R-charger_manager\n 0.0     281 kworker/2:2-cgroup_free\n 0.0     283 kworker/R-nvme-wq\n 0.0     284 kworker/R-nvme-reset-wq\n 0.0     285 kworker/R-nvme-delete-wq\n 0.0     286 kworker/R-nvme-auth-wq\n 0.0     287 kworker/6:2-cgroup_free\n 0.0     292 scsi_eh_0\n 0.0     293 kworker/R-scsi_tmf_0\n 0.0     295 kworker/R-uas\n 0.0     317 kworker/4:2-mm_percpu_wq\n 0.0     318 kworker/R-raid5wq\n 0.0     417 kworker/15:1H-i915_cleanup\n 0.0     428 kworker/R-USBC000:00-con1\n 0.0     608 kworker/12:1H-kblockd\n 0.0     839 kworker/11:1H-kblockd\n 0.0    1198 kworker/7:2-mm_percpu_wq\n 0.0    1199 kworker/0:2-events\n 0.0    1224 kworker/12:4-mm_percpu_wq\n 0.0    1247 psimon\n 0.0    1334 irq/160-mei_me\n 0.0    1433 kworker/10:2-cgroup_free\n 0.0    1438 kworker/u75:1-hci0\n 0.0    1442 kworker/R-cfg80211\n 0.0    1444 irq/16-processor_thermal_device_pci\n 0.0    1464 kworker/16:1H-i915_cleanup\n 0.0    1674 kworker/R-ttm\n 0.0    1676 card1-crtc0\n 0.0    1677 card1-crtc1\n 0.0    1678 card1-crtc2\n 0.0    1679 card1-crtc3\n 0.0    1697 kworker/17:2-kacpi_notify\n 0.0    2071 spl_system_task\n 0.0    2072 spl_delay_taskq\n 0.0    2073 spl_dynamic_tas\n 0.0    2074 spl_kmem_cache\n 0.0    2075 zvol_tq-0\n 0.0    2076 zvol_tq-1\n 0.0    2077 zvol_tq-2\n 0.0    2078 zvol_tq-3\n 0.0    2079 arc_prune\n 0.0    2080 arc_evict\n 0.0    2081 arc_evict\n 0.0    2082 arc_evict\n 0.0    2083 arc_evict\n 0.0    2084 arc_flush\n 0.0    2087 dbu_evict\n 0.0    2089 z_vdev_file\n 0.0    2090 l2arc_feed\n 0.0    2365 avahi-daemon\n 0.0    3804 (sd-pam)\n 0.0    4080 gnome-session-c\n 0.0    4299 krfcommd\n 0.0    4316 kworker/13:2\n 0.0    4936 gvfs-goa-volume\n 0.0    5751 kworker/u74:3\n 0.0    6019 kworker/R-xfsalloc\n 0.0    6020 kworker/R-xfs_mru_cache\n 0.0    6024 kworker/u77:1\n 0.0    6025 jfsIO\n 0.0    6026 jfsCommit\n 0.0    6027 jfsCommit\n 0.0    6028 jfsCommit\n 0.0    6029 jfsCommit\n 0.0    6030 jfsCommit\n 0.0    6031 jfsCommit\n 0.0    6032 jfsCommit\n 0.0    6033 jfsCommit\n 0.0    6034 jfsCommit\n 0.0    6035 jfsCommit\n 0.0    6036 jfsCommit\n 0.0    6037 jfsCommit\n 0.0    6038 jfsCommit\n 0.0    6039 jfsCommit\n 0.0    6040 jfsCommit\n 0.0    6041 jfsCommit\n 0.0    6042 jfsCommit\n 0.0    6043 jfsCommit\n 0.0    6044 jfsSync\n 0.0    6558 psimon\n 0.0    8018 kworker/6:0-events\n 0.0    8050 kworker/u72:2\n 0.0    8578 kworker/17:0\n 0.0    8621 kworker/9:1\n 0.0    8622 kworker/0:0\n 0.0    8654 kworker/8:2\n 0.0    8781 kworker/5:1\n 0.0    8879 kworker/1:0-events\n 0.0    8891 ps",
+  "layout_detected": {
+    "fast": [
+      0,
+      1,
+      3,
+      6
+    ],
+    "slow": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "very_slow": [
+      16,
+      17
+    ],
+    "max_mhz": {
+      "0": 4500,
+      "1": 4500,
+      "3": 4500,
+      "6": 4500,
+      "8": 3600,
+      "9": 3600,
+      "10": 3600,
+      "11": 3600,
+      "12": 3600,
+      "13": 3600,
+      "14": 3600,
+      "15": 3600,
+      "16": 2500,
+      "17": 2500
+    }
+  },
+  "assignment": {
+    "server": [
+      0,
+      1,
+      3,
+      6
+    ],
+    "server_one": [
+      6
+    ],
+    "gen": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "spare": [
+      16,
+      17,
+      8
+    ]
+  },
+  "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+  "cmake": "cmake version 4.2.3\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+  "git_commit": "a74f616d11bf990eb5a12b3715b6c1696ca7feb1",
+  "git_dirty": "",
+  "build_type": "RelWithDebInfo",
+  "sha256": {
+    "kosh-server": "1cedbe2c540019fdc0757fe098e30b1e3633736b93efe86c1e88a558e406f962",
+    "kosh-loadgen": "e5e8c83c2b740274303e586190166311dbcceddffe5d815e699142f48d29c15f"
+  }
+}

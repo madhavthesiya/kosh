@@ -1,0 +1,1161 @@
+{
+  "quick": false,
+  "tests": {
+    "T1": {
+      "run": {
+        "rate": 1000,
+        "connections": 8,
+        "gen_threads": 1,
+        "scheduled": 600000,
+        "answered": 600000,
+        "errors": 0,
+        "unanswered": 0,
+        "connections_lost": 0,
+        "p50_ns": 12991,
+        "p99_ns": 20735,
+        "p99_status": "ok",
+        "p999_ns": 34815,
+        "max_ns": 3789560,
+        "lag_p99_ns": 177,
+        "lag_max_ns": 5266,
+        "server_busy": [
+          0.009
+        ]
+      },
+      "checks": [
+        {
+          "check": "generator lateness, max",
+          "measured": "5.3 \u00b5s",
+          "limit": "< 5 ms",
+          "pass": true
+        },
+        {
+          "check": "generator lateness, p99",
+          "measured": "177 ns",
+          "limit": "< 500 \u00b5s",
+          "pass": true
+        },
+        {
+          "check": "request p99",
+          "measured": "20.7 \u00b5s",
+          "limit": "< 500 \u00b5s",
+          "pass": true
+        }
+      ]
+    },
+    "T2": {
+      "runs": [
+        {
+          "run": 1,
+          "rate": 20000,
+          "connections": 64,
+          "gen_threads": 2,
+          "scheduled": 400000,
+          "answered": 400000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 8703,
+          "p99_ns": 10367,
+          "p99_status": "ok",
+          "p999_ns": 24575,
+          "max_ns": 2925307,
+          "lag_p99_ns": 136,
+          "lag_max_ns": 23455,
+          "server_busy": [
+            0.112
+          ]
+        },
+        {
+          "run": 2,
+          "rate": 20000,
+          "connections": 64,
+          "gen_threads": 2,
+          "scheduled": 400000,
+          "answered": 400000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 8703,
+          "p99_ns": null,
+          "p99_status": "client_late",
+          "p999_ns": null,
+          "max_ns": 3097344,
+          "lag_p99_ns": 2000,
+          "lag_max_ns": 72619,
+          "server_busy": [
+            0.11
+          ]
+        },
+        {
+          "run": 3,
+          "rate": 20000,
+          "connections": 64,
+          "gen_threads": 2,
+          "scheduled": 400000,
+          "answered": 400000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 8703,
+          "p99_ns": 10175,
+          "p99_status": "ok",
+          "p999_ns": 22911,
+          "max_ns": 421636,
+          "lag_p99_ns": 135,
+          "lag_max_ns": 400005,
+          "server_busy": [
+            0.111
+          ]
+        }
+      ],
+      "wsl2_published": {
+        "p50_ns": 631000,
+        "p99_ns": 1470000
+      },
+      "checks": [
+        {
+          "check": "p99 stated in every run",
+          "measured": 2,
+          "limit": "3 of 3",
+          "pass": false
+        },
+        {
+          "check": "p99 spread (max/min - 1)",
+          "measured": null,
+          "limit": "<= 10%",
+          "pass": false
+        }
+      ]
+    },
+    "T4": {
+      "runs": [
+        {
+          "rate": 25000,
+          "gen_threads": 2,
+          "connections": 64,
+          "scheduled": 250000,
+          "answered": 250000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 18047,
+          "p99_ns": 25855,
+          "p99_status": "ok",
+          "p999_ns": 114687,
+          "max_ns": 3226701,
+          "lag_p99_ns": 135,
+          "lag_max_ns": 476580,
+          "server_busy": [
+            0.063,
+            0.062,
+            0.062,
+            0.061
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 25000,
+          "gen_threads": 4,
+          "connections": 64,
+          "scheduled": 250000,
+          "answered": 250000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 17919,
+          "p99_ns": 24447,
+          "p99_status": "ok",
+          "p999_ns": 51967,
+          "max_ns": 496312,
+          "lag_p99_ns": 135,
+          "lag_max_ns": 23554,
+          "server_busy": [
+            0.062,
+            0.061,
+            0.061,
+            0.061
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 25000,
+          "gen_threads": 6,
+          "connections": 64,
+          "scheduled": 250000,
+          "answered": 250000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 18431,
+          "p99_ns": 25983,
+          "p99_status": "ok",
+          "p999_ns": 57599,
+          "max_ns": 4256621,
+          "lag_p99_ns": 243,
+          "lag_max_ns": 70079,
+          "server_busy": [
+            0.065,
+            0.064,
+            0.062,
+            0.062
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 50000,
+          "gen_threads": 4,
+          "connections": 64,
+          "scheduled": 500000,
+          "answered": 500000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 18687,
+          "p99_ns": 24447,
+          "p99_status": "ok",
+          "p999_ns": 43775,
+          "max_ns": 2311471,
+          "lag_p99_ns": 160,
+          "lag_max_ns": 27381,
+          "server_busy": [
+            0.131,
+            0.13,
+            0.128,
+            0.122
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 50000,
+          "gen_threads": 6,
+          "connections": 64,
+          "scheduled": 500000,
+          "answered": 500000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 23295,
+          "p99_ns": 181247,
+          "p99_status": "ok",
+          "p999_ns": 250879,
+          "max_ns": 2583235,
+          "lag_p99_ns": 5700,
+          "lag_max_ns": 137673,
+          "server_busy": [
+            0.316,
+            0.305,
+            0.3,
+            0.285
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 50000,
+          "gen_threads": 2,
+          "connections": 64,
+          "scheduled": 500000,
+          "answered": 500000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 21887,
+          "p99_ns": 28159,
+          "p99_status": "ok",
+          "p999_ns": 46847,
+          "max_ns": 1049172,
+          "lag_p99_ns": 2000,
+          "lag_max_ns": 75948,
+          "server_busy": [
+            0.162,
+            0.152,
+            0.151,
+            0.15
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 100000,
+          "gen_threads": 6,
+          "connections": 64,
+          "scheduled": 1000000,
+          "answered": 1000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 28927,
+          "p99_ns": 41471,
+          "p99_status": "ok",
+          "p999_ns": 249855,
+          "max_ns": 1780239,
+          "lag_p99_ns": 401,
+          "lag_max_ns": 62081,
+          "server_busy": [
+            0.393,
+            0.391,
+            0.389,
+            0.387
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 100000,
+          "gen_threads": 2,
+          "connections": 64,
+          "scheduled": 1000000,
+          "answered": 1000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 25727,
+          "p99_ns": 33535,
+          "p99_status": "ok",
+          "p999_ns": 78335,
+          "max_ns": 1706899,
+          "lag_p99_ns": 1400,
+          "lag_max_ns": 507942,
+          "server_busy": [
+            0.335,
+            0.33,
+            0.33,
+            0.33
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 100000,
+          "gen_threads": 4,
+          "connections": 64,
+          "scheduled": 1000000,
+          "answered": 1000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 25087,
+          "p99_ns": 38399,
+          "p99_status": "ok",
+          "p999_ns": 69631,
+          "max_ns": 1289997,
+          "lag_p99_ns": 393,
+          "lag_max_ns": 49800,
+          "server_busy": [
+            0.356,
+            0.356,
+            0.35,
+            0.35
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 150000,
+          "gen_threads": 2,
+          "connections": 64,
+          "scheduled": 1500000,
+          "answered": 1500000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 25471,
+          "p99_ns": 41215,
+          "p99_status": "ok",
+          "p999_ns": 175103,
+          "max_ns": 1740338,
+          "lag_p99_ns": 2800,
+          "lag_max_ns": 71557,
+          "server_busy": [
+            0.492,
+            0.488,
+            0.486,
+            0.485
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 150000,
+          "gen_threads": 4,
+          "connections": 64,
+          "scheduled": 1500000,
+          "answered": 1500000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 26623,
+          "p99_ns": 43519,
+          "p99_status": "ok",
+          "p999_ns": 169983,
+          "max_ns": 3427555,
+          "lag_p99_ns": 2100,
+          "lag_max_ns": 25654,
+          "server_busy": [
+            0.522,
+            0.519,
+            0.517,
+            0.517
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 150000,
+          "gen_threads": 6,
+          "connections": 64,
+          "scheduled": 1500000,
+          "answered": 1500000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 28799,
+          "p99_ns": 50431,
+          "p99_status": "ok",
+          "p999_ns": 518143,
+          "max_ns": 3403895,
+          "lag_p99_ns": 1800,
+          "lag_max_ns": 30378,
+          "server_busy": [
+            0.539,
+            0.532,
+            0.53,
+            0.53
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 200000,
+          "gen_threads": 4,
+          "connections": 64,
+          "scheduled": 2000000,
+          "answered": 2000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 28671,
+          "p99_ns": 49407,
+          "p99_status": "ok",
+          "p999_ns": 569343,
+          "max_ns": 4094529,
+          "lag_p99_ns": 2300,
+          "lag_max_ns": 135997,
+          "server_busy": [
+            0.623,
+            0.621,
+            0.62,
+            0.618
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 200000,
+          "gen_threads": 6,
+          "connections": 64,
+          "scheduled": 2000000,
+          "answered": 2000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 29439,
+          "p99_ns": 47103,
+          "p99_status": "ok",
+          "p999_ns": 688127,
+          "max_ns": 4771767,
+          "lag_p99_ns": 2900,
+          "lag_max_ns": 366301,
+          "server_busy": [
+            0.634,
+            0.628,
+            0.627,
+            0.627
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 200000,
+          "gen_threads": 2,
+          "connections": 64,
+          "scheduled": 2000000,
+          "answered": 2000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 27391,
+          "p99_ns": 49919,
+          "p99_status": "ok",
+          "p999_ns": 798719,
+          "max_ns": 4445872,
+          "lag_p99_ns": 3300,
+          "lag_max_ns": 930193,
+          "server_busy": [
+            0.596,
+            0.584,
+            0.578,
+            0.571
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 300000,
+          "gen_threads": 6,
+          "connections": 64,
+          "scheduled": 3000000,
+          "answered": 3000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 33791,
+          "p99_ns": 56063,
+          "p99_status": "ok",
+          "p999_ns": 440319,
+          "max_ns": 2064015,
+          "lag_p99_ns": 3300,
+          "lag_max_ns": 211570,
+          "server_busy": [
+            0.805,
+            0.799,
+            0.797,
+            0.796
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 300000,
+          "gen_threads": 2,
+          "connections": 64,
+          "scheduled": 3000000,
+          "answered": 3000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": null,
+          "p99_ns": null,
+          "p99_status": "client_late",
+          "p999_ns": null,
+          "max_ns": 161532877,
+          "lag_p99_ns": 160430000,
+          "lag_max_ns": 160870261,
+          "server_busy": [
+            0.717,
+            0.713,
+            0.708,
+            0.704
+          ],
+          "generator_on_time": false,
+          "meets_target": false
+        },
+        {
+          "rate": 300000,
+          "gen_threads": 4,
+          "connections": 64,
+          "scheduled": 3000000,
+          "answered": 3000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 36095,
+          "p99_ns": 63487,
+          "p99_status": "ok",
+          "p999_ns": 684031,
+          "max_ns": 2385712,
+          "lag_p99_ns": 4300,
+          "lag_max_ns": 699999,
+          "server_busy": [
+            0.779,
+            0.777,
+            0.772,
+            0.768
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 400000,
+          "gen_threads": 2,
+          "connections": 64,
+          "scheduled": 4000000,
+          "answered": 4000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": null,
+          "p99_ns": null,
+          "p99_status": "client_late",
+          "p999_ns": null,
+          "max_ns": 4145345594,
+          "lag_p99_ns": 4110000000,
+          "lag_max_ns": 4145008588,
+          "server_busy": [
+            0.718,
+            0.715,
+            0.714,
+            0.714
+          ],
+          "generator_on_time": false,
+          "meets_target": false
+        },
+        {
+          "rate": 400000,
+          "gen_threads": 4,
+          "connections": 64,
+          "scheduled": 4000000,
+          "answered": 4000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": null,
+          "p99_ns": null,
+          "p99_status": "client_late",
+          "p999_ns": null,
+          "max_ns": 2793777,
+          "lag_p99_ns": 118300,
+          "lag_max_ns": 1067437,
+          "server_busy": [
+            0.855,
+            0.854,
+            0.848,
+            0.844
+          ],
+          "generator_on_time": true,
+          "meets_target": false
+        },
+        {
+          "rate": 400000,
+          "gen_threads": 6,
+          "connections": 64,
+          "scheduled": 4000000,
+          "answered": 4000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 40703,
+          "p99_ns": 73215,
+          "p99_status": "ok",
+          "p999_ns": 643071,
+          "max_ns": 2479850,
+          "lag_p99_ns": 5500,
+          "lag_max_ns": 507104,
+          "server_busy": [
+            0.908,
+            0.907,
+            0.906,
+            0.904
+          ],
+          "generator_on_time": true,
+          "meets_target": true
+        },
+        {
+          "rate": 600000,
+          "gen_threads": 4,
+          "connections": 64,
+          "scheduled": 6000000,
+          "answered": 6000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": null,
+          "p99_ns": null,
+          "p99_status": "client_late",
+          "p999_ns": null,
+          "max_ns": 5052594061,
+          "lag_p99_ns": 4933000000,
+          "lag_max_ns": 5052143952,
+          "server_busy": [
+            0.873,
+            0.873,
+            0.871,
+            0.853
+          ],
+          "generator_on_time": false,
+          "meets_target": false
+        },
+        {
+          "rate": 600000,
+          "gen_threads": 6,
+          "connections": 64,
+          "scheduled": 6000000,
+          "answered": 6000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 536575,
+          "p99_ns": null,
+          "p99_status": "client_late",
+          "p999_ns": null,
+          "max_ns": 71846466,
+          "lag_p99_ns": 63960000,
+          "lag_max_ns": 71233136,
+          "server_busy": [
+            0.981,
+            0.981,
+            0.979,
+            0.979
+          ],
+          "generator_on_time": false,
+          "meets_target": false
+        },
+        {
+          "rate": 800000,
+          "gen_threads": 6,
+          "connections": 64,
+          "scheduled": 8000000,
+          "answered": 8000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": null,
+          "p99_ns": null,
+          "p99_status": "client_late",
+          "p999_ns": null,
+          "max_ns": 3843689821,
+          "lag_p99_ns": 3758000000,
+          "lag_max_ns": 3843251863,
+          "server_busy": [
+            0.976,
+            0.974,
+            0.974,
+            0.97
+          ],
+          "generator_on_time": false,
+          "meets_target": false
+        },
+        {
+          "rate": 800000,
+          "gen_threads": 4,
+          "connections": 64,
+          "scheduled": 8000000,
+          "answered": 7999997,
+          "errors": 0,
+          "unanswered": 3,
+          "connections_lost": 0,
+          "p50_ns": null,
+          "p99_ns": null,
+          "p99_status": "client_late",
+          "p999_ns": null,
+          "max_ns": 10564734477,
+          "lag_p99_ns": 10469000000,
+          "lag_max_ns": 10564380613,
+          "server_busy": [
+            0.888,
+            0.886,
+            0.878,
+            0.862
+          ],
+          "generator_on_time": false,
+          "meets_target": false
+        }
+      ],
+      "generator_on_time_up_to": {
+        "2": 200000,
+        "4": 400000,
+        "6": 400000
+      },
+      "on_time_and_within_5ms_up_to": {
+        "2": 200000,
+        "4": 300000,
+        "6": 400000
+      },
+      "note": "on time = generator lateness p99 <= 500 \u00b5s (1/10 of the 5 ms target); judged by a person, together with server_busy"
+    },
+    "T5": {
+      "rate": 150000,
+      "rate_chosen_as": "50% of T4's highest rate with the generator on time and p99 within 5 ms",
+      "gen_threads": 4,
+      "runs": [
+        {
+          "run": 1,
+          "rate": 150000,
+          "connections": 64,
+          "gen_threads": 4,
+          "scheduled": 3000000,
+          "answered": 3000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 27263,
+          "p99_ns": 44287,
+          "p99_status": "ok",
+          "p999_ns": 98815,
+          "max_ns": 1724972,
+          "lag_p99_ns": 2300,
+          "lag_max_ns": 440365,
+          "server_busy": [
+            0.53,
+            0.53,
+            0.529,
+            0.524
+          ]
+        },
+        {
+          "run": 2,
+          "rate": 150000,
+          "connections": 128,
+          "gen_threads": 4,
+          "scheduled": 3000000,
+          "answered": 3000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 32127,
+          "p99_ns": 45311,
+          "p99_status": "ok",
+          "p999_ns": 230399,
+          "max_ns": 2548914,
+          "lag_p99_ns": 2300,
+          "lag_max_ns": 389111,
+          "server_busy": [
+            0.537,
+            0.537,
+            0.534,
+            0.531
+          ]
+        },
+        {
+          "run": 3,
+          "rate": 150000,
+          "connections": 64,
+          "gen_threads": 4,
+          "scheduled": 3000000,
+          "answered": 3000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 27391,
+          "p99_ns": 44799,
+          "p99_status": "ok",
+          "p999_ns": 158719,
+          "max_ns": 2390024,
+          "lag_p99_ns": 2400,
+          "lag_max_ns": 317640,
+          "server_busy": [
+            0.538,
+            0.533,
+            0.531,
+            0.53
+          ]
+        },
+        {
+          "run": 4,
+          "rate": 150000,
+          "connections": 128,
+          "gen_threads": 4,
+          "scheduled": 3000000,
+          "answered": 3000000,
+          "errors": 0,
+          "unanswered": 0,
+          "connections_lost": 0,
+          "p50_ns": 27519,
+          "p99_ns": 44799,
+          "p99_status": "ok",
+          "p999_ns": 120831,
+          "max_ns": 1875087,
+          "lag_p99_ns": 2200,
+          "lag_max_ns": 360309,
+          "server_busy": [
+            0.537,
+            0.535,
+            0.534,
+            0.533
+          ]
+        }
+      ],
+      "note": "compare each count's p99 with T2's run-to-run spread"
+    },
+    "T3": {
+      "rate": 210000,
+      "rate_chosen_as": "70% of T4's highest rate with the generator on time and p99 within 5 ms",
+      "gen_threads": 4,
+      "runs": [
+        {
+          "run": 1,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.251,
+          "fast_core_mhz": 1988,
+          "p99_ns": 51199
+        },
+        {
+          "run": 2,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.242,
+          "fast_core_mhz": 1988,
+          "p99_ns": 50943
+        },
+        {
+          "run": 3,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.281,
+          "fast_core_mhz": 1975,
+          "p99_ns": 50943
+        },
+        {
+          "run": 4,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.3,
+          "fast_core_mhz": 1964,
+          "p99_ns": 50943
+        },
+        {
+          "run": 5,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.261,
+          "fast_core_mhz": 1978,
+          "p99_ns": 50943
+        },
+        {
+          "run": 6,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.344,
+          "fast_core_mhz": 1965,
+          "p99_ns": 51199
+        },
+        {
+          "run": 7,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.279,
+          "fast_core_mhz": 1974,
+          "p99_ns": 50943
+        },
+        {
+          "run": 8,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.332,
+          "fast_core_mhz": 1958,
+          "p99_ns": 50943
+        },
+        {
+          "run": 9,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.324,
+          "fast_core_mhz": 1971,
+          "p99_ns": 51199
+        },
+        {
+          "run": 10,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.333,
+          "fast_core_mhz": 1960,
+          "p99_ns": 50943
+        },
+        {
+          "run": 11,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.328,
+          "fast_core_mhz": 1956,
+          "p99_ns": 51199
+        },
+        {
+          "run": 12,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.291,
+          "fast_core_mhz": 1960,
+          "p99_ns": 50943
+        },
+        {
+          "run": 13,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.334,
+          "fast_core_mhz": 1929,
+          "p99_ns": 52223
+        },
+        {
+          "run": 14,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.362,
+          "fast_core_mhz": 1938,
+          "p99_ns": 52735
+        },
+        {
+          "run": 15,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.368,
+          "fast_core_mhz": 1935,
+          "p99_ns": 52223
+        },
+        {
+          "run": 16,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.398,
+          "fast_core_mhz": 1928,
+          "p99_ns": 51455
+        },
+        {
+          "run": 17,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.371,
+          "fast_core_mhz": 1935,
+          "p99_ns": 51455
+        },
+        {
+          "run": 18,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.459,
+          "fast_core_mhz": 1972,
+          "p99_ns": 51199
+        },
+        {
+          "run": 19,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.372,
+          "fast_core_mhz": 1942,
+          "p99_ns": 50943
+        },
+        {
+          "run": 20,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.398,
+          "fast_core_mhz": 1937,
+          "p99_ns": 51711
+        },
+        {
+          "run": 21,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.423,
+          "fast_core_mhz": 1942,
+          "p99_ns": 51711
+        },
+        {
+          "run": 22,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.434,
+          "fast_core_mhz": 1924,
+          "p99_ns": 52223
+        },
+        {
+          "run": 23,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.434,
+          "fast_core_mhz": 1921,
+          "p99_ns": 51455
+        },
+        {
+          "run": 24,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.511,
+          "fast_core_mhz": 1907,
+          "p99_ns": 52991
+        },
+        {
+          "run": 25,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.404,
+          "fast_core_mhz": 1923,
+          "p99_ns": 51199
+        },
+        {
+          "run": 26,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.416,
+          "fast_core_mhz": 1932,
+          "p99_ns": 51711
+        },
+        {
+          "run": 27,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.389,
+          "fast_core_mhz": 1946,
+          "p99_ns": 51199
+        },
+        {
+          "run": 28,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.405,
+          "fast_core_mhz": 1917,
+          "p99_ns": 52223
+        },
+        {
+          "run": 29,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.441,
+          "fast_core_mhz": 1938,
+          "p99_ns": 51199
+        },
+        {
+          "run": 30,
+          "seconds": 57.1,
+          "answered": 11550000,
+          "unanswered": 0,
+          "server_cpu_us_per_request": 12.425,
+          "fast_core_mhz": 1924,
+          "p99_ns": 51455
+        }
+      ],
+      "checks": [
+        {
+          "check": "CPU per request, mean of last 5 runs vs first 5",
+          "measured": "+1.2%",
+          "limit": "within \u00b15%",
+          "pass": true
+        }
+      ]
+    }
+  }
+}

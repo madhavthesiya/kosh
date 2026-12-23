@@ -1,0 +1,22 @@
+taskset -c 9 /home/ubuntu/kosh/build/kosh-loadgen --port 49331 --rate 1000 --connections 8 --threads 1 --duration 600 --warmup 2 --drain 10 --json /home/ubuntu/m0/raw/t1_noise/loadgen.json
+
+kosh-loadgen  127.0.0.1:49331  target 1000 req/s, 8 connections, 1 thread(s), 600 s measured after 2 s warm-up, 10% SET
+requests: 600000 scheduled, 600000 answered, 0 error replies, 0 unanswered, 0 connections lost
+
+latency from the intended send time (what a client waited):
+  p50     13.0 us     95% CI [13.0 us, 13.0 us]  in 600 of 600 s
+  p90     15.8 us     95% CI [15.8 us, 15.8 us]  in 600 of 600 s
+  p99     20.7 us     95% CI [20.6 us, 20.9 us]  in 596 of 600 s
+  p99.9   34.8 us     95% CI [34.3 us, 35.1 us]  in 264 of 600 s
+  p99.99  634.9 us    95% CI [622.6 us, 798.7 us]  in 22 of 600 s
+  max     3.79 ms
+
+latency from the moment the kernel took the request (what a send-timed tool reports):
+  p50     8.9 us
+  p90     11.3 us
+  p99     15.4 us
+  p99.9   25.2 us
+  p99.99  630.8 us
+  max     3.78 ms
+
+generator's own lateness: p50 69 ns, p99 177 ns, max 5.3 us
