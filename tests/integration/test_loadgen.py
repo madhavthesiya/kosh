@@ -500,6 +500,27 @@ class FailureTest(unittest.TestCase):
         self.assertEqual(status, 0, out)
         self.assertLess(percentile(data["actual"], "p50")["value_ns"] / 1e9, 0.2, out)
 
+    def test_prefill_only_writes_the_keys_and_stops(self):
+        server = ServerProcess("--appendonly", "no")
+        try:
+            before = time.monotonic()
+            status, data, out = run_loadgen(server.port, "--rate", 100, "--duration", 30, "--prefill-only")
+            self.assertEqual((status, data, out), (0, None, ""))
+            self.assertLess(time.monotonic() - before, 10, "nothing was measured")
+            with test_server.Client(server.port) as client:
+                self.assertEqual(client.call("DBSIZE"), 1000)
+            before = time.monotonic_ns()
+            status, data, out = run_loadgen(server.port, "--rate", 500, "--duration", 1, "--warmup", 1, "--no-prefill")
+            self.assertEqual(status, 0, out)
+            self.assertEqual(data["outcomes"]["wrong"], 0, "every key was there")
+            # The start is on the clock Python's monotonic_ns reads: after the
+            # warm-up, and almost a second before the end. The last request is
+            # due 2 ms before the second is over, and the run ends with its reply.
+            self.assertGreater(data["measured_from_ns"], before + 10**9)
+            self.assertLess(data["measured_from_ns"], time.monotonic_ns() - 9 * 10**8)
+        finally:
+            server.stop()
+
     def test_bad_arguments(self):
         for args in (["--rate", "0"], ["--rate", "-5"], ["--rate", "100", "--connections", "1", "--threads", "2"],
                      ["--rate", "100", "--set-ratio", "2"], ["--nonsense", "1"],
@@ -511,7 +532,8 @@ class FailureTest(unittest.TestCase):
                      ["--class", "a:rate=1,tag=x", "--class", "a:rate=1"], ["--class", "a:rate=1,colour=red"],
                      ["--rate", "100", "--deadline-us", "0"], ["--rate", "100", "--deadline-us", "-5"],
                      ["--rate", "100", "--ports", "1,2,3", "--connections", "2"],
-                     ["--rate", "100", "--ports", "1,2", "--keyspace", "1"]):
+                     ["--rate", "100", "--ports", "1,2", "--keyspace", "1"],
+                     ["--rate", "100", "--no-prefill", "--prefill-only"]):
             done = subprocess.run([LOADGEN, *args], capture_output=True, text=True, timeout=10)
             self.assertEqual(done.returncode, 1, args)
 

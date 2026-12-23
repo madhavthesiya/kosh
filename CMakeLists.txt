@@ -224,6 +224,11 @@ if(Python3_FOUND)
         add_test(NAME loadgen_integration_tests
                  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/test_loadgen.py
                          $<TARGET_FILE:kosh-loadgen> $<TARGET_FILE:kosh-server>)
+        # The runner of measurements; with Redis too, where it is installed
+        find_program(REDIS_SERVER redis-server)
+        add_test(NAME loadlab_runner_tests
+                 COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/bench/loadlab/tests/test_run.py
+                         ${CMAKE_BINARY_DIR} $<$<BOOL:${REDIS_SERVER}>:${REDIS_SERVER}>)
     endif()
     # redis-py and node-redis against the server. Each is skipped, saying so,
     # if it isn't installed; KOSH_REQUIRE_CLIENTS=1 makes that a failure (CI).

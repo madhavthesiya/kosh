@@ -169,6 +169,7 @@ kosh/
 │                             #   memory (and against Redis), allocations per request, insert and
 │                             #   lookup latency, eviction miss ratios, layout bias, idle clients,
 │                             #   password check timing, hash flooding
+│   ├── loadlab/              # Runs load scenarios against Kosh and Redis and keeps the evidence
 │   └── results/              # Measured results, one directory per version
 ├── stress-test-results/      # Earlier Windows benchmark screenshots (superseded)
 └── tests/
@@ -180,7 +181,7 @@ kosh/
     │   ├── test_server.py         # Integration tests against the real server binary
     │   ├── test_clients.py        # redis-py and node-redis against it
     │   └── node_redis_check.cjs   # The node-redis half, run by test_clients.py
-    ├── mutation/                  # Plants bugs in kosh-loadgen and INFO threads and checks that the tests catch them
+    ├── mutation/                  # Plants bugs (kosh-loadgen, INFO threads, the LoadLab runner) and checks that the tests catch them
     ├── fuzz/                      # Fuzz target for the parser and commands, its driver, seed corpus
     ├── compat/
     │   └── compare_with_redis.py  # The same commands to Redis and Kosh, replies compared

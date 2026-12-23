@@ -74,6 +74,7 @@ struct Config {
     uint64_t seed = 1;
     uint64_t deadlineUs = 0;            // 0: none, so no reply is late
     bool prefill = true;
+    bool prefillOnly = false;
     std::string jsonPath;
 };
 
@@ -562,6 +563,8 @@ void usage() {
         "                   counts as late and not as good (default: no deadline)\n"
         "  --no-prefill     don't write every key before starting; a GET that finds\n"
         "                   nothing counts as wrong\n"
+        "  --prefill-only   write every key and stop, so that a later run with\n"
+        "                   --no-prefill can be measured without the writes\n"
         "  --json PATH      also write the results as JSON\n"
         "\n"
         "Traffic, for the whole run or (in brackets) for one --class, where the\n"
@@ -666,6 +669,7 @@ bool parseClass(const std::string& text, const ClassConfig& defaults, ClassConfi
 
 // Why these options can't be run together, or an empty string
 std::string problemWith(const Config& config) {
+    if(config.prefillOnly && !config.prefill) return "--prefill-only and --no-prefill leave nothing to do";
     if(config.duration < 1 || config.duration > 86400 || config.warmup > 86400 || config.drain > 86400) return "a bad duration";
     const uint64_t instances = config.ports.size();
     for(size_t i = 0; i < config.classes.size(); i++) {
@@ -701,6 +705,7 @@ bool parseArgs(int argc, char** argv, Config& config) {
     for(int i = 1; i < argc; i++) {
         const std::string name = argv[i];
         if(name == "--no-prefill") { config.prefill = false; continue; }
+        if(name == "--prefill-only") { config.prefillOnly = true; continue; }
         if(i + 1 >= argc) return false;
         const char* value = argv[++i];
         bool ok = true;
@@ -919,6 +924,7 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "kosh-loadgen: prefill failed at %s:%s\n", config.host.c_str(), config.port.c_str());
         return 2;
     }
+    if(config.prefillOnly) return 0;
 
     std::vector<ClassPlan> plans;
     for(size_t i = 0; i < config.classes.size(); i++) {
@@ -990,6 +996,9 @@ int main(int argc, char** argv) {
                         "\"deadline_us\":", ull(totalRate), ull(config.duration), ull(config.warmup), ull(config.seed));
         if(config.deadlineUs > 0) std::fprintf(f, "%llu,", ull(config.deadlineUs));
         else std::fputs("null,", f);
+        // On the machine's monotonic clock, so that samples of the server taken
+        // by another program (/proc) can be matched to the measured seconds
+        std::fprintf(f, "\"measured_from_ns\":%llu,", ull(startNs + config.warmup * kNsPerSec));
         writeResultJson(f, all);
         std::fputs(",\"classes\":[", f);
         for(size_t k = 0; k < plans.size(); k++) {
