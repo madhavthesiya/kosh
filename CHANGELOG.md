@@ -44,9 +44,15 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
 - `bench/loadlab/search.py` finds those two rates by itself: it closes in on them
   round by round, then repeats both. `bench/loadlab/calibrate.py` first checks
   that the machine is steady enough and how many server threads the generator can
-  load, with pass marks fixed beforehand. It also fixes the CPU clock to one the
-  machine can hold, as a laptop's first seconds are more than twice as fast. If a check fails, it measures no
-  capacity.
+  load, with pass marks fixed beforehand. It also fixes the CPU clock to one that
+  server and generator can hold, as a laptop's first seconds are more than twice
+  as fast, and names every run whose CPUs ran at another speed. If a check fails,
+  it measures no capacity.
+- The first capacity results on native Linux
+  (`bench/results/loadlab-capacity/README.md`): 99% of requests within 5 ms at
+  894,000 req/s for Kosh on one CPU and 808,000 for Redis 8.10.3. A second thread
+  gave Kosh nothing at this target, while two Redis processes or `io-threads 2`
+  handled at least 1.2 million.
 - `kosh-loadgen --prefill-only` writes the keys and stops, and its JSON says when
   the measured part began (`measured_from_ns`).
 - On Linux the event loops' threads are named `kosh-loop-1` and up, for `top -H`

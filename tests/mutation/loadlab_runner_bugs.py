@@ -55,6 +55,8 @@ BUGS = [
      "PlanTest.test_each_repeat_runs_everything_once_in_an_order_the_seed_decides"),
     ("the seed isn't used", "manifest.py", 'random.Random(scenario["seed"] if scenario["order_seed"] is None else scenario["order_seed"])', "random.Random()",
      "PlanTest.test_each_repeat_runs_everything_once_in_an_order_the_seed_decides"),
+    ("looking for changes locks the repository", "environment.py", '"--no-optional-locks", ', "",
+     "EvidenceTest.test_looking_for_changes_takes_no_lock"),
 ]
 
 

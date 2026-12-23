@@ -243,7 +243,8 @@ def _first_line(argv):
 
 def _git(path, *argv):
     try:
-        return subprocess.run(["git", "-C", str(path), *argv], capture_output=True,
+        # Without optional locks: a killed "git status" would leave .git/index.lock behind
+        return subprocess.run(["git", "--no-optional-locks", "-C", str(path), *argv], capture_output=True,
                               text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return None

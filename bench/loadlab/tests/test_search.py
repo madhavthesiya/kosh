@@ -126,24 +126,46 @@ class CalibrationTest(unittest.TestCase):
         self.assertEqual(calibrate.layout(about), ([0, 1, 3, 6], [9, 10, 11, 12, 13, 14, 15]))
         self.assertIsNone(calibrate.layout({**about, "fast_cores": None}))
 
-    def result(self, clocks, before=(), after=()):
-        """A run of len(clocks) seconds with these clocks per CPU"""
-        rows = [*before, *clocks, *after]
-        return {"loadgen": {"measured_from_ns": len(before) * 10**9, "duration_s": len(clocks)},
+    def result(self, seconds, before=(), after=(), spinning=2):
+        """A run of len(seconds) seconds with these clocks per CPU"""
+        rows = [*before, *seconds, *after]
+        return {"loadgen": {"measured_from_ns": len(before) * 10**9, "duration_s": len(seconds), "classes": [{"threads": spinning}]},
                 "cpu_samples": [{"t_ns": i * 10**9, "mhz_by_cpu": {str(c): mhz for c, mhz in enumerate(row)}} for i, row in enumerate(rows)]}
 
-    def test_a_clock_that_falls_is_seen(self):
+    def test_a_clock_that_differs_is_seen(self):
         steady, dip, idle = [1800, 1800], [400, 400], [1800, 400]
         rest = {"before": [dip], "after": [dip, dip]}       # outside the measured seconds
-        lowest = calibrate.lowest_clock
-        self.assertEqual(lowest(self.result([steady] * 5, **rest), [0, 1], True), 1800)
-        self.assertEqual(lowest(self.result([steady, dip, steady], **rest), [0, 1], False), 400)
-        self.assertEqual(lowest(self.result([steady, idle, steady], **rest), [0, 1], True), 400)
-        self.assertEqual(lowest(self.result([steady, idle, steady], **rest), [0, 1], False), 1800, "one CPU at rest is no fall")
+        self.assertEqual(calibrate.clocks(self.result([steady] * 3, **rest), [0, 1], 2), [1800] * 3)
+        self.assertEqual(calibrate.clocks(self.result([steady, dip, steady]), [0, 1], 1), [1800, 400, 1800])
+        self.assertEqual(calibrate.clocks(self.result([steady, idle]), [0, 1], 2), [1800, 400])
+        self.assertEqual(calibrate.clocks(self.result([steady, idle]), [0, 1], 1), [1800, 1800], "one CPU at rest is no fall")
         with self.assertRaises(RuntimeError):
-            lowest(self.result([[], []]), [0, 1], True)
-        self.assertTrue(calibrate.is_held(1710, 1800))
-        self.assertFalse(calibrate.is_held(1700, 1800))
+            calibrate.clocks(self.result([[], []]), [0, 1], 2)
+        self.assertIsNone(calibrate.differs("server", [1800, 1710, 1890], 1800))
+        self.assertIn("fell to 1700", calibrate.differs("server", [1800, 1700, 1800], 1800))
+        self.assertIsNone(calibrate.differs("generator", [1800, 1600, 1800], 1800), "one slow second of the generator")
+        self.assertIn("fell to 1700", calibrate.differs("generator", [1800, 1500, 1800], 1800))
+        for part in ("server", "generator"):
+            self.assertIn("ran at 2000", calibrate.differs(part, [2000, 2000], 1800))
+
+    def test_every_run_is_compared_with_the_reference_clock(self):
+        """The generator too: in the second sitting only its cores were throttled at first"""
+        with tempfile.TemporaryDirectory() as out:
+            c = calibrate.Calibration(argparse.Namespace(out=out, quick=False, threads=None, clock=None), [0, 1], [2, 3, 4])
+            c.summary["clock_reference"] = {"server": 1800, "generator": 1600}
+            good = [1800, 1800, 1600, 1600, 400]        # one generator CPU more than it has threads
+            for name, seconds in (("fine", [good] * 2), ("slow-generator", [good, [1800, 1800, 1600, 900, 900]]),
+                                  ("fast-server", [[2000, 2000, 1600, 1600, 400]] * 2)):
+                run_dir = pathlib.Path(out) / "bundle" / "runs" / name
+                run_dir.mkdir(parents=True)
+                (run_dir / "result.json").write_text(calibrate.json.dumps({**self.result(seconds), "id": name, "engine": "e"}))
+            (pathlib.Path(out) / "bundle" / "manifest.json").write_text(
+                calibrate.json.dumps({"scenario": {"engines": [{"name": "e", "server_cpus": "0-1"}]}}))
+            with contextlib.redirect_stdout(io.StringIO()):
+                wrong = c.check_clock("now", ["bundle"])
+            self.assertEqual(wrong, ["bundle/fast-server: the server ran at 2000 MHz", "bundle/slow-generator: the generator fell to 1250 MHz"])
+            self.assertEqual(c.summary["checks"][0]["measured"], "the same in 1 of 3 runs")
+            self.assertFalse(c.summary["checks"][0]["passed"])
 
     def test_the_clock_is_one_step_below_the_highest_that_held(self):
         self.assertEqual(calibrate.choose_clock([(2000, True)]), 1800)
@@ -200,7 +222,7 @@ class CalibrationTest(unittest.TestCase):
 
     def test_the_clock_stage(self):
         """Machines that hold up to a certain clock, and one whose clock can't be set"""
-        def stage(holds, can_set=True):
+        def stage(holds, can_set=True, generator_holds=5000):
             with tempfile.TemporaryDirectory() as out:
                 c = calibrate.Calibration(argparse.Namespace(out=out, quick=False, threads=None, clock=None), [0, 1, 2, 3], list(range(9, 16)))
                 now, bundles = [], []
@@ -210,18 +232,22 @@ class CalibrationTest(unittest.TestCase):
                         raise RuntimeError("no")
                     now.append(mhz)
                 c.bundle = lambda scenario, name: bundles.append((name, scenario["duration_s"])) or [{"id": name}]
-                c.result = lambda name, _: self.result([[now[-1] if now[-1] <= holds else 600] * 4] * 3, after=[[400] * 4] * 2)
+                c.result = lambda name, _: self.result(
+                    [[now[-1] if now[-1] <= holds else 600] * 4 + [0] * 5 + [now[-1] if now[-1] <= generator_holds else 600] * 7] * 3, spinning=6)
                 original, calibrate.fix_clock = calibrate.fix_clock, fix
                 try:
                     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                         code = c.run(["clock"])
                 finally:
                     calibrate.fix_clock = original
-                return c.summary["clock_mhz"], code, now, bundles
+                return c.summary["clock_mhz"], code, now, bundles, c.summary["clock_reference"]
         self.assertEqual(stage(5000)[:3], (1800, 0, [2000, 1800, None]))
         self.assertEqual(stage(1650)[:3], (1400, 0, [2000, 1800, 1600, 1400, None]))
+        self.assertEqual(stage(5000, generator_holds=1650)[0], 1400, "the generator must hold it too")
+        self.assertEqual(stage(5000)[3:], ([("clock-2000", 120), ("clock-reference", 120)], {"server": 1800, "generator": 1800}))
         self.assertEqual(stage(700)[:2], (None, 0))
-        self.assertEqual(stage(5000, can_set=False), (None, 1, [None, None], [("clock-hot", 120)]), "hot instead of fixed")
+        self.assertIsNone(stage(700)[4])
+        self.assertEqual(stage(5000, can_set=False), (None, 1, [None, None], [("clock-hot", 120)], None), "hot instead of fixed")
 
     def test_repeats_must_be_stated_and_close(self):
         self.assertTrue(calibrate.repeat_check([50_000, 52_000, 55_000])[0])

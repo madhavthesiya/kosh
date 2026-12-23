@@ -24,6 +24,12 @@ def output(*argv):
         return None
 
 
+def uncommitted_changes(repo=REPO_ROOT):
+    # Without optional locks: a sitting stopped during a plain "git status" leaves
+    # .git/index.lock behind, and every later commit is refused
+    return bool(output("git", "--no-optional-locks", "-C", str(repo), "status", "--porcelain", "--untracked-files=no"))
+
+
 def sha256(path):
     digest = hashlib.sha256()
     with open(path, "rb") as f:
@@ -67,8 +73,7 @@ def describe(binaries, build_dir, used_cpus):
         "load_average": read("/proc/loadavg"),
         "clock_ticks_per_second": CLK_TCK,
         "git_commit": output("git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"),
-        "uncommitted_changes": bool(output("git", "-C", str(REPO_ROOT), "status", "--porcelain",
-                                           "--untracked-files=no")),
+        "uncommitted_changes": uncommitted_changes(),
         "compiler": (output(cache.get("CMAKE_CXX_COMPILER", "c++"), "--version") or "").split("\n")[0],
         "build_type": build_type,
         "build_flags": " ".join(filter(None, (cache.get("CMAKE_CXX_FLAGS"),
