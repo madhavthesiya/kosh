@@ -4,6 +4,7 @@
 
 #include "../bench/LoadgenWorkload.h"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <string>
@@ -270,6 +271,46 @@ void testSkewReachesTheRightServer() {
     check(hottest(0) != hottest(1), "another key is hottest after the shift");
 }
 
+// Every thread has to carry its part of the traffic, however uneven the servers are
+void testThreadsShareEveryServer() {
+    struct Case { uint64_t connections, threads, instances; };
+    for(const Case& k : {Case{64, 6, 2}, Case{64, 4, 2}, Case{64, 6, 1}, Case{60, 6, 3}, Case{10, 4, 4}, Case{7, 7, 2}, Case{64, 3, 2}}) {
+        const auto dealt = dealConnections(k.connections, k.threads, k.instances);
+        const std::string what = std::to_string(k.connections) + " connections, " + std::to_string(k.threads) +
+                                 " threads, " + std::to_string(k.instances) + " servers";
+        std::vector<int> seen(k.connections, 0);
+        bool even = dealt.size() == k.threads, plain = true;
+        for(uint64_t t = 0; t < dealt.size(); t++) {
+            std::vector<uint64_t> of(k.instances, 0);
+            for(size_t n = 0; n < dealt[t].size(); n++) {
+                const uint64_t i = dealt[t][n];
+                seen[i]++;
+                of[i % k.instances]++;
+                plain = plain && i == t + n * k.threads;
+            }
+            // Within one of the average, over all and from each server
+            even = even && dealt[t].size() >= k.connections / k.threads && dealt[t].size() <= (k.connections + k.threads - 1) / k.threads;
+            for(uint64_t s = 0; s < k.instances; s++) {
+                const uint64_t mine = (k.connections + k.instances - 1 - s) / k.instances;
+                even = even && of[s] >= mine / k.threads && of[s] <= (mine + k.threads - 1) / k.threads;
+            }
+        }
+        check(even, "every thread has an even part of every server: " + what);
+        check(std::all_of(seen.begin(), seen.end(), [](int n) { return n == 1; }), "each connection has one thread: " + what);
+        if(k.instances == 1) check(plain, "one server's connections are dealt as before");
+    }
+
+    // The run that showed it: Zipf 1.5 puts 68% of the requests on one of two servers
+    const double share[] = {0.679, 0.321};
+    double busiest = 0.0;
+    for(const auto& connections : dealConnections(64, 6, 2)) {
+        double load = 0.0;
+        for(uint64_t i : connections) load += share[i % 2] / 32;
+        busiest = std::max(busiest, load);
+    }
+    check(busiest < 1.1 / 6, "no thread carries much more than a sixth: " + std::to_string(busiest));
+}
+
 void testStreamsRepeat() {
     const ClassPlan plan(zipfClass(0.99, 1000), 0, 5, 1, 0), again(zipfClass(0.99, 1000), 0, 5, 1, 0);
     const ClassPlan otherSeed(zipfClass(0.99, 1000), 0, 6, 1, 0), otherClass(zipfClass(0.99, 1000), 1, 5, 1, 0);
@@ -327,6 +368,7 @@ int main() {
     testZipf();
     testUniformKeys();
     testSkewReachesTheRightServer();
+    testThreadsShareEveryServer();
     testStreamsRepeat();
     testSetRatio();
     std::cout << (failures == 0 ? "ALL PASSED\n" : "SOME FAILED\n");
