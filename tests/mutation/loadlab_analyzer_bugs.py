@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plants bugs in the LoadLab analysis, search, calibration and hot-key study,
+"""Plants bugs in the LoadLab analysis, search, calibration and studies,
 and checks that their tests notice.
 
 Each bug goes into a copy of bench/, never into the working tree. The
@@ -102,6 +102,19 @@ BUGS = [
     ("the second sitting measures the first one's targets", "skew.py", "    FIRST_RATES = OWNERS_FIRST_RATES\n", ""),
     ("the shift runs at the limit itself", "skew.py", "SHIFT_LOAD = 0.8", "SHIFT_LOAD = 1.0"),
     ("both targets are judged by 5 ms", "skew.py", "deadline_us=target, **LEVELS[level])\n                searches", "**LEVELS[level])\n                searches"),
+    ("a request at the limit's bucket counts as within it", "large.py", 'h["sub_bits"]) <= limit_us * 1000)', 'h["sub_bits"]) <= limit_us * 1010)'),
+    ("late replies aren't in the throughput", "large.py", '(measured["outcomes"]["good"] + measured["outcomes"]["late"])', 'measured["outcomes"]["good"]'),
+    ("CPU time of the drain counts", "large.py", 'if start <= s["t_ns"] <= end]', 'if start <= s["t_ns"]]'),
+    ("keys on the wrong thread go unnoticed", "large.py", 'stage["misplaced"].append(f"{name}/{r[\'id\']}")', "pass"),
+    ("a full thread's cost is stated", "large.py", ' and loaded["busiest_thread"] < analyze.BUSY:', ":"),
+    ("a hurt total still counts as hidden", "large.py", ' and s["answered_of_offered"] >= 0.99 for', " for"),
+    ("a refused p99 counts as no", "large.py", '"no" if len(known) == len(hidden) else "undecided"', '"no"'),
+    ("the first step is found by its first digit", "large.py", "min(steps(case), key=int)", "min(steps(case))"),
+    ("small requests are at their limit", "large.py", "LOAD_FACTOR = 0.5", "LOAD_FACTOR = 1.0"),
+    ("the large requests are judged too", "large.py", '"set_ratio": 0, "judged": False}', '"set_ratio": 0}'),
+    ("every round has the cases in the same order", "large.py", "            order.shuffle(names)\n", ""),
+    ("every round has the steps in the same order", "large.py", '"order_seed": calibrate.SEED + number}', '"order_seed": calibrate.SEED}'),
+    ("both cases have their large keys on one thread", "large.py", '("kosh-2-other", "kosh-2", "other")', '("kosh-2-other", "kosh-2", "same")'),
 ]
 
 
@@ -113,7 +126,7 @@ def tests_pass(bench):
                                   capture_output=True, timeout=60).returncode == 0
         except subprocess.TimeoutExpired:
             return False
-    return passes("test_analyze.py") and passes("test_search.py") and passes("test_skew.py")
+    return passes("test_analyze.py") and passes("test_search.py") and passes("test_skew.py") and passes("test_large.py")
 
 
 def main():

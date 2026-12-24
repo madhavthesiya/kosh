@@ -235,6 +235,8 @@ if(Python3_FOUND)
                  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/bench/loadlab/tests/test_search.py)
         add_test(NAME loadlab_skew_tests
                  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/bench/loadlab/tests/test_skew.py)
+        add_test(NAME loadlab_large_tests
+                 COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/bench/loadlab/tests/test_large.py)
     endif()
     # redis-py and node-redis against the server. Each is skipped, saying so,
     # if it isn't installed; KOSH_REQUIRE_CLIENTS=1 makes that a failure (CI).

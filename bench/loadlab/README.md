@@ -9,7 +9,8 @@ How much traffic can a server take while 99% of requests still finish within a d
 | `search.py` | Finds the capacity by itself: runs, analyses, and chooses the next rates |
 | `calibrate.py` | Before a study: is this machine steady today, and how many server threads can the generator load? |
 | `skew.py` | A study: what do hot keys do to the capacity? It has its hypotheses at the top, from before its first run |
-| `sitting.sh` | Runs one of the last two on an Ubuntu live USB, from an empty system to one file with the results |
+| `large.py` | A study: what do a few large values do to the small requests next to them? Its hypotheses are at the top too |
+| `sitting.sh` | Runs a study on an Ubuntu live USB, from an empty system to one file with the results |
 
 ## Run a scenario
 
