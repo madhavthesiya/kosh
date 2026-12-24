@@ -63,6 +63,9 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
 
 ### Changed
 
+- `kosh-loadgen --ports`: every thread now serves connections of every server.
+  With 2 servers and 6 threads each thread had connections of only one, so with
+  Zipf keys half of the threads carried most of the traffic and were late first.
 - `kosh-loadgen` picks each request's key from the seed and the request's
   position, not from a generator drawn from as requests are sent. The same
   seed now gives the same requests even when a socket fills up, but not the

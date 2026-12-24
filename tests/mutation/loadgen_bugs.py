@@ -56,6 +56,7 @@ BUGS = [
      "return keys_.shareOf(instance, phaseOf(from * 0))", WORKLOAD_UNIT),
     ("the hot set moves without the warm-up", WORKLOAD, "due >= warmupNs_ + config_.shiftAt * 1000000000u ?",
      "due >= config_.shiftAt * 500000000u ?", WORKLOAD_UNIT),
+    ("a thread serves only one of two servers", WORKLOAD, "dealt[turn++ % threads].push_back(i)", "dealt[i % threads].push_back(i)", WORKLOAD_UNIT),
     ("the steps ignore the warm-up", WORKLOAD, "times.push_back(warmupNs_ + step.first * 1000000000u)",
      "times.push_back(step.first * 1000000000u)", WORKLOAD_UNIT),
     ("the classes share one result", TOOL, "results[classOf[t]].add(", "results[0].add(",

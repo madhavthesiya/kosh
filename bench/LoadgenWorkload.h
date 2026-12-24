@@ -8,6 +8,7 @@
 // Schedule       the next one due among a thread's connections
 // KeyChooser     which key: uniform or Zipf, over one or several servers
 // ClassPlan      one traffic class: ties the above together
+// dealConnections  which of a class's threads serves which connection
 
 #pragma once
 
@@ -361,6 +362,20 @@ private:
     uint64_t warmupNs_;
     KeyChooser keys_;
 };
+
+// Which connections each thread serves. A server's connections go to the threads
+// in turn, then the next server's, so every thread has an even part of every
+// server. Dealt by number alone, 2 servers and 6 threads give each thread
+// connections of one server only. With hot keys, half of the threads then carry
+// most of the traffic and are late long before the others.
+inline std::vector<std::vector<uint64_t>> dealConnections(uint64_t connections, uint64_t threads, uint64_t instances) {
+    std::vector<std::vector<uint64_t>> dealt(threads);
+    uint64_t turn = 0;
+    for(uint64_t instance = 0; instance < instances; instance++) {
+        for(uint64_t i = instance; i < connections; i += instances) dealt[turn++ % threads].push_back(i);
+    }
+    return dealt;
+}
 
 // One connection's requests in order: the same ones every time it is walked.
 class RequestStream {

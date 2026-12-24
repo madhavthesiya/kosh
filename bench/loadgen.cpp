@@ -196,8 +196,8 @@ private:
 };
 
 // One thread's connections, all of one class, and its pass through their
-// schedule. Connections are dealt to the class's threads one by one, so each
-// thread gets an even part of the traffic.
+// schedule. dealConnections gives each of the class's threads an even part of
+// the traffic.
 class Worker {
 public:
     Worker(const Config& config, const ClassPlan& plan, std::vector<Conn>& conns, uint64_t startNs)
@@ -940,8 +940,13 @@ int main(int argc, char** argv) {
         const size_t firstThread = perThread.size();
         perThread.resize(firstThread + c.threads);
         classOf.resize(perThread.size(), k);
+        const auto dealt = dealConnections(c.connections, c.threads, config.ports.size());
+        std::vector<size_t> threadOf(c.connections);
+        for(size_t t = 0; t < dealt.size(); t++) {
+            for(uint64_t i : dealt[t]) threadOf[i] = firstThread + t;
+        }
         for(uint64_t i = 0; i < c.connections; i++) {
-            Conn& conn = perThread[firstThread + i % c.threads].emplace_back(plans[k], i);
+            Conn& conn = perThread[threadOf[i]].emplace_back(plans[k], i);
             conn.fd = connectTo(config, config.ports[plans[k].instanceOf(i)]);
             if(conn.fd < 0 || fcntl(conn.fd, F_SETFL, O_NONBLOCK) < 0) {
                 std::fprintf(stderr, "kosh-loadgen: can't connect to %s:%s\n", config.host.c_str(), config.port.c_str());
