@@ -25,10 +25,13 @@ from about 290,000 requests/s with 48 connections to 520,000 with 1,600.
 Part 2, latency: kosh-loadgen, open loop, at a common rate and at 50% and 90%
 of each server's own peak. It prints a percentile only if it can support it.
 
-Everything is pinned: the servers on CPUs 0 to C-1, the load generators on 8-17.
-Each server gets the same cores, keys, values and persistence setting.
+Everything is pinned: the servers on the last C of --server-cpus, the load
+generators on --client-cpus. Each server gets the same cores, keys, values and
+persistence setting. A cell in which redis-benchmark used nearly all the CPU time
+it could get measures the client, and is marked.
 
 Usage: shard_bench.py --out DIR [--rounds 3] [--trial]
+       shard_bench.py --out DIR --server-cpus 0,1,3,6 --client-cpus 9-15 --peak-only --longer 4
 Binaries are found under --builds and --tools; see the defaults.
 """
 import argparse
@@ -37,6 +40,7 @@ import io
 import json
 import os
 import pathlib
+import resource
 import signal
 import socket
 import statistics
@@ -44,8 +48,12 @@ import subprocess
 import tempfile
 import time
 
+from benchlib import cpu_list
+
 HOME = pathlib.Path.home()
+SERVER_CPUS = list(range(8))
 CLIENT_CPUS = "8-17"
+CLIENT_BUSY = 0.9       # of the CPU time its threads could get: then it, not the server, may be the limit
 KEYS = 100000
 VALUE_SIZE = 64
 BASE_PORT = 7500
@@ -59,21 +67,22 @@ WORKLOADS = [("GET", 1, 400, 300000, False), ("GET", 16, 1600, 3000000, False),
 
 
 class Paths:
-    def __init__(self, builds, tools):
+    def __init__(self, builds, tools, benchmark="/usr/bin/redis-benchmark", redis7="/usr/bin/redis-server", redis8=None, valkey=None):
+        self.data = tools       # the servers' directories, so that an AOF is on the same disk
         self.kosh = builds / "final/build/kosh-server"
         self.locked = builds / "locked/build/kosh-server"
         self.main = builds / "main/build/kosh-server"
         self.loadgen = builds / "final/build/kosh-loadgen"
         self.ring = builds / "final/build/ring_bench"
-        self.redis8 = tools / "redis-src/8.10.3/src/redis-server"
-        self.valkey = tools / "valkey-src/8.1.11/src/valkey-server"
-        self.redis7 = pathlib.Path("/usr/bin/redis-server")
-        self.benchmark = pathlib.Path("/usr/bin/redis-benchmark")
+        self.redis8 = pathlib.Path(redis8 or tools / "redis-src/8.10.3/src/redis-server")
+        self.valkey = pathlib.Path(valkey or tools / "valkey-src/8.1.11/src/valkey-server")
+        self.redis7 = pathlib.Path(redis7)
+        self.benchmark = pathlib.Path(benchmark)
 
 
 def configs():
     all_of_them = []
-    for cores in CORES:
+    for cores in [c for c in CORES if c <= len(SERVER_CPUS)]:
         all_of_them.append(("kosh", cores, 0))
         all_of_them.append(("locked", cores, 0))
         for name in ("redis8", "valkey"):
@@ -111,7 +120,8 @@ def wait_for(port, process):
 def server_commands(paths, config, aof, work):
     """Each process to start: (argv, cpu list, port)"""
     name, cores, io = config
-    cpus = f"0-{cores - 1}"
+    chosen = SERVER_CPUS[-cores:]       # Linux gives most of its own work to the first
+    cpus = ",".join(map(str, chosen))
     persistence = ["--appendonly", "yes" if aof else "no", "--appendfsync", "everysec"]
     if name in ("kosh", "locked", "kosh-main"):
         binary = {"kosh": paths.kosh, "locked": paths.locked, "kosh-main": paths.main}[name]
@@ -126,7 +136,7 @@ def server_commands(paths, config, aof, work):
             directory.mkdir()
             argv = [str(paths.redis8), "--port", str(BASE_PORT + i), "--bind", "127.0.0.1", "--save", "",
                     "--dir", str(directory), *persistence]
-            result.append((argv, str(i), BASE_PORT + i, directory))
+            result.append((argv, str(chosen[i]), BASE_PORT + i, directory))
         return result
     binary = {"redis8": paths.redis8, "valkey": paths.valkey, "redis7": paths.redis7}[name]
     argv = [str(binary), "--port", str(BASE_PORT), "--bind", "127.0.0.1", "--save", "", "--dir", str(work), *persistence]
@@ -137,7 +147,7 @@ def server_commands(paths, config, aof, work):
 
 class Servers:
     def __init__(self, paths, config, aof):
-        self.tmp = tempfile.TemporaryDirectory(dir=HOME / "mr-dev")
+        self.tmp = tempfile.TemporaryDirectory(dir=paths.data)
         work = pathlib.Path(self.tmp.name)
         self.processes, self.ports = [], []
         self.log = open(work / "servers.log", "w")
@@ -185,9 +195,14 @@ def requests_per_second(process):
     return float(rows[-1][1])
 
 
-def peak_cell(paths, config, workload, scale):
+def client_cpu_seconds():
+    used = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return used.ru_utime + used.ru_stime
+
+
+def peak_cell(paths, config, workload, scale, longer=1):
     op, pipeline, connections, requests, aof = workload
-    requests //= scale
+    requests = requests * longer // scale
     servers = Servers(paths, config, aof)
     try:
         count = len(servers.ports)
@@ -195,12 +210,17 @@ def peak_cell(paths, config, workload, scale):
         threads = max(1, 8 // count)
         for fill in [benchmark(paths, port, "SET", 16, max(1, 48 // count), 300000 // scale // count, keys, threads) for port in servers.ports]:
             requests_per_second(fill)
-        cpu_before = servers.cpu_seconds()
+        cpu_before, client_before, started = servers.cpu_seconds(), client_cpu_seconds(), time.monotonic()
         # The same connections and requests in all, whatever the number of instances
         runs = [benchmark(paths, port, op, pipeline, connections // count, requests // count, keys, threads) for port in servers.ports]
         ops = sum(requests_per_second(run) for run in runs)
+        seconds = time.monotonic() - started
         cpu = servers.cpu_seconds() - cpu_before
-        return {"ops": ops, "cpu_us_per_op": cpu * 1e6 / requests}
+        # Only the clients end in between, so the change is theirs
+        client = (client_cpu_seconds() - client_before) / seconds
+        could = min(threads * count, len(cpu_list(CLIENT_CPUS)))
+        return {"ops": ops, "cpu_us_per_op": cpu * 1e6 / requests, "server_cpus": cpu / seconds, "client_cpus": client,
+                "client_limited": client >= CLIENT_BUSY * could, "started_ns": int(started * 1e9), "seconds": seconds}
     finally:
         servers.stop()
 
@@ -220,14 +240,26 @@ def open_loop(paths, config, rate, seconds, out):
 
 
 def main():
+    global SERVER_CPUS, CLIENT_CPUS
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     parser.add_argument("--rounds", type=int, default=3)
     parser.add_argument("--builds", default=str(HOME / "mr-dev/quiet-builds"))
     parser.add_argument("--tools", default=str(HOME / "mr-dev"))
     parser.add_argument("--trial", action="store_true", help="one of everything, briefly, to check that it all runs")
+    parser.add_argument("--server-cpus", default="0-7", help="the servers get the last 1, 2, 4 and 8 of them")
+    parser.add_argument("--client-cpus", default=CLIENT_CPUS)
+    parser.add_argument("--redis-benchmark", default="/usr/bin/redis-benchmark")
+    parser.add_argument("--redis7", default="/usr/bin/redis-server")
+    parser.add_argument("--redis8", help="default: under --tools, like --valkey")
+    parser.add_argument("--valkey")
+    parser.add_argument("--longer", type=int, default=1, help="times the usual requests: redis-benchmark rounds a run's time up to 250 ms, which matters in a run of 2 s")
+    parser.add_argument("--peak-only", action="store_true", help="without part 2 and the ring")
     args = parser.parse_args()
-    paths = Paths(pathlib.Path(args.builds), pathlib.Path(args.tools))
+    SERVER_CPUS, CLIENT_CPUS = sorted(cpu_list(args.server_cpus)), args.client_cpus
+    if set(SERVER_CPUS) & cpu_list(CLIENT_CPUS):
+        parser.error("the servers and the clients share CPUs")
+    paths = Paths(pathlib.Path(args.builds), pathlib.Path(args.tools), args.redis_benchmark, args.redis7, args.redis8, args.valkey)
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -250,7 +282,7 @@ def main():
         shift = round_ * 7 % len(cells)
         for config, workload in cells[shift:] + cells[:shift]:
             try:
-                cell = peak_cell(paths, config, workload, scale)
+                cell = peak_cell(paths, config, workload, scale, args.longer)
             except Exception as error:      # one failure mustn't cost the session
                 print(f"FAILED {label(config)} {workload}: {error}", flush=True)
                 raw.write(json.dumps({"round": round_, "config": config, "workload": workload[:3], "aof": workload[4], "error": str(error)}) + "\n")
@@ -259,7 +291,8 @@ def main():
             results.setdefault((config, workload), []).append(cell["ops"])
             raw.write(json.dumps({"round": round_, "config": config, "workload": workload[:3], "aof": workload[4], **cell}) + "\n")
             raw.flush()
-            print(f"round {round_} {label(config)}: {workload[0]} P={workload[1]} aof={workload[4]}: {cell['ops']:,.0f}", flush=True)
+            print(f"round {round_} {label(config)}: {workload[0]} P={workload[1]} aof={workload[4]}: {cell['ops']:,.0f}"
+                  + (" (the client was busy)" if cell["client_limited"] else ""), flush=True)
 
     print("\nmedian ops/s (fastest - slowest)", flush=True)
     lines = []
@@ -268,6 +301,10 @@ def main():
                      f"{statistics.median(values):>10,.0f}  ({min(values):,.0f} - {max(values):,.0f})")
     (out / "peak-summary.txt").write_text("\n".join(lines) + "\n")
     print("\n".join(lines), flush=True)
+
+    if args.peak_only:
+        print("DONE", flush=True)
+        return
 
     # Part 2: open loop, at 20,000 req/s and at 50% and 90% of each server's GET peak at pipeline 1
     print("\n== open loop", flush=True)
@@ -294,4 +331,5 @@ def main():
     print("DONE", flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

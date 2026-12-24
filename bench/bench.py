@@ -244,7 +244,7 @@ def main():
     if "redis" in args.servers:
         binaries["redis"] = args.redis_server
     env_rows = bl.environment(args.build_dir if "kosh" in args.servers else None,
-                              tools=["redis-server", "redis-benchmark", "taskset"])
+                              tools=[args.redis_server, args.redis_benchmark, "taskset"])
 
     for cpu in bl.cpu_list(args.client_cpus):
         if cpu in bl.smt_siblings(args.server_cpu):

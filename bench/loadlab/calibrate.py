@@ -226,6 +226,10 @@ class Calibration:
     STAGES = STAGES
     MAX_SERVER_CPUS = None      # a study may use only some of them, the last ones
 
+    @staticmethod
+    def add_options(parser):
+        """Options a study has besides everyone's"""
+
     def __init__(self, args, server_cpus, generator_cpus):
         self.sizes = QuickSizes if args.quick else Sizes
         self.args, self.server_cpus, self.generator_cpus = args, server_cpus, generator_cpus
@@ -556,6 +560,7 @@ def main(study=Calibration, description="Checks the machine and finds the baseli
     parser.add_argument("--server-cpus")
     parser.add_argument("--generator-cpus")
     parser.add_argument("--quick", action="store_true", help="tiny runs, to try out the script")
+    study.add_options(parser)
     args = parser.parse_args()
     stages = args.stages.split(",")
     try:

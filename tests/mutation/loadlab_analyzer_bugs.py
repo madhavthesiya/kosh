@@ -18,7 +18,7 @@ import tempfile
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
-# (name, file in bench/loadlab/, original, replacement)
+# (name, file in bench/loadlab/ or bench/, original, replacement)
 BUGS = [
     ("unsent requests aren't in the denominator", "analyze.py", '"good_fraction": outcomes["good"] / scheduled if scheduled else 0.0',
      '"good_fraction": outcomes["good"] / (scheduled - outcomes["never_sent"]) if scheduled else 0.0'),
@@ -115,6 +115,15 @@ BUGS = [
     ("every round has the cases in the same order", "large.py", "            order.shuffle(names)\n", ""),
     ("every round has the steps in the same order", "large.py", '"order_seed": calibrate.SEED + number}', '"order_seed": calibrate.SEED}'),
     ("both cases have their large keys on one thread", "large.py", '("kosh-2-other", "kosh-2", "other")', '("kosh-2-other", "kosh-2", "same")'),
+    ("a run without its partner counts", "native.py", "for r in rounds.values() if len(r) == 2]", "for r in rounds.values() if 'kosh' in r for r in [{'redis': r['kosh'], **r}]]"),
+    ("CPU time is compared as a percentage", "native.py", '/ 100 * float(r["seconds"])\n', "\n"),
+    ("the luckiest number of io-threads wins", "native.py", 'key=lambda t: t["ops"]) if tried', 'key=lambda t: t["high"]) if tried'),
+    ("a full client is only mentioned if it always was", "native.py", 'any(r["client_limited"] for r in good)', 'all(r["client_limited"] for r in good)'),
+    ("lost runs are forgotten", "native.py", 'sum(r["ops"] is None for r in rows)', "0"),
+    ("a resting CPU counts as a fallen clock", "native.py", "is_held(max(s), reference)", "is_held(min(s), reference)"),
+    ("an AOF in RAM looks like one on a disk", "native.py", '", AOF in RAM"', '", AOF"'),
+    ("the servers get the first CPUs", "shard_bench.py", "SERVER_CPUS[-cores:]", "SERVER_CPUS[:cores]"),
+    ("more cores are measured than there are", "shard_bench.py", "for cores in [c for c in CORES if c <= len(SERVER_CPUS)]:", "for cores in CORES:"),
 ]
 
 
@@ -126,7 +135,7 @@ def tests_pass(bench):
                                   capture_output=True, timeout=60).returncode == 0
         except subprocess.TimeoutExpired:
             return False
-    return passes("test_analyze.py") and passes("test_search.py") and passes("test_skew.py") and passes("test_large.py")
+    return passes("test_analyze.py") and passes("test_search.py") and passes("test_skew.py") and passes("test_large.py") and passes("test_native.py")
 
 
 def main():
@@ -136,12 +145,13 @@ def main():
         def copy(number, bug=None):
             bench = pathlib.Path(tmp) / str(number) / "bench"
             (bench / "loadlab").mkdir(parents=True)
-            shutil.copy(REPO / "bench/benchlib.py", bench)
+            for name in ("benchlib.py", "shard_bench.py"):
+                shutil.copy(REPO / "bench" / name, bench)
             for path in (REPO / "bench/loadlab").glob("*.py"):
                 shutil.copy(path, bench / "loadlab")
             if bug:
                 name, file, original, replacement = bug
-                path = bench / "loadlab" / file
+                path = bench / "loadlab" / file if (bench / "loadlab" / file).exists() else bench / file
                 text = path.read_text(encoding="utf-8")
                 if text.count(original) != 1:
                     sys.exit(f"'{name}' no longer fits {file}: update this script")

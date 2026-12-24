@@ -10,7 +10,8 @@ How much traffic can a server take while 99% of requests still finish within a d
 | `calibrate.py` | Before a study: is this machine steady today, and how many server threads can the generator load? |
 | `skew.py` | A study: what do hot keys do to the capacity? It has its hypotheses at the top, from before its first run |
 | `large.py` | A study: what do a few large values do to the small requests next to them? Its hypotheses are at the top too |
-| `sitting.sh` | Runs a study on an Ubuntu live USB, from an empty system to one file with the results |
+| `native.py` | The project's two published speed benchmarks again, on native Linux and at a fixed clock |
+| `sitting.sh` | Runs one or several studies on an Ubuntu live USB, from an empty system to one file with the results |
 
 ## Run a scenario
 
