@@ -98,8 +98,10 @@ BUGS = [
     ("every turn has the same order", "skew.py", "            order.shuffle(turn)\n", ""),
     ("the study has no end", "skew.py", "if minutes > MAX_MINUTES:", "if False:"),
     ("an unfinished search looks finished", "skew.py", 'stage["settled"] = all(s.settled for s in searches.values())', 'stage["settled"] = True'),
+    ("few keys that are slower still explain it", "skew.py", 'few["lower"] >= CACHE_EXPLAINS * hot["lower"]', 'few["lower"] >= 0.5 * hot["lower"]'),
+    ("the second sitting measures the first one's targets", "skew.py", "    FIRST_RATES = OWNERS_FIRST_RATES\n", ""),
     ("the shift runs at the limit itself", "skew.py", "SHIFT_LOAD = 0.8", "SHIFT_LOAD = 1.0"),
-    ("both targets are judged by 5 ms", "skew.py", "deadline_us=target, zipf_s=zipf_s)\n                searches", "zipf_s=zipf_s)\n                searches"),
+    ("both targets are judged by 5 ms", "skew.py", "deadline_us=target, **LEVELS[level])\n                searches", "**LEVELS[level])\n                searches"),
 ]
 
 

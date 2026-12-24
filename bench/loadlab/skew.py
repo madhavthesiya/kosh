@@ -33,7 +33,17 @@ Decided before the runs:
 The searches of all skews and targets take turns, a round each, so that none is
 measured only at the start or the end of the sitting.
 
-Usage: skew.py --out DIR [--build DIR] [--redis PATH]       about 90 minutes
+The first sitting (2026-12-23, bench/results/loadlab-skew) left two questions,
+which --again asks. On record before that run:
+  owners   Again Kosh with 2 threads and 2 Redis processes, now with 99% within
+           0.5 ms. At 1 ms the control reached the generator's limit even with
+           uniform keys; at 0.5 ms its own comes first. H1 and H2 as above.
+  cache    Hot keys made Kosh on one CPU 48% faster. If that is the CPU cache,
+           uniform traffic over 1,000 keys must be as fast as Zipf 2.0 over
+           100,000: at least 90% of its capacity. Redis runs next to it.
+
+Usage: skew.py --out DIR [--build DIR] [--redis PATH]       about 75 minutes
+       skew.py --out DIR --again                            about 50 minutes
        skew.py --out DIR --quick --server-cpus 0-1 --generator-cpus 8-13
                                       tries out the script; its numbers mean nothing
 Output and exit status as calibrate.py.
@@ -53,14 +63,19 @@ from analyze import TARGET_GOOD, three_digits
 from report import percent, table
 
 THREADS = 2
-SKEWS = (None, 1.5, 2.0)
-TARGETS_US = (1000, 5000)
+# What a class of traffic has besides the study's usual settings
+LEVELS = {"uniform": {}, "Zipf 1.5": {"zipf_s": 1.5}, "Zipf 2.0": {"zipf_s": 2.0}, "uniform, 1,000 keys": {"keys": 1000}}
+SKEWS = ("uniform", "Zipf 1.5", "Zipf 2.0")
 # Where each search starts: around what the calibration's runs suggest
 FIRST_RATES = {
     1000: {"kosh-1": [300_000, 500_000], "kosh-2": [400_000, 650_000],
            "redis-1": [300_000, 500_000], "redis-2x": [600_000, 1_000_000]},
     5000: {"kosh-2": [700_000, 950_000], "redis-2x": [900_000, 1_300_000]},
 }
+OWNERS_FIRST_RATES = {500: {"kosh-2": [400_000, 600_000], "redis-2x": [450_000, 700_000]}}
+CACHE_FIRST_RATES = {1000: {"kosh-1": [400_000, 600_000], "redis-1": [380_000, 500_000]}}
+CACHE_LEVELS = ("uniform", "Zipf 2.0", "uniform, 1,000 keys")
+CACHE_EXPLAINS = 0.9    # of the capacity with hot keys, reached with few keys
 LOAD = {"warmup_s": 3, "duration_s": 15}
 MAX_ROUNDS, MAX_MINUTES = 20, 80
 SHIFT = {"warmup_s": 3, "duration_s": 60, "shift_at_s": 30}
@@ -71,8 +86,8 @@ QUICK_LOAD = {"warmup_s": 0, "duration_s": 1}
 QUICK_SHIFT = {"warmup_s": 0, "duration_s": 4, "shift_at_s": 2}
 
 
-def skew_name(zipf_s):
-    return "uniform" if zipf_s is None else f"Zipf {zipf_s}"
+def milliseconds(target_us):
+    return f"{target_us / 1000:g} ms"
 
 
 # ---------------------------------------------------------------- the model
@@ -102,18 +117,28 @@ def busiest_share(result, engine):
 
 
 def findings(results):
-    """{skew: {engine: what was found and what H1 predicts}} from {skew: an analysis}, uniform keys first"""
+    """{level: {engine: what was found and what H1 predicts}} from {level: an analysis}, uniform keys first"""
     found = {}
-    for zipf_s, result in results.items():
-        found[skew_name(zipf_s)] = level = {}
+    for name, result in results.items():
+        found[name] = level = {}
         for engine, e in result["engines"].items():
             level[engine] = entry = {k: e["capacity"][k] for k in ("lower", "upper", "notes")}
             entry["share"] = busiest_share(result, engine)
             even = found["uniform"].get(engine)
-            if zipf_s is not None and even and None not in (entry["share"], even["share"]):
+            if name != "uniform" and even and None not in (entry["share"], even["share"]):
                 entry["predicted"] = predicted(even, even["share"], entry["share"])
                 entry["verdict"] = compare(entry["predicted"], entry)
     return found
+
+
+def cache_verdict(levels, engine):
+    """Whether few keys are as fast as hot ones, from the bounds of both"""
+    hot, few = (levels.get(name, {}).get(engine, {}) for name in CACHE_LEVELS[1:])
+    if None not in (few.get("lower"), hot.get("lower")) and few["lower"] >= CACHE_EXPLAINS * hot["lower"]:
+        return "yes: few keys are as fast as hot ones"
+    if None not in (few.get("upper"), hot.get("lower")) and few["upper"] <= CACHE_EXPLAINS * hot["lower"]:
+        return "no: few keys are slower than hot ones"
+    return "undecided"
 
 
 def timeline(windows, shift_at, target=TARGET_GOOD):
@@ -134,6 +159,7 @@ def timeline(windows, shift_at, target=TARGET_GOOD):
 
 class SkewStudy(calibrate.Calibration):
     STAGES = ("clock", "health", "repeat", "skew", "shift")
+    FIRST_RATES = FIRST_RATES
     MAX_SERVER_CPUS = THREADS
 
     def engines(self, first_rates):
@@ -146,15 +172,20 @@ class SkewStudy(calibrate.Calibration):
         return result
 
     def skew(self):
+        return self.take_turns("skew", self.FIRST_RATES, SKEWS)
+
+    def take_turns(self, stage_name, first_rates, levels):
+        """One search for each target and level, into self.summary["stages"][stage_name]"""
         searches = {}
-        for target in TARGETS_US:
-            for zipf_s in SKEWS:
-                name = f"{target // 1000}ms-" + re.sub("[^a-z0-9]", "-", skew_name(zipf_s).lower())
-                scenario = self.scenario(name, f"How much traffic with these keys can each server take with 99% of requests within {target // 1000} ms?",
-                                         self.engines(FIRST_RATES[target]), [1], QUICK_LOAD if self.args.quick else LOAD, 3,
-                                         deadline_us=target, zipf_s=zipf_s)
-                searches[target, zipf_s] = search.Search(scenario, run.prepare_output(self.out / name), self.args.build, self.args.redis)
-        self.summary["stages"]["skew"] = stage = {"targets": {}, "settled": False}
+        for target, engines in first_rates.items():
+            for level in levels:
+                name = re.sub("[^a-z0-9]+", "-", f"{milliseconds(target).replace(' ', '')}-{level}".lower())
+                name = name if stage_name == "skew" else f"{stage_name}-{name}"
+                scenario = self.scenario(name, f"How much of this traffic can each server take with 99% of requests within {milliseconds(target)}?",
+                                         self.engines(engines), [1], QUICK_LOAD if self.args.quick else LOAD, 3,
+                                         deadline_us=target, **LEVELS[level])
+                searches[target, level] = search.Search(scenario, run.prepare_output(self.out / name), self.args.build, self.args.redis)
+        self.summary["stages"][stage_name] = stage = {"targets": {}, "settled": False}
         order, started = random.Random(calibrate.SEED), time.monotonic()
         for _ in range(2 if self.args.quick else MAX_ROUNDS):
             turn = [s for s in searches.values() if not s.settled]
@@ -171,19 +202,20 @@ class SkewStudy(calibrate.Calibration):
                 if code not in (0, 1):
                     raise RuntimeError(f"{one.out.name}: run.py ended with {code}")
             # After every turn, so that an interruption keeps what is known
-            for target in TARGETS_US:
-                results = {z: searches[target, z].result for z in SKEWS if searches[target, z].result}
-                if None in results:
+            for target in first_rates:
+                results = {level: searches[target, level].result for level in levels if searches[target, level].result}
+                if "uniform" in results:
                     stage["targets"][str(target)] = findings(results)
             self.save()
             if not turn:
                 break
         stage["settled"] = all(s.settled for s in searches.values())
-        return not self.check_clock("during the searches", [str(b.relative_to(self.out)) for s in searches.values() for b in s.bundles])
+        return not self.check_clock(f"during the searches of '{stage_name}'",
+                                    [str(b.relative_to(self.out)) for s in searches.values() for b in s.bundles])
 
     def shift(self):
-        target, zipf_s = TARGETS_US[0], SKEWS[-1]
-        known = self.summary["stages"].get("skew", {}).get("targets", {}).get(str(target), {}).get(skew_name(zipf_s), {})
+        target, level = min(self.FIRST_RATES), SKEWS[-1]
+        known = self.summary["stages"].get("skew", {}).get("targets", {}).get(str(target), {}).get(level, {})
         rates = {name: [three_digits(SHIFT_LOAD * known[name]["lower"])] for name in ("kosh-2", "redis-2x")
                  if known.get(name, {}).get("lower")}
         if self.args.quick:
@@ -193,7 +225,7 @@ class SkewStudy(calibrate.Calibration):
         sizes = QUICK_SHIFT if self.args.quick else SHIFT
         engines = [{**e, "rates": rates[e["name"]]} for e in self.engines(rates)]
         scenario = self.scenario("shift", "What happens in the seconds after the hot keys change owners?", engines, [1], sizes, 3,
-                                 deadline_us=target, zipf_s=zipf_s, shift_at_s=sizes["shift_at_s"], shift_by=SHIFT_BY)
+                                 deadline_us=target, **LEVELS[level], shift_at_s=sizes["shift_at_s"], shift_by=SHIFT_BY)
         self.summary["stages"]["shift"] = stage = {"rates": {name: r[0] for name, r in rates.items()}, "shift_at_s": sizes["shift_at_s"], "runs": []}
         for r in self.bundle(scenario, "shift"):
             windows = self.measured("shift", r["id"])["classes"][0]["windows"]
@@ -201,8 +233,19 @@ class SkewStudy(calibrate.Calibration):
                                   **timeline(windows, sizes["shift_at_s"])})
         return not self.check_clock("during the shifts", ["shift"])
 
+    def cache(self):
+        same_clock = self.take_turns("cache", CACHE_FIRST_RATES, CACHE_LEVELS)
+        stage = self.summary["stages"]["cache"]
+        stage["verdicts"] = {engine: cache_verdict(stage["targets"].get("1000", {}), engine) for engine in CACHE_FIRST_RATES[1000]}
+        return same_clock
+
     def markdown(self):
         return "\n\n".join([super().markdown().replace("# Calibration", "# Hot keys", 1).rstrip("\n"), *sections(self.summary["stages"])]) + "\n"
+
+
+class Again(SkewStudy):
+    STAGES = ("clock", "health", "repeat", "skew", "cache")
+    FIRST_RATES = OWNERS_FIRST_RATES
 
 
 # ---------------------------------------------------------------- the summary
@@ -211,19 +254,27 @@ def rounded(rate):
     return "not reached" if rate is None else f"{three_digits(rate):,}"
 
 
+def level_rows(levels):
+    return [(engine, name, level[engine]) for engine in levels["uniform"] for name, level in levels.items() if engine in level]
+
+
 def sections(stages):
     out = []
     for target, levels in stages.get("skew", {}).get("targets", {}).items():
         rows = []
-        for engine in levels["uniform"]:
-            for skew, level in levels.items():
-                e = level[engine]
-                p = e.get("predicted")
-                rows.append((engine, skew, percent(e["share"]), rounded(e["lower"]), rounded(e["upper"]),
-                             f"{rounded(p['lower'])} – {rounded(p['upper'])}" if p and any(p.values()) else "–", e.get("verdict", "–"), "; ".join(e["notes"]) or "–"))
-        out += [f"## Hot keys, 99% within {int(target) // 1000} ms",
+        for engine, name, e in level_rows(levels):
+            p = e.get("predicted")
+            rows.append((engine, name, percent(e["share"]), rounded(e["lower"]), rounded(e["upper"]),
+                         f"{rounded(p['lower'])} – {rounded(p['upper'])}" if p and any(p.values()) else "–", e.get("verdict", "–"), "; ".join(e["notes"]) or "–"))
+        out += [f"## Hot keys, 99% within {milliseconds(int(target))}",
                 table(["Server", "Keys", "Busiest owner's share", "Every run passed at", "Fails at", "H1 predicts", "Capacity is", "Notes"], rows, "llrrrrll")]
-    if "targets" in stages.get("skew", {}) and not stages["skew"]["settled"]:
+    for target, levels in stages.get("cache", {}).get("targets", {}).items():
+        rows = [(engine, name, rounded(e["lower"]), rounded(e["upper"]), "; ".join(e["notes"]) or "–") for engine, name, e in level_rows(levels)]
+        out += [f"## Hot keys or few keys, one CPU, 99% within {milliseconds(int(target))}",
+                table(["Server", "Keys", "Every run passed at", "Fails at", "Notes"], rows, "llrrl")]
+        if "verdicts" in stages["cache"]:
+            out.append("Does the cache explain it?\n\n" + "\n".join(f"- {engine}: {v}" for engine, v in stages["cache"]["verdicts"].items()))
+    if not all(stages[name]["settled"] for name in ("skew", "cache") if "settled" in stages.get(name, {})):
         out.append("**Not every search was settled:** the bounds of some are wider than planned, or have fewer repeats.")
     if stages.get("shift", {}).get("runs"):
         s = stages["shift"]
@@ -237,4 +288,7 @@ def sections(stages):
 
 
 if __name__ == "__main__":
-    sys.exit(calibrate.main(SkewStudy, "Finds what hot keys do to the capacity."))
+    again = "--again" in sys.argv
+    if again:
+        sys.argv.remove("--again")
+    sys.exit(calibrate.main(Again if again else SkewStudy, "Finds what hot keys do to the capacity. --again: the questions the first sitting left."))
