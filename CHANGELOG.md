@@ -53,6 +53,13 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
   commands on one of 2 threads, Kosh's capacity didn't fall. The comparison with
   2 Redis processes has to be repeated. `bench/loadlab/sitting.sh` runs it or the calibration on an Ubuntu live
   USB, from installing the tools to one file with the results.
+- `bench/loadlab/large.py`, a study of what a few large values do to the small
+  requests next to them. No results yet.
+- `bench/loadlab/native.py` repeats the two published speed benchmarks, which were
+  measured under WSL2, on native Linux. No results yet. `bench/shard_bench.py`
+  takes the CPUs to use, and marks results that the client may have limited.
+- `bench/loadlab/sitting.sh` runs several studies one after another and packs the
+  results after each.
 - The first capacity results on native Linux
   (`bench/results/loadlab-capacity/README.md`): 99% of requests within 5 ms at
   894,000 req/s for Kosh on one CPU and 808,000 for Redis 8.10.3. A second thread

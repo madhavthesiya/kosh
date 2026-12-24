@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plants bugs in the LoadLab analysis, search, calibration and hot-key study,
+"""Plants bugs in the LoadLab analysis, search, calibration and studies,
 and checks that their tests notice.
 
 Each bug goes into a copy of bench/, never into the working tree. The
@@ -18,7 +18,7 @@ import tempfile
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
-# (name, file in bench/loadlab/, original, replacement)
+# (name, file in bench/loadlab/ or bench/, original, replacement)
 BUGS = [
     ("unsent requests aren't in the denominator", "analyze.py", '"good_fraction": outcomes["good"] / scheduled if scheduled else 0.0',
      '"good_fraction": outcomes["good"] / (scheduled - outcomes["never_sent"]) if scheduled else 0.0'),
@@ -98,8 +98,32 @@ BUGS = [
     ("every turn has the same order", "skew.py", "            order.shuffle(turn)\n", ""),
     ("the study has no end", "skew.py", "if minutes > MAX_MINUTES:", "if False:"),
     ("an unfinished search looks finished", "skew.py", 'stage["settled"] = all(s.settled for s in searches.values())', 'stage["settled"] = True'),
+    ("few keys that are slower still explain it", "skew.py", 'few["lower"] >= CACHE_EXPLAINS * hot["lower"]', 'few["lower"] >= 0.5 * hot["lower"]'),
+    ("the second sitting measures the first one's targets", "skew.py", "    FIRST_RATES = OWNERS_FIRST_RATES\n", ""),
     ("the shift runs at the limit itself", "skew.py", "SHIFT_LOAD = 0.8", "SHIFT_LOAD = 1.0"),
-    ("both targets are judged by 5 ms", "skew.py", "deadline_us=target, zipf_s=zipf_s)\n                searches", "zipf_s=zipf_s)\n                searches"),
+    ("both targets are judged by 5 ms", "skew.py", "deadline_us=target, **LEVELS[level])\n                searches", "**LEVELS[level])\n                searches"),
+    ("a request at the limit's bucket counts as within it", "large.py", 'h["sub_bits"]) <= limit_us * 1000)', 'h["sub_bits"]) <= limit_us * 1010)'),
+    ("late replies aren't in the throughput", "large.py", '(measured["outcomes"]["good"] + measured["outcomes"]["late"])', 'measured["outcomes"]["good"]'),
+    ("CPU time of the drain counts", "large.py", 'if start <= s["t_ns"] <= end]', 'if start <= s["t_ns"]]'),
+    ("keys on the wrong thread go unnoticed", "large.py", 'stage["misplaced"].append(f"{name}/{r[\'id\']}")', "pass"),
+    ("a full thread's cost is stated", "large.py", ' and loaded["busiest_thread"] < analyze.BUSY:', ":"),
+    ("a hurt total still counts as hidden", "large.py", ' and s["answered_of_offered"] >= 0.99 for', " for"),
+    ("a refused p99 counts as no", "large.py", '"no" if len(known) == len(hidden) else "undecided"', '"no"'),
+    ("the first step is found by its first digit", "large.py", "min(steps(case), key=int)", "min(steps(case))"),
+    ("small requests are at their limit", "large.py", "LOAD_FACTOR = 0.5", "LOAD_FACTOR = 1.0"),
+    ("the large requests are judged too", "large.py", '"set_ratio": 0, "judged": False}', '"set_ratio": 0}'),
+    ("every round has the cases in the same order", "large.py", "            order.shuffle(names)\n", ""),
+    ("every round has the steps in the same order", "large.py", '"order_seed": calibrate.SEED + number}', '"order_seed": calibrate.SEED}'),
+    ("both cases have their large keys on one thread", "large.py", '("kosh-2-other", "kosh-2", "other")', '("kosh-2-other", "kosh-2", "same")'),
+    ("a run without its partner counts", "native.py", "for r in rounds.values() if len(r) == 2]", "for r in rounds.values() if 'kosh' in r for r in [{'redis': r['kosh'], **r}]]"),
+    ("CPU time is compared as a percentage", "native.py", '/ 100 * float(r["seconds"])\n', "\n"),
+    ("the luckiest number of io-threads wins", "native.py", 'key=lambda t: t["ops"]) if tried', 'key=lambda t: t["high"]) if tried'),
+    ("a full client is only mentioned if it always was", "native.py", 'any(r["client_limited"] for r in good)', 'all(r["client_limited"] for r in good)'),
+    ("lost runs are forgotten", "native.py", 'sum(r["ops"] is None for r in rows)', "0"),
+    ("a resting CPU counts as a fallen clock", "native.py", "is_held(max(s), reference)", "is_held(min(s), reference)"),
+    ("an AOF in RAM looks like one on a disk", "native.py", '", AOF in RAM"', '", AOF"'),
+    ("the servers get the first CPUs", "shard_bench.py", "SERVER_CPUS[-cores:]", "SERVER_CPUS[:cores]"),
+    ("more cores are measured than there are", "shard_bench.py", "for cores in [c for c in CORES if c <= len(SERVER_CPUS)]:", "for cores in CORES:"),
 ]
 
 
@@ -111,7 +135,7 @@ def tests_pass(bench):
                                   capture_output=True, timeout=60).returncode == 0
         except subprocess.TimeoutExpired:
             return False
-    return passes("test_analyze.py") and passes("test_search.py") and passes("test_skew.py")
+    return passes("test_analyze.py") and passes("test_search.py") and passes("test_skew.py") and passes("test_large.py") and passes("test_native.py")
 
 
 def main():
@@ -121,12 +145,13 @@ def main():
         def copy(number, bug=None):
             bench = pathlib.Path(tmp) / str(number) / "bench"
             (bench / "loadlab").mkdir(parents=True)
-            shutil.copy(REPO / "bench/benchlib.py", bench)
+            for name in ("benchlib.py", "shard_bench.py"):
+                shutil.copy(REPO / "bench" / name, bench)
             for path in (REPO / "bench/loadlab").glob("*.py"):
                 shutil.copy(path, bench / "loadlab")
             if bug:
                 name, file, original, replacement = bug
-                path = bench / "loadlab" / file
+                path = bench / "loadlab" / file if (bench / "loadlab" / file).exists() else bench / file
                 text = path.read_text(encoding="utf-8")
                 if text.count(original) != 1:
                     sys.exit(f"'{name}' no longer fits {file}: update this script")
