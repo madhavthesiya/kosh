@@ -1,0 +1,853 @@
+== 1/4 Installing the tools (20:52)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../gcc-16-base_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking gcc-16-base:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Setting up gcc-16-base:amd64 (16-20260322-1ubuntu1.1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../libstdc++6_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libstdc++6:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Setting up libstdc++6:amd64 (16-20260322-1ubuntu1.1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../libgomp1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libgomp1:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Preparing to unpack .../libatomic1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libatomic1:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Preparing to unpack .../libgcc-s1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libgcc-s1:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Setting up libgcc-s1:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libcc1-0:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../00-libcc1-0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libcc1-0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libitm1:amd64.
+Preparing to unpack .../01-libitm1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libitm1:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libasan8:amd64.
+Preparing to unpack .../02-libasan8_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libasan8:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package liblsan0:amd64.
+Preparing to unpack .../03-liblsan0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking liblsan0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libtsan2:amd64.
+Preparing to unpack .../04-libtsan2_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libtsan2:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libubsan1:amd64.
+Preparing to unpack .../05-libubsan1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libubsan1:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libhwasan0:amd64.
+Preparing to unpack .../06-libhwasan0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libhwasan0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libquadmath0:amd64.
+Preparing to unpack .../07-libquadmath0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libquadmath0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libgcc-15-dev:amd64.
+Preparing to unpack .../08-libgcc-15-dev_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking libgcc-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package gcc-15-x86-64-linux-gnu.
+Preparing to unpack .../09-gcc-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking gcc-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Selecting previously unselected package gcc-15.
+Preparing to unpack .../10-gcc-15_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking gcc-15 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package gcc-x86-64-linux-gnu.
+Preparing to unpack .../11-gcc-x86-64-linux-gnu_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking gcc-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package gcc.
+Preparing to unpack .../12-gcc_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking gcc (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package libstdc++-15-dev:amd64.
+Preparing to unpack .../13-libstdc++-15-dev_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking libstdc++-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package g++-15-x86-64-linux-gnu.
+Preparing to unpack .../14-g++-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking g++-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Selecting previously unselected package g++-15.
+Preparing to unpack .../15-g++-15_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking g++-15 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package g++-x86-64-linux-gnu.
+Preparing to unpack .../16-g++-x86-64-linux-gnu_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking g++-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package g++.
+Preparing to unpack .../17-g++_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking g++ (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package make.
+Preparing to unpack .../18-make_4.4.1-3_amd64.deb ...
+Unpacking make (4.4.1-3) ...
+Selecting previously unselected package libdpkg-perl.
+Preparing to unpack .../19-libdpkg-perl_1.23.7ubuntu1.1_all.deb ...
+Unpacking libdpkg-perl (1.23.7ubuntu1.1) ...
+Selecting previously unselected package lto-disabled-list.
+Preparing to unpack .../20-lto-disabled-list_79_all.deb ...
+Unpacking lto-disabled-list (79) ...
+Selecting previously unselected package dpkg-dev.
+Preparing to unpack .../21-dpkg-dev_1.23.7ubuntu1.1_all.deb ...
+Unpacking dpkg-dev (1.23.7ubuntu1.1) ...
+Selecting previously unselected package libcrypt-dev:amd64.
+Preparing to unpack .../22-libcrypt-dev_1%3a4.5.1-1_amd64.deb ...
+Unpacking libcrypt-dev:amd64 (1:4.5.1-1) ...
+Selecting previously unselected package build-essential.
+Preparing to unpack .../23-build-essential_12.12ubuntu2.26.04.2_amd64.deb ...
+Unpacking build-essential (12.12ubuntu2.26.04.2) ...
+Selecting previously unselected package cmake-data.
+Preparing to unpack .../24-cmake-data_4.2.3-2ubuntu2_all.deb ...
+Unpacking cmake-data (4.2.3-2ubuntu2) ...
+Preparing to unpack .../25-libcurl4t64_8.18.0-1ubuntu2.9_amd64.deb ...
+Unpacking libcurl4t64:amd64 (8.18.0-1ubuntu2.9) over (8.18.0-1ubuntu2.4) ...
+Selecting previously unselected package libjsoncpp26:amd64.
+Preparing to unpack .../26-libjsoncpp26_1.9.6-5_amd64.deb ...
+Unpacking libjsoncpp26:amd64 (1.9.6-5) ...
+Selecting previously unselected package librhash1:amd64.
+Preparing to unpack .../27-librhash1_1.4.6-1.1_amd64.deb ...
+Unpacking librhash1:amd64 (1.4.6-1.1) ...
+Selecting previously unselected package cmake.
+Preparing to unpack .../28-cmake_4.2.3-2ubuntu2_amd64.deb ...
+Unpacking cmake (4.2.3-2ubuntu2) ...
+Selecting previously unselected package curl.
+Preparing to unpack .../29-curl_8.18.0-1ubuntu2.9_amd64.deb ...
+Unpacking curl (8.18.0-1ubuntu2.9) ...
+Selecting previously unselected package libfakeroot:amd64.
+Preparing to unpack .../30-libfakeroot_1.37.2-1_amd64.deb ...
+Unpacking libfakeroot:amd64 (1.37.2-1) ...
+Selecting previously unselected package fakeroot.
+Preparing to unpack .../31-fakeroot_1.37.2-1_amd64.deb ...
+Unpacking fakeroot (1.37.2-1) ...
+Selecting previously unselected package libalgorithm-diff-perl.
+Preparing to unpack .../32-libalgorithm-diff-perl_1.201-1_all.deb ...
+Unpacking libalgorithm-diff-perl (1.201-1) ...
+Selecting previously unselected package libalgorithm-diff-xs-perl.
+Preparing to unpack .../33-libalgorithm-diff-xs-perl_0.04-9_amd64.deb ...
+Unpacking libalgorithm-diff-xs-perl (0.04-9) ...
+Selecting previously unselected package libalgorithm-merge-perl.
+Preparing to unpack .../34-libalgorithm-merge-perl_0.08-5_all.deb ...
+Unpacking libalgorithm-merge-perl (0.08-5) ...
+Preparing to unpack .../35-libcurl3t64-gnutls_8.18.0-1ubuntu2.9_amd64.deb ...
+Unpacking libcurl3t64-gnutls:amd64 (8.18.0-1ubuntu2.9) over (8.18.0-1ubuntu2.4) ...
+Selecting previously unselected package libfile-fcntllock-perl.
+Preparing to unpack .../36-libfile-fcntllock-perl_0.22-4ubuntu6_amd64.deb ...
+Unpacking libfile-fcntllock-perl (0.22-4ubuntu6) ...
+Setting up lto-disabled-list (79) ...
+Setting up libcurl4t64:amd64 (8.18.0-1ubuntu2.9) ...
+Setting up libfile-fcntllock-perl (0.22-4ubuntu6) ...
+Setting up libalgorithm-diff-perl (1.201-1) ...
+Setting up libcurl3t64-gnutls:amd64 (8.18.0-1ubuntu2.9) ...
+Setting up libgomp1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libfakeroot:amd64 (1.37.2-1) ...
+Setting up fakeroot (1.37.2-1) ...
+update-alternatives: using /usr/bin/fakeroot-sysv to provide /usr/bin/fakeroot (fakeroot) in auto mode
+Setting up make (4.4.1-3) ...
+Setting up libjsoncpp26:amd64 (1.9.6-5) ...
+Setting up libquadmath0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libatomic1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libdpkg-perl (1.23.7ubuntu1.1) ...
+Setting up libubsan1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libhwasan0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libcrypt-dev:amd64 (1:4.5.1-1) ...
+Setting up libasan8:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up cmake-data (4.2.3-2ubuntu2) ...
+Setting up librhash1:amd64 (1.4.6-1.1) ...
+Setting up curl (8.18.0-1ubuntu2.9) ...
+Setting up libtsan2:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libalgorithm-diff-xs-perl (0.04-9) ...
+Setting up libcc1-0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up liblsan0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libitm1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libalgorithm-merge-perl (0.08-5) ...
+Setting up libgcc-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Setting up dpkg-dev (1.23.7ubuntu1.1) ...
+Setting up gcc-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Setting up gcc-15 (15.2.0-16ubuntu1) ...
+Setting up libstdc++-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Setting up cmake (4.2.3-2ubuntu2) ...
+Setting up g++-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Setting up gcc-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Setting up gcc (4:15.2.0-5ubuntu1) ...
+Setting up g++-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Setting up g++-15 (15.2.0-16ubuntu1) ...
+Setting up g++ (4:15.2.0-5ubuntu1) ...
+update-alternatives: using /usr/bin/g++ to provide /usr/bin/c++ (c++) in auto mode
+Setting up build-essential (12.12ubuntu2.26.04.2) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Processing triggers for libc-bin (2.43-2ubuntu2.3) ...
+== 2/4 Building Kosh and Redis (20:53)
+[ 11%] Building CXX object CMakeFiles/kosh-server.dir/src/EventLoop.cpp.o
+[ 33%] Building CXX object CMakeFiles/kosh-server.dir/src/Poller.cpp.o
+[ 33%] Building CXX object CMakeFiles/kosh-server.dir/src/InMemoryStorage.cpp.o
+[ 44%] Building CXX object CMakeFiles/kosh-server.dir/src/AOFLogger.cpp.o
+[ 55%] Building CXX object CMakeFiles/kosh-server.dir/src/server_main.cpp.o
+[ 66%] Building CXX object CMakeFiles/kosh-server.dir/src/Server.cpp.o
+[ 77%] Building CXX object CMakeFiles/kosh-server.dir/src/Commands.cpp.o
+[ 88%] Building CXX object CMakeFiles/kosh-server.dir/src/RedisLite.cpp.o
+[100%] Linking CXX executable kosh-server
+[100%] Built target kosh-server
+[ 50%] Building CXX object CMakeFiles/kosh-loadgen.dir/bench/loadgen.cpp.o
+[100%] Linking CXX executable kosh-loadgen
+[100%] Built target kosh-loadgen
+Redis server v=8.10.3 sha=00000000:1 malloc=jemalloc-5.3.0 bits=64 build=86767355ace53275
+== 3/4 Setting the machine up (20:54)
+== 4/4 Measuring, at most about 100 minutes (20:54). Please don't use the laptop now.
+waiting for the machine to calm down (load average 8.82)
+waiting for the machine to calm down (load average 6.86)
+waiting for the machine to calm down (load average 5.34)
+waiting for the machine to calm down (load average 4.16)
+waiting for the machine to calm down (load average 3.24)
+waiting for the machine to calm down (load average 2.52)
+waiting for the machine to calm down (load average 1.96)
+waiting for the machine to calm down (load average 1.53)
+waiting for the machine to calm down (load average 1.19)
+
+==== clock (20:56:38)
+[1/1] 001-kosh-2-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-skew/study/clock-2000
+2000 MHz: held, lowest {'server': 2000, 'generator': 1984}
+[1/1] 001-kosh-2-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-skew/study/clock-reference
+Every CPU is set to 1800 MHz from now on, and runs at {'server': 1997, 'generator': 1794}
+
+==== health (21:00:51)
+[1/1] 001-kosh-1-1000-r1: ok
+1 ok - /home/ubuntu/loadlab-skew/study/health
+PASS  health: latest request of the generator: 2.02 µs (needs < 5 ms)
+PASS  health: generator lateness, p99: 263 ns (needs < 500 µs)
+PASS  health: request p99: 28.9 µs (needs < 500 µs)
+
+==== repeat (21:02:53)
+[1/5] 001-kosh-2-200000-r1: ok
+[2/5] 002-kosh-2-200000-r2: ok
+[3/5] 003-kosh-2-200000-r3: ok
+[4/5] 004-kosh-2-200000-r4: ok
+[5/5] 005-kosh-2-200000-r5: ok
+5 ok - /home/ubuntu/loadlab-skew/study/repeat-constant
+PASS  repeat: p99 of 5 identical runs: 44.3 µs to 44.5 µs, 0.6% apart (needs all stated, within 10%)
+[1/3] 001-kosh-2-200000-r1: ok
+[2/3] 002-kosh-2-200000-r2: ok
+[3/3] 003-kosh-2-200000-r3: ok
+3 ok - /home/ubuntu/loadlab-skew/study/repeat-poisson
+PASS  clock: during the repeats: the same in 8 of 8 runs (needs within 5% of 1,997 (server) and 1,794 MHz (generator) in all)
+
+==== skew (21:05:20)
+
+== 1ms-zipf-1-5, round 1: kosh-1 at 300,000, 500,000, kosh-2 at 400,000, 650,000, redis-1 at 300,000, 500,000, redis-2x at 600,000, 1,000,000
+[1/8] 001-redis-1-500000-r1: ok
+[2/8] 002-redis-2x-1000000-r1: ok
+[3/8] 003-kosh-1-300000-r1: ok
+[4/8] 004-kosh-2-400000-r1: ok
+[5/8] 005-redis-1-300000-r1: ok
+[6/8] 006-redis-2x-600000-r1: ok
+[7/8] 007-kosh-2-650000-r1: ok
+[8/8] 008-kosh-1-500000-r1: ok
+8 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-1-5/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 500,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; nothing failed: the real limit is higher |
+| kosh-2 | 650,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; nothing failed: the real limit is higher |
+| redis-1 | 300,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 600,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,000,000; nothing failed: the real limit is higher |
+
+== 5ms-uniform, round 1: kosh-2 at 700,000, 950,000, redis-2x at 900,000, 1,300,000
+[1/4] 001-redis-2x-1300000-r1: ok
+[2/4] 002-redis-2x-900000-r1: ok
+[3/4] 003-kosh-2-950000-r1: ok
+[4/4] 004-kosh-2-700000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/5ms-uniform/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 700,000 | 950,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 900,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-2-0, round 1: kosh-1 at 300,000, 500,000, kosh-2 at 400,000, 650,000, redis-1 at 300,000, 500,000, redis-2x at 600,000, 1,000,000
+[1/8] 001-redis-1-500000-r1: ok
+[2/8] 002-redis-2x-1000000-r1: ok
+[3/8] 003-kosh-1-300000-r1: ok
+[4/8] 004-kosh-2-400000-r1: ok
+[5/8] 005-redis-1-300000-r1: ok
+[6/8] 006-redis-2x-600000-r1: ok
+[7/8] 007-kosh-2-650000-r1: ok
+[8/8] 008-kosh-1-500000-r1: ok
+8 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-2-0/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 500,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; nothing failed: the real limit is higher |
+| kosh-2 | 650,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; nothing failed: the real limit is higher |
+| redis-1 | 300,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 600,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,000,000; nothing failed: the real limit is higher |
+
+== 1ms-uniform, round 1: kosh-1 at 300,000, 500,000, kosh-2 at 400,000, 650,000, redis-1 at 300,000, 500,000, redis-2x at 600,000, 1,000,000
+[1/8] 001-redis-1-500000-r1: ok
+[2/8] 002-redis-2x-1000000-r1: ok
+[3/8] 003-kosh-1-300000-r1: ok
+[4/8] 004-kosh-2-400000-r1: ok
+[5/8] 005-redis-1-300000-r1: ok
+[6/8] 006-redis-2x-600000-r1: ok
+[7/8] 007-kosh-2-650000-r1: ok
+[8/8] 008-kosh-1-500000-r1: ok
+8 ok - /home/ubuntu/loadlab-skew/study/1ms-uniform/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 300,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 400,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 300,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,000,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; nothing failed: the real limit is higher |
+
+== 5ms-zipf-1-5, round 1: kosh-2 at 700,000, 950,000, redis-2x at 900,000, 1,300,000
+[1/4] 001-redis-2x-1300000-r1: ok
+[2/4] 002-redis-2x-900000-r1: ok
+[3/4] 003-kosh-2-950000-r1: ok
+[4/4] 004-kosh-2-700000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-1-5/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 950,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; nothing failed: the real limit is higher |
+| redis-2x | 900,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,300,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-2-0, round 1: kosh-2 at 700,000, 950,000, redis-2x at 900,000, 1,300,000
+[1/4] 001-redis-2x-1300000-r1: ok
+[2/4] 002-redis-2x-900000-r1: ok
+[3/4] 003-kosh-2-950000-r1: ok
+[4/4] 004-kosh-2-700000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-2-0/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 950,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; nothing failed: the real limit is higher |
+| redis-2x | unknown | unknown | fewer than 3 repeats at some rates: a first look, not a result; undecided: 900,000, 1,300,000 |
+
+== 5ms-zipf-1-5, round 2: kosh-2 at 1,420,000, redis-2x at 1,080,000
+[1/2] 001-kosh-2-1420000-r1: ok
+[2/2] 002-redis-2x-1080000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-1-5/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 950,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,420,000; nothing failed: the real limit is higher |
+| redis-2x | 900,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,080,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 5ms-uniform, round 2: kosh-2 at 815,000, redis-2x at 1,080,000
+[1/2] 001-kosh-2-815000-r1: ok
+[2/2] 002-redis-2x-1080000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/5ms-uniform/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 815,000 | 950,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,080,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-2-0, round 2: kosh-1 at 750,000, kosh-2 at 975,000, redis-1 at 387,000, redis-2x at 775,000
+[1/4] 001-kosh-2-975000-r1: ok
+[2/4] 002-kosh-1-750000-r1: ok
+[3/4] 003-redis-1-387000-r1: ok
+[4/4] 004-redis-2x-775000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-2-0/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 500,000 | 750,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 975,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 600,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 775,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-1-5, round 2: kosh-1 at 750,000, kosh-2 at 975,000, redis-1 at 387,000, redis-2x at 775,000
+[1/4] 001-kosh-2-975000-r1: ok
+[2/4] 002-kosh-1-750000-r1: ok
+[3/4] 003-redis-1-387000-r1: ok
+[4/4] 004-redis-2x-775000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-1-5/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 500,000 | 750,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 975,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 775,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,000,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-2-0, round 2: kosh-2 at 1,420,000, redis-2x at 600,000
+[1/2] 001-kosh-2-1420000-r1: ok
+[2/2] 002-redis-2x-600000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-2-0/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 950,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,420,000; nothing failed: the real limit is higher |
+| redis-2x | 600,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 900,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-uniform, round 2: kosh-1 at 387,000, kosh-2 at 510,000, redis-1 at 387,000, redis-2x at 1,500,000
+[1/4] 001-kosh-2-510000-r1: ok
+[2/4] 002-kosh-1-387000-r1: ok
+[3/4] 003-redis-1-387000-r1: ok
+[4/4] 004-redis-2x-1500000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/1ms-uniform/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 387,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 510,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,000,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,500,000; nothing failed: the real limit is higher |
+
+== 5ms-uniform, round 3: kosh-2 at 880,000, redis-2x at 1,180,000
+[1/2] 001-redis-2x-1180000-r1: ok
+[2/2] 002-kosh-2-880000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/5ms-uniform/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 880,000 | 950,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,180,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-1-5, round 3: kosh-1 at 612,000, kosh-2 at 796,000, redis-1 at 440,000, redis-2x at 880,000
+[1/4] 001-redis-2x-880000-r1: ok
+[2/4] 002-kosh-1-612000-r1: ok
+[3/4] 003-redis-1-440000-r1: ok
+[4/4] 004-kosh-2-796000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-1-5/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 612,000 | 750,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 796,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 775,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 880,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-2-0, round 3: kosh-2 at 1,160,000, redis-2x at 735,000
+[1/2] 001-redis-2x-735000-r1: ok
+[2/2] 002-kosh-2-1160000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-2-0/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 950,000 | 1,160,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 735,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 900,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-2-0, round 3: kosh-1 at 612,000, kosh-2 at 796,000, redis-1 at 440,000, redis-2x at 682,000
+[1/4] 001-redis-2x-682000-r1: ok
+[2/4] 002-kosh-1-612000-r1: ok
+[3/4] 003-redis-1-440000-r1: ok
+[4/4] 004-kosh-2-796000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-2-0/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 612,000 | 750,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 796,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 682,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 775,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 1ms-uniform, round 3: kosh-1 at 440,000, kosh-2 at 576,000, redis-1 at 440,000, redis-2x at 1,220,000
+[1/4] 001-redis-2x-1220000-r1: ok
+[2/4] 002-kosh-1-440000-r1: ok
+[3/4] 003-redis-1-440000-r1: ok
+[4/4] 004-kosh-2-576000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/1ms-uniform/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 387,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 576,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,000,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,220,000, 1,500,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-1-5, round 3: kosh-2 at 1,160,000, redis-2x at 986,000
+[1/2] 001-redis-2x-986000-r1: ok
+[2/2] 002-kosh-2-1160000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-1-5/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 950,000 | 1,160,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 900,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 986,000, 1,080,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-2-0, round 4: kosh-1 at 677,000, kosh-2 at 719,000, redis-1 at 413,000, redis-2x at 727,000
+[1/4] 001-redis-1-413000-r1: ok
+[2/4] 002-kosh-2-719000-r1: ok
+[3/4] 003-redis-2x-727000-r1: ok
+[4/4] 004-kosh-1-677000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-2-0/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 612,000 | 677,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 719,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 413,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 727,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 775,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 5ms-uniform, round 4: kosh-2 at 880,000, 950,000, redis-2x at 1,240,000
+[1/3] 001-kosh-2-950000-r1: ok
+[2/3] 002-kosh-2-880000-r1: ok
+[3/3] 003-redis-2x-1240000-r1: ok
+3 ok - /home/ubuntu/loadlab-skew/study/5ms-uniform/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 880,000 | 950,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,240,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-1-5, round 4: kosh-1 at 677,000, kosh-2 at 719,000, redis-1 at 413,000, redis-2x at 826,000
+[1/4] 001-redis-1-413000-r1: ok
+[2/4] 002-kosh-2-719000-r1: ok
+[3/4] 003-redis-2x-826000-r1: ok
+[4/4] 004-kosh-1-677000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-1-5/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 612,000 | 677,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 719,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 413,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 826,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 880,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-2-0, round 4: kosh-2 at 1,050,000, redis-2x at 813,000
+[1/2] 001-redis-2x-813000-r1: ok
+[2/2] 002-kosh-2-1050000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-2-0/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 1,050,000 | 1,160,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 735,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 813,000, 900,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-uniform, round 4: kosh-1 at 413,000, kosh-2 at 612,000, redis-1 at 413,000, redis-2x at 1,100,000
+[1/4] 001-redis-1-413000-r1: ok
+[2/4] 002-kosh-2-612000-r1: ok
+[3/4] 003-redis-2x-1100000-r1: ok
+[4/4] 004-kosh-1-413000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/1ms-uniform/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 413,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 612,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 413,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,100,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,220,000, 1,500,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-1-5, round 4: kosh-2 at 1,050,000, redis-2x at 900,000, 986,000
+[1/3] 001-redis-2x-900000-r1: ok
+[2/3] 002-kosh-2-1050000-r1: ok
+[3/3] 003-redis-2x-986000-r1: ok
+3 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-1-5/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 950,000 | 1,050,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 900,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 986,000, 1,080,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-1-5, round 5: kosh-1 at 644,000, kosh-2 at 684,000, redis-1 at 387,000, 413,000, redis-2x at 826,000, 880,000
+[1/6] 001-redis-2x-826000-r1: ok
+[2/6] 002-kosh-2-684000-r1: ok
+[3/6] 003-redis-1-387000-r1: ok
+[4/6] 004-kosh-1-644000-r1: ok
+[5/6] 005-redis-2x-880000-r1: ok
+[6/6] 006-redis-1-413000-r1: ok
+6 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-1-5/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 612,000 | 644,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 684,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 413,000 |
+| redis-2x | 826,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 880,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 5ms-uniform, round 5: kosh-2 at 880,000, 950,000, redis-2x at 1,240,000, 1,300,000
+[1/4] 001-redis-2x-1240000-r1: ok
+[2/4] 002-kosh-2-880000-r1: ok
+[3/4] 003-kosh-2-950000-r1: ok
+[4/4] 004-redis-2x-1300000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/5ms-uniform/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 880,000 | 950,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,240,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-uniform, round 5: kosh-1 at 413,000, 440,000, kosh-2 at 612,000, 650,000, redis-1 at 387,000, 413,000, redis-2x at 1,160,000
+[1/7] 001-redis-1-413000-r1: ok
+[2/7] 002-kosh-1-440000-r1: ok
+[3/7] 003-kosh-2-612000-r1: ok
+[4/7] 004-kosh-1-413000-r1: ok
+[5/7] 005-redis-1-387000-r1: ok
+[6/7] 006-redis-2x-1160000-r1: ok
+[7/7] 007-kosh-2-650000-r1: ok
+7 ok - /home/ubuntu/loadlab-skew/study/1ms-uniform/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 413,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 612,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 413,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,100,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,160,000, 1,220,000, 1,500,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-1-5, round 5: kosh-2 at 999,000, redis-2x at 900,000, 986,000
+[1/3] 001-kosh-2-999000-r1: ok
+[2/3] 002-redis-2x-986000-r1: ok
+[3/3] 003-redis-2x-900000-r1: ok
+3 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-1-5/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 999,000 | 1,050,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 900,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 986,000, 1,080,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-2-0, round 5: kosh-1 at 644,000, kosh-2 at 684,000, redis-1 at 413,000, 440,000, redis-2x at 727,000, 775,000
+[1/6] 001-redis-2x-727000-r1: ok
+[2/6] 002-kosh-2-684000-r1: ok
+[3/6] 003-redis-1-413000-r1: ok
+[4/6] 004-kosh-1-644000-r1: ok
+[5/6] 005-redis-2x-775000-r1: ok
+[6/6] 006-redis-1-440000-r1: ok
+6 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-2-0/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 644,000 | 677,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 684,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 413,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 727,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 775,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-2-0, round 5: kosh-2 at 1,100,000, redis-2x at 773,000
+[1/2] 001-kosh-2-1100000-r1: ok
+[2/2] 002-redis-2x-773000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-2-0/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 1,050,000 | 1,100,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 773,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 813,000, 900,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-1-5, round 6: kosh-1 at 612,000, 644,000, kosh-2 at 650,000, 684,000, redis-1 at 387,000, 413,000, redis-2x at 826,000, 880,000
+[1/8] 001-redis-1-387000-r1: ok
+[2/8] 002-kosh-1-612000-r1: ok
+[3/8] 003-redis-2x-826000-r1: ok
+[4/8] 004-redis-1-413000-r1: ok
+[5/8] 005-redis-2x-880000-r1: ok
+[6/8] 006-kosh-1-644000-r1: ok
+[7/8] 007-kosh-2-650000-r1: ok
+[8/8] 008-kosh-2-684000-r1: ok
+8 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-1-5/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 612,000 | 644,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 684,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 413,000 |
+| redis-2x | 826,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 880,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 1ms-uniform, round 6: kosh-1 at 413,000, 440,000, kosh-2 at 612,000, 650,000, redis-1 at 387,000, 413,000, redis-2x at 1,100,000, 1,160,000
+[1/8] 001-redis-1-387000-r1: ok
+[2/8] 002-kosh-1-413000-r1: ok
+[3/8] 003-redis-2x-1100000-r1: ok
+[4/8] 004-redis-1-413000-r1: ok
+[5/8] 005-redis-2x-1160000-r1: ok
+[6/8] 006-kosh-1-440000-r1: ok
+[7/8] 007-kosh-2-612000-r1: ok
+[8/8] 008-kosh-2-650000-r1: ok
+8 ok - /home/ubuntu/loadlab-skew/study/1ms-uniform/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 413,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 612,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 413,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,100,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,160,000, 1,220,000, 1,500,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-1-5, round 6: kosh-2 at 999,000, 1,050,000
+[1/2] 001-kosh-2-1050000-r1: ok
+[2/2] 002-kosh-2-999000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-1-5/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 999,000 | 1,050,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 900,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 986,000, 1,080,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-2-0, round 6: kosh-2 at 1,050,000, 1,100,000, redis-2x at 773,000, 813,000
+[1/4] 001-redis-2x-773000-r1: ok
+[2/4] 002-kosh-2-1050000-r1: ok
+[3/4] 003-redis-2x-813000-r1: ok
+[4/4] 004-kosh-2-1100000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-2-0/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 1,050,000 | 1,100,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 773,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 813,000, 900,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 5ms-uniform, round 6: redis-2x at 1,240,000, 1,300,000
+[1/2] 001-redis-2x-1300000-r1: ok
+[2/2] 002-redis-2x-1240000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/5ms-uniform/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 880,000 | 950,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,240,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-2-0, round 6: kosh-1 at 644,000, 677,000, kosh-2 at 650,000, 684,000, redis-1 at 413,000, 440,000, redis-2x at 727,000, 775,000
+[1/8] 001-redis-1-413000-r1: ok
+[2/8] 002-kosh-1-644000-r1: ok
+[3/8] 003-redis-2x-727000-r1: ok
+[4/8] 004-redis-1-440000-r1: ok
+[5/8] 005-redis-2x-775000-r1: ok
+[6/8] 006-kosh-1-677000-r1: ok
+[7/8] 007-kosh-2-650000-r1: ok
+[8/8] 008-kosh-2-684000-r1: ok
+8 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-2-0/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 612,000 | 677,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 644,000 |
+| kosh-2 | 650,000 | 684,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 413,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 727,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 775,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-2-0, round 7: kosh-1 at 612,000, 644,000, kosh-2 at 650,000, 684,000
+[1/4] 001-kosh-2-684000-r1: ok
+[2/4] 002-kosh-1-612000-r1: ok
+[3/4] 003-kosh-2-650000-r1: ok
+[4/4] 004-kosh-1-644000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-2-0/round-7
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 612,000 | 644,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 684,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 413,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 727,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 775,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-1-5, round 7: kosh-1 at 612,000, 644,000, kosh-2 at 650,000, 684,000
+[1/4] 001-kosh-2-684000-r1: ok
+[2/4] 002-kosh-1-612000-r1: ok
+[3/4] 003-kosh-2-650000-r1: ok
+[4/4] 004-kosh-1-644000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-1-5/round-7
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 612,000 | 644,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 684,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 413,000 |
+| redis-2x | 826,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 880,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-2-0, round 7: kosh-2 at 1,050,000, 1,100,000, redis-2x at 773,000, 813,000
+[1/4] 001-redis-2x-813000-r1: ok
+[2/4] 002-kosh-2-1050000-r1: ok
+[3/4] 003-redis-2x-773000-r1: ok
+[4/4] 004-kosh-2-1100000-r1: ok
+4 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-2-0/round-7
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 950,000 | 1,100,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,050,000 |
+| redis-2x | 773,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 813,000, 900,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-1-5, round 7: kosh-2 at 999,000, 1,050,000
+[1/2] 001-kosh-2-1050000-r1: ok
+[2/2] 002-kosh-2-999000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-1-5/round-7
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 999,000 | 1,050,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 900,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 986,000, 1,080,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-uniform, round 7: redis-2x at 1,100,000, 1,160,000
+[1/2] 001-redis-2x-1160000-r1: ok
+[2/2] 002-redis-2x-1100000-r1: ok
+2 ok - /home/ubuntu/loadlab-skew/study/1ms-uniform/round-7
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 413,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 612,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 387,000 | 413,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 1,100,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,160,000, 1,220,000, 1,500,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-2-0, round 8: kosh-2 at 999,000
+[1/1] 001-kosh-2-999000-r1: ok
+1 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-2-0/round-8
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 999,000 | 1,100,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,050,000 |
+| redis-2x | 773,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 813,000, 900,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 1ms-zipf-2-0, round 8: kosh-1 at 612,000
+[1/1] 001-kosh-1-612000-r1: ok
+1 ok - /home/ubuntu/loadlab-skew/study/1ms-zipf-2-0/round-8
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 612,000 | 644,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 650,000 | 684,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 413,000 | 440,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 727,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 775,000, 1,000,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-2-0, round 9: kosh-2 at 999,000
+[1/1] 001-kosh-2-999000-r1: ok
+1 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-2-0/round-9
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 999,000 | 1,100,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,050,000 |
+| redis-2x | 773,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 813,000, 900,000, 1,300,000; nothing failed: the real limit is higher |
+
+== 5ms-zipf-2-0, round 10: kosh-2 at 999,000
+[1/1] 001-kosh-2-999000-r1: ok
+1 ok - /home/ubuntu/loadlab-skew/study/5ms-zipf-2-0/round-10
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 999,000 | 1,100,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,050,000 |
+| redis-2x | 773,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 813,000, 900,000, 1,300,000; nothing failed: the real limit is higher |
+FAIL  clock: during the searches: the same in 162 of 172 runs (needs within 5% of 1,997 (server) and 1,794 MHz (generator) in all)
+
+==== shift (21:59:42)
+[1/6] 001-redis-2x-582000-r1: ok
+[2/6] 002-kosh-2-520000-r1: ok
+[3/6] 003-redis-2x-582000-r2: ok
+[4/6] 004-kosh-2-520000-r2: ok
+[5/6] 005-redis-2x-582000-r3: ok
+[6/6] 006-kosh-2-520000-r3: ok
+6 ok - /home/ubuntu/loadlab-skew/study/shift
+PASS  clock: during the shifts: the same in 6 of 6 runs (needs within 5% of 1,997 (server) and 1,794 MHz (generator) in all)
+
+/home/ubuntu/loadlab-skew/study/summary.md
+
+# Hot keys
+
+Server CPUs 3,6, generator CPUs 9,10,11,12,13,14,15.
+
+| Check | Pass mark | Measured |  |
+| --- | --- | --- | --- |
+| health: latest request of the generator | < 5 ms | 2.02 µs | PASS |
+| health: generator lateness, p99 | < 500 µs | 263 ns | PASS |
+| health: request p99 | < 500 µs | 28.9 µs | PASS |
+| repeat: p99 of 5 identical runs | all stated, within 10% | 44.3 µs to 44.5 µs, 0.6% apart | PASS |
+| clock: during the repeats | within 5% of 1,997 (server) and 1,794 MHz (generator) in all | the same in 8 of 8 runs | PASS |
+| clock: during the searches | within 5% of 1,997 (server) and 1,794 MHz (generator) in all | the same in 162 of 172 runs | **FAIL** |
+| clock: during the shifts | within 5% of 1,997 (server) and 1,794 MHz (generator) in all | the same in 6 of 6 runs | PASS |
+
+These runs had another clock than the rest, so they can't be compared with them:
+
+- 1ms-uniform/round-1/003-kosh-1-300000-r1: the server fell to 1868 MHz
+- 1ms-uniform/round-1/008-kosh-1-500000-r1: the server fell to 1800 MHz
+- 1ms-uniform/round-2/002-kosh-1-387000-r1: the server fell to 1800 MHz
+- 1ms-uniform/round-3/002-kosh-1-440000-r1: the server fell to 1800 MHz
+- 1ms-uniform/round-4/004-kosh-1-413000-r1: the server fell to 1800 MHz
+- 1ms-uniform/round-5/002-kosh-1-440000-r1: the server fell to 1800 MHz
+- 1ms-uniform/round-5/004-kosh-1-413000-r1: the server fell to 1800 MHz
+- 1ms-uniform/round-6/002-kosh-1-413000-r1: the server fell to 1800 MHz
+- 1ms-uniform/round-6/006-kosh-1-440000-r1: the server fell to 1800 MHz
+- 5ms-uniform/round-4/001-kosh-2-950000-r1: the server fell to 1803 MHz
+
+## Clock
+
+| Clock tried, MHz | For two minutes | Server's lowest, MHz | Generator's mean, MHz |
+| ---: | --- | ---: | ---: |
+| 2,000 | held | 2,000 | 1,984 |
+
+Every CPU was set to 1,800 MHz. The server's really ran at 1,997 and the generator's at 1,794.
+
+## Repeats
+
+| Arrivals | p99 of each run | Generator late, p99 | Runs that could state a p99 |
+| --- | ---: | ---: | ---: |
+| constant | 44.3 µs · 44.5 µs · 44.5 µs · 44.5 µs · 44.5 µs | 1.57 µs · 1.5 µs · 1.82 µs · 1.85 µs · 1.55 µs | 5 |
+| poisson | 64.8 µs · 65.5 µs · 65 µs | 7.9 µs · 7.97 µs · 8.06 µs | 0 |
+
+## Hot keys, 99% within 1 ms
+
+| Server | Keys | Busiest owner's share | Every run passed at | Fails at | H1 predicts | Capacity is | Notes |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| kosh-1 | uniform | 100% | 413,000 | 440,000 | – | – | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-1 | Zipf 1.5 | 100% | 612,000 | 644,000 | 413,000 – 440,000 | more than H1 predicts | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-1 | Zipf 2.0 | 100% | 612,000 | 644,000 | 413,000 – 440,000 | more than H1 predicts | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | uniform | 50.14% | 612,000 | 650,000 | – | – | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | Zipf 1.5 | 62.13% | 650,000 | 684,000 | 494,000 – 525,000 | more than H1 predicts | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | Zipf 2.0 | 74.43% | 650,000 | 684,000 | 412,000 – 438,000 | more than H1 predicts | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | uniform | 100% | 387,000 | 413,000 | – | – | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | Zipf 1.5 | 100% | 387,000 | 440,000 | 387,000 – 413,000 | as H1 predicts | fewer than 3 repeats at some rates: a first look, not a result; undecided: 413,000 |
+| redis-1 | Zipf 2.0 | 100% | 413,000 | 440,000 | 387,000 – 413,000 | more than H1 predicts | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | uniform | 50.02% | 1,100,000 | not reached | – | – | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,160,000, 1,220,000, 1,500,000; nothing failed: the real limit is higher |
+| redis-2x | Zipf 1.5 | 67.91% | 826,000 | not reached | 810,000 – not reached | undecided: a bound is missing | fewer than 3 repeats at some rates: a first look, not a result; undecided: 880,000, 1,000,000; nothing failed: the real limit is higher |
+| redis-2x | Zipf 2.0 | 78.32% | 727,000 | not reached | 703,000 – not reached | undecided: a bound is missing | fewer than 3 repeats at some rates: a first look, not a result; undecided: 775,000, 1,000,000; nothing failed: the real limit is higher |
+
+## Hot keys, 99% within 5 ms
+
+| Server | Keys | Busiest owner's share | Every run passed at | Fails at | H1 predicts | Capacity is | Notes |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| kosh-2 | uniform | 50.14% | 880,000 | 950,000 | – | – | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | Zipf 1.5 | 62.13% | 999,000 | 1,050,000 | 710,000 – 767,000 | more than H1 predicts | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | Zipf 2.0 | 74.44% | 999,000 | 1,100,000 | 593,000 – 640,000 | more than H1 predicts | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,050,000 |
+| redis-2x | uniform | 50.02% | 1,240,000 | not reached | – | – | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,300,000; nothing failed: the real limit is higher |
+| redis-2x | Zipf 1.5 | 67.91% | 900,000 | not reached | 913,000 – not reached | undecided: a bound is missing | fewer than 3 repeats at some rates: a first look, not a result; undecided: 986,000, 1,080,000, 1,300,000; nothing failed: the real limit is higher |
+| redis-2x | Zipf 2.0 | 78.32% | 773,000 | not reached | 792,000 – not reached | undecided: a bound is missing | fewer than 3 repeats at some rates: a first look, not a result; undecided: 813,000, 900,000, 1,300,000; nothing failed: the real limit is higher |
+
+## The hot keys change owners at 30 s
+
+| Server | Offered req/s | Worst second before | Bad seconds before | Worst second after | Bad seconds after | Good for good after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| kosh-2 | 520,000 | 99.88% | 0 | 99.85% | 0 | 0 s |
+| kosh-2 | 520,000 | 99.89% | 0 | 99.86% | 0 | 0 s |
+| kosh-2 | 520,000 | 99.81% | 0 | 99.87% | 0 | 0 s |
+| redis-2x | 582,000 | 99.70% | 0 | 99.88% | 0 | 0 s |
+| redis-2x | 582,000 | 99.80% | 0 | 99.85% | 0 | 0 s |
+| redis-2x | 582,000 | 99.80% | 0 | 99.86% | 0 | 0 s |
+Done at 22:06, exit status 1
