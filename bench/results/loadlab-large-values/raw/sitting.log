@@ -1,0 +1,1541 @@
+== 1/4 Installing the tools (19:12)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../gcc-16-base_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking gcc-16-base:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Setting up gcc-16-base:amd64 (16-20260322-1ubuntu1.1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../libstdc++6_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libstdc++6:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Setting up libstdc++6:amd64 (16-20260322-1ubuntu1.1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../libgomp1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libgomp1:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Preparing to unpack .../libatomic1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libatomic1:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Preparing to unpack .../libgcc-s1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libgcc-s1:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Setting up libgcc-s1:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libcc1-0:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../00-libcc1-0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libcc1-0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libitm1:amd64.
+Preparing to unpack .../01-libitm1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libitm1:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libasan8:amd64.
+Preparing to unpack .../02-libasan8_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libasan8:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package liblsan0:amd64.
+Preparing to unpack .../03-liblsan0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking liblsan0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libtsan2:amd64.
+Preparing to unpack .../04-libtsan2_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libtsan2:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libubsan1:amd64.
+Preparing to unpack .../05-libubsan1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libubsan1:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libhwasan0:amd64.
+Preparing to unpack .../06-libhwasan0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libhwasan0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libquadmath0:amd64.
+Preparing to unpack .../07-libquadmath0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libquadmath0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libgcc-15-dev:amd64.
+Preparing to unpack .../08-libgcc-15-dev_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking libgcc-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package gcc-15-x86-64-linux-gnu.
+Preparing to unpack .../09-gcc-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking gcc-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Selecting previously unselected package gcc-15.
+Preparing to unpack .../10-gcc-15_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking gcc-15 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package gcc-x86-64-linux-gnu.
+Preparing to unpack .../11-gcc-x86-64-linux-gnu_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking gcc-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package gcc.
+Preparing to unpack .../12-gcc_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking gcc (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package libstdc++-15-dev:amd64.
+Preparing to unpack .../13-libstdc++-15-dev_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking libstdc++-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package g++-15-x86-64-linux-gnu.
+Preparing to unpack .../14-g++-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking g++-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Selecting previously unselected package g++-15.
+Preparing to unpack .../15-g++-15_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking g++-15 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package g++-x86-64-linux-gnu.
+Preparing to unpack .../16-g++-x86-64-linux-gnu_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking g++-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package g++.
+Preparing to unpack .../17-g++_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking g++ (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package make.
+Preparing to unpack .../18-make_4.4.1-3_amd64.deb ...
+Unpacking make (4.4.1-3) ...
+Selecting previously unselected package libdpkg-perl.
+Preparing to unpack .../19-libdpkg-perl_1.23.7ubuntu1.1_all.deb ...
+Unpacking libdpkg-perl (1.23.7ubuntu1.1) ...
+Selecting previously unselected package lto-disabled-list.
+Preparing to unpack .../20-lto-disabled-list_79_all.deb ...
+Unpacking lto-disabled-list (79) ...
+Selecting previously unselected package dpkg-dev.
+Preparing to unpack .../21-dpkg-dev_1.23.7ubuntu1.1_all.deb ...
+Unpacking dpkg-dev (1.23.7ubuntu1.1) ...
+Selecting previously unselected package libcrypt-dev:amd64.
+Preparing to unpack .../22-libcrypt-dev_1%3a4.5.1-1_amd64.deb ...
+Unpacking libcrypt-dev:amd64 (1:4.5.1-1) ...
+Selecting previously unselected package build-essential.
+Preparing to unpack .../23-build-essential_12.12ubuntu2.26.04.2_amd64.deb ...
+Unpacking build-essential (12.12ubuntu2.26.04.2) ...
+Selecting previously unselected package cmake-data.
+Preparing to unpack .../24-cmake-data_4.2.3-2ubuntu2_all.deb ...
+Unpacking cmake-data (4.2.3-2ubuntu2) ...
+Preparing to unpack .../25-libcurl4t64_8.18.0-1ubuntu2.9_amd64.deb ...
+Unpacking libcurl4t64:amd64 (8.18.0-1ubuntu2.9) over (8.18.0-1ubuntu2.4) ...
+Selecting previously unselected package libjsoncpp26:amd64.
+Preparing to unpack .../26-libjsoncpp26_1.9.6-5_amd64.deb ...
+Unpacking libjsoncpp26:amd64 (1.9.6-5) ...
+Selecting previously unselected package librhash1:amd64.
+Preparing to unpack .../27-librhash1_1.4.6-1.1_amd64.deb ...
+Unpacking librhash1:amd64 (1.4.6-1.1) ...
+Selecting previously unselected package cmake.
+Preparing to unpack .../28-cmake_4.2.3-2ubuntu2_amd64.deb ...
+Unpacking cmake (4.2.3-2ubuntu2) ...
+Selecting previously unselected package curl.
+Preparing to unpack .../29-curl_8.18.0-1ubuntu2.9_amd64.deb ...
+Unpacking curl (8.18.0-1ubuntu2.9) ...
+Selecting previously unselected package libfakeroot:amd64.
+Preparing to unpack .../30-libfakeroot_1.37.2-1_amd64.deb ...
+Unpacking libfakeroot:amd64 (1.37.2-1) ...
+Selecting previously unselected package fakeroot.
+Preparing to unpack .../31-fakeroot_1.37.2-1_amd64.deb ...
+Unpacking fakeroot (1.37.2-1) ...
+Selecting previously unselected package libalgorithm-diff-perl.
+Preparing to unpack .../32-libalgorithm-diff-perl_1.201-1_all.deb ...
+Unpacking libalgorithm-diff-perl (1.201-1) ...
+Selecting previously unselected package libalgorithm-diff-xs-perl.
+Preparing to unpack .../33-libalgorithm-diff-xs-perl_0.04-9_amd64.deb ...
+Unpacking libalgorithm-diff-xs-perl (0.04-9) ...
+Selecting previously unselected package libalgorithm-merge-perl.
+Preparing to unpack .../34-libalgorithm-merge-perl_0.08-5_all.deb ...
+Unpacking libalgorithm-merge-perl (0.08-5) ...
+Preparing to unpack .../35-libcurl3t64-gnutls_8.18.0-1ubuntu2.9_amd64.deb ...
+Unpacking libcurl3t64-gnutls:amd64 (8.18.0-1ubuntu2.9) over (8.18.0-1ubuntu2.4) ...
+Selecting previously unselected package libfile-fcntllock-perl.
+Preparing to unpack .../36-libfile-fcntllock-perl_0.22-4ubuntu6_amd64.deb ...
+Unpacking libfile-fcntllock-perl (0.22-4ubuntu6) ...
+Setting up lto-disabled-list (79) ...
+Setting up libcurl4t64:amd64 (8.18.0-1ubuntu2.9) ...
+Setting up libfile-fcntllock-perl (0.22-4ubuntu6) ...
+Setting up libalgorithm-diff-perl (1.201-1) ...
+Setting up libcurl3t64-gnutls:amd64 (8.18.0-1ubuntu2.9) ...
+Setting up libgomp1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libfakeroot:amd64 (1.37.2-1) ...
+Setting up fakeroot (1.37.2-1) ...
+update-alternatives: using /usr/bin/fakeroot-sysv to provide /usr/bin/fakeroot (fakeroot) in auto mode
+Setting up make (4.4.1-3) ...
+Setting up libjsoncpp26:amd64 (1.9.6-5) ...
+Setting up libquadmath0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libatomic1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libdpkg-perl (1.23.7ubuntu1.1) ...
+Setting up libubsan1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libhwasan0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libcrypt-dev:amd64 (1:4.5.1-1) ...
+Setting up libasan8:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up cmake-data (4.2.3-2ubuntu2) ...
+Setting up librhash1:amd64 (1.4.6-1.1) ...
+Setting up curl (8.18.0-1ubuntu2.9) ...
+Setting up libtsan2:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libalgorithm-diff-xs-perl (0.04-9) ...
+Setting up libcc1-0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up liblsan0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libitm1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libalgorithm-merge-perl (0.08-5) ...
+Setting up libgcc-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Setting up dpkg-dev (1.23.7ubuntu1.1) ...
+Setting up gcc-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Setting up gcc-15 (15.2.0-16ubuntu1) ...
+Setting up libstdc++-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Setting up cmake (4.2.3-2ubuntu2) ...
+Setting up g++-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Setting up gcc-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Setting up gcc (4:15.2.0-5ubuntu1) ...
+Setting up g++-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Setting up g++-15 (15.2.0-16ubuntu1) ...
+Setting up g++ (4:15.2.0-5ubuntu1) ...
+update-alternatives: using /usr/bin/g++ to provide /usr/bin/c++ (c++) in auto mode
+Setting up build-essential (12.12ubuntu2.26.04.2) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Processing triggers for libc-bin (2.43-2ubuntu2.3) ...
+== 2/4 Building the servers (19:13)
+[ 33%] Building CXX object CMakeFiles/kosh-server.dir/src/RedisLite.cpp.o
+[ 33%] Building CXX object CMakeFiles/kosh-server.dir/src/Commands.cpp.o
+[ 33%] Building CXX object CMakeFiles/kosh-server.dir/src/InMemoryStorage.cpp.o
+[ 44%] Building CXX object CMakeFiles/kosh-server.dir/src/server_main.cpp.o
+[ 55%] Building CXX object CMakeFiles/kosh-server.dir/src/Server.cpp.o
+[ 66%] Building CXX object CMakeFiles/kosh-server.dir/src/EventLoop.cpp.o
+[ 77%] Building CXX object CMakeFiles/kosh-server.dir/src/Poller.cpp.o
+[ 88%] Building CXX object CMakeFiles/kosh-server.dir/src/AOFLogger.cpp.o
+[100%] Linking CXX executable kosh-server
+[100%] Built target kosh-server
+[ 50%] Building CXX object CMakeFiles/kosh-loadgen.dir/bench/loadgen.cpp.o
+[100%] Linking CXX executable kosh-loadgen
+[100%] Built target kosh-loadgen
+Redis server v=8.10.3 sha=00000000:1 malloc=jemalloc-5.3.0 bits=64 build=a8087b01bb47108e
+Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.2.1 bits=64 build=ccf65cae30c446ce
+/home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-server
+Valkey server v=8.1.11 sha=00000000:1 malloc=jemalloc-5.3.0 bits=64 build=9aab8adc5559f278
+/home/ubuntu/loadlab-work/engines/valkey-8.1.11/src/valkey-server
+[ 12%] Building CXX object CMakeFiles/kosh-server.dir/AOFLogger.cpp.o
+[ 25%] Building CXX object CMakeFiles/kosh-server.dir/InMemoryStorage.cpp.o
+[ 37%] Building CXX object CMakeFiles/kosh-server.dir/RedisLite.cpp.o
+[ 50%] Building CXX object CMakeFiles/kosh-server.dir/Server.cpp.o
+[ 62%] Building CXX object CMakeFiles/kosh-server.dir/Commands.cpp.o
+[ 75%] Building CXX object CMakeFiles/kosh-server.dir/server_main.cpp.o
+[ 87%] Building CXX object CMakeFiles/kosh-server.dir/Poller.cpp.o
+[100%] Linking CXX executable kosh-server
+[100%] Built target kosh-server
+[ 11%] Building CXX object CMakeFiles/kosh-server.dir/Server.cpp.o
+[ 22%] Building CXX object CMakeFiles/kosh-server.dir/Commands.cpp.o
+[ 33%] Building CXX object CMakeFiles/kosh-server.dir/AOFLogger.cpp.o
+[ 44%] Building CXX object CMakeFiles/kosh-server.dir/server_main.cpp.o
+[ 55%] Building CXX object CMakeFiles/kosh-server.dir/InMemoryStorage.cpp.o
+[ 77%] Building CXX object CMakeFiles/kosh-server.dir/EventLoop.cpp.o
+[ 77%] Building CXX object CMakeFiles/kosh-server.dir/Poller.cpp.o
+[ 88%] Building CXX object CMakeFiles/kosh-server.dir/RedisLite.cpp.o
+[100%] Linking CXX executable kosh-server
+[100%] Built target kosh-server
+== 3/4 Setting the machine up (19:16)
+== 4/4 Measuring, at most about 210 minutes (19:16). Please don't use the laptop now.
+
+######## skew-again (19:16)
+waiting for the machine to calm down (load average 8.45)
+waiting for the machine to calm down (load average 6.58)
+waiting for the machine to calm down (load average 5.19)
+waiting for the machine to calm down (load average 4.11)
+waiting for the machine to calm down (load average 3.2)
+waiting for the machine to calm down (load average 2.49)
+waiting for the machine to calm down (load average 1.94)
+waiting for the machine to calm down (load average 1.57)
+waiting for the machine to calm down (load average 1.29)
+waiting for the machine to calm down (load average 1.01)
+
+==== clock (19:18:50)
+[1/1] 001-kosh-2-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/skew-again/clock-2000
+2000 MHz: held, lowest {'server': 2000, 'generator': 1982}
+[1/1] 001-kosh-2-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/skew-again/clock-reference
+Every CPU is set to 1800 MHz from now on, and runs at {'server': 2000, 'generator': 1793}
+
+==== health (19:23:03)
+[1/1] 001-kosh-1-1000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/skew-again/health
+PASS  health: latest request of the generator: 334 µs (needs < 5 ms)
+PASS  health: generator lateness, p99: 259 ns (needs < 500 µs)
+PASS  health: request p99: 26 µs (needs < 500 µs)
+
+==== repeat (19:25:05)
+[1/5] 001-kosh-2-200000-r1: ok
+[2/5] 002-kosh-2-200000-r2: ok
+[3/5] 003-kosh-2-200000-r3: ok
+[4/5] 004-kosh-2-200000-r4: ok
+[5/5] 005-kosh-2-200000-r5: ok
+5 ok - /home/ubuntu/loadlab-sitting/skew-again/repeat-constant
+PASS  repeat: p99 of 5 identical runs: 43.8 µs to 44.8 µs, 2.3% apart (needs all stated, within 10%)
+[1/3] 001-kosh-2-200000-r1: ok
+[2/3] 002-kosh-2-200000-r2: ok
+[3/3] 003-kosh-2-200000-r3: ok
+3 ok - /home/ubuntu/loadlab-sitting/skew-again/repeat-poisson
+PASS  clock: during the repeats: the same in 8 of 8 runs (needs within 5% of 2,000 (server) and 1,793 MHz (generator) in all)
+
+==== skew (19:27:32)
+
+== 0-5ms-zipf-1-5, round 1: kosh-2 at 400,000, 600,000, redis-2x at 450,000, 700,000
+[1/4] 001-redis-2x-700000-r1: ok
+[2/4] 002-redis-2x-450000-r1: ok
+[3/4] 003-kosh-2-600000-r1: ok
+[4/4] 004-kosh-2-400000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-1-5/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 400,000 | 600,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 450,000 | 700,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-uniform, round 1: kosh-2 at 400,000, 600,000, redis-2x at 450,000, 700,000
+[1/4] 001-redis-2x-700000-r1: ok
+[2/4] 002-redis-2x-450000-r1: ok
+[3/4] 003-kosh-2-600000-r1: ok
+[4/4] 004-kosh-2-400000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-uniform/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 400,000 | 600,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 700,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; nothing failed: the real limit is higher |
+
+== 0-5ms-zipf-2-0, round 1: kosh-2 at 400,000, 600,000, redis-2x at 450,000, 700,000
+[1/4] 001-redis-2x-700000-r1: ok
+[2/4] 002-redis-2x-450000-r1: ok
+[3/4] 003-kosh-2-600000-r1: ok
+[4/4] 004-kosh-2-400000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-2-0/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 400,000 | 600,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 450,000 | 700,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-zipf-1-5, round 2: kosh-2 at 490,000, redis-2x at 561,000
+[1/2] 001-kosh-2-490000-r1: ok
+[2/2] 002-redis-2x-561000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-1-5/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 490,000 | 600,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 561,000 | 700,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-uniform, round 2: kosh-2 at 490,000, redis-2x at 1,050,000
+[1/2] 001-kosh-2-490000-r1: ok
+[2/2] 002-redis-2x-1050000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-uniform/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 400,000 | 490,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 700,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 1,050,000; nothing failed: the real limit is higher |
+
+== 0-5ms-zipf-2-0, round 2: kosh-2 at 490,000, redis-2x at 561,000
+[1/2] 001-kosh-2-490000-r1: ok
+[2/2] 002-redis-2x-561000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-2-0/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 490,000 | 600,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 450,000 | 561,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-zipf-1-5, round 3: kosh-2 at 542,000, redis-2x at 627,000
+[1/2] 001-redis-2x-627000-r1: ok
+[2/2] 002-kosh-2-542000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-1-5/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 490,000 | 542,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 561,000 | 627,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-zipf-2-0, round 3: kosh-2 at 542,000, redis-2x at 502,000
+[1/2] 001-redis-2x-502000-r1: ok
+[2/2] 002-kosh-2-542000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-2-0/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 490,000 | 542,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 502,000 | 561,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-uniform, round 3: kosh-2 at 443,000, redis-2x at 857,000
+[1/2] 001-redis-2x-857000-r1: ok
+[2/2] 002-kosh-2-443000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-uniform/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 443,000 | 490,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 700,000 | 857,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-zipf-2-0, round 4: kosh-2 at 515,000, redis-2x at 531,000
+[1/2] 001-redis-2x-531000-r1: ok
+[2/2] 002-kosh-2-515000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-2-0/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 515,000 | 542,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 502,000 | 531,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-zipf-1-5, round 4: kosh-2 at 515,000, redis-2x at 593,000
+[1/2] 001-redis-2x-593000-r1: ok
+[2/2] 002-kosh-2-515000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-1-5/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 515,000 | 542,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 593,000 | 627,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-uniform, round 4: kosh-2 at 466,000, redis-2x at 775,000
+[1/2] 001-redis-2x-775000-r1: ok
+[2/2] 002-kosh-2-466000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-uniform/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 466,000 | 490,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 700,000 | 775,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-zipf-1-5, round 5: kosh-2 at 515,000, 542,000, redis-2x at 593,000, 627,000
+[1/4] 001-redis-2x-593000-r1: ok
+[2/4] 002-kosh-2-515000-r1: ok
+[3/4] 003-kosh-2-542000-r1: ok
+[4/4] 004-redis-2x-627000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-1-5/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 515,000 | 542,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 593,000 | 627,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-uniform, round 5: kosh-2 at 466,000, 490,000, redis-2x at 737,000
+[1/3] 001-kosh-2-466000-r1: ok
+[2/3] 002-redis-2x-737000-r1: ok
+[3/3] 003-kosh-2-490000-r1: ok
+3 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-uniform/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 466,000 | 490,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 737,000 | 775,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-zipf-2-0, round 5: kosh-2 at 515,000, 542,000, redis-2x at 502,000, 531,000
+[1/4] 001-redis-2x-502000-r1: ok
+[2/4] 002-kosh-2-515000-r1: ok
+[3/4] 003-kosh-2-542000-r1: ok
+[4/4] 004-redis-2x-531000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-2-0/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 515,000 | 542,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 502,000 | 531,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-uniform, round 6: kosh-2 at 466,000, 490,000, redis-2x at 737,000, 775,000
+[1/4] 001-redis-2x-737000-r1: ok
+[2/4] 002-kosh-2-466000-r1: ok
+[3/4] 003-redis-2x-775000-r1: ok
+[4/4] 004-kosh-2-490000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-uniform/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 466,000 | 490,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 737,000 | 775,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-zipf-1-5, round 6: kosh-2 at 515,000, 542,000, redis-2x at 593,000, 627,000
+[1/4] 001-redis-2x-593000-r1: ok
+[2/4] 002-kosh-2-515000-r1: ok
+[3/4] 003-redis-2x-627000-r1: ok
+[4/4] 004-kosh-2-542000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-1-5/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 515,000 | 542,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 593,000 | 627,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-zipf-2-0, round 6: kosh-2 at 515,000, 542,000, redis-2x at 502,000, 531,000
+[1/4] 001-redis-2x-502000-r1: ok
+[2/4] 002-kosh-2-515000-r1: ok
+[3/4] 003-redis-2x-531000-r1: ok
+[4/4] 004-kosh-2-542000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-zipf-2-0/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 515,000 | 542,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 502,000 | 531,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== 0-5ms-uniform, round 7: redis-2x at 737,000, 775,000
+[1/2] 001-redis-2x-775000-r1: ok
+[2/2] 002-redis-2x-737000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-uniform/round-7
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 466,000 | 490,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 700,000 | 775,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 737,000 |
+
+== 0-5ms-uniform, round 8: redis-2x at 700,000
+[1/1] 001-redis-2x-700000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-uniform/round-8
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 466,000 | 490,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 700,000 | 775,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 737,000 |
+
+== 0-5ms-uniform, round 9: redis-2x at 700,000
+[1/1] 001-redis-2x-700000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/skew-again/0-5ms-uniform/round-9
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-2 | 466,000 | 490,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | 700,000 | 775,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 737,000 |
+FAIL  clock: during the searches of 'skew': the same in 56 of 57 runs (needs within 5% of 2,000 (server) and 1,793 MHz (generator) in all)
+
+==== cache (19:45:16)
+
+== cache-1ms-zipf-2-0, round 1: kosh-1 at 400,000, 600,000, redis-1 at 380,000, 500,000
+[1/4] 001-redis-1-500000-r1: ok
+[2/4] 002-redis-1-380000-r1: ok
+[3/4] 003-kosh-1-600000-r1: ok
+[4/4] 004-kosh-1-400000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-zipf-2-0/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 600,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; nothing failed: the real limit is higher |
+| redis-1 | 380,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform, round 1: kosh-1 at 400,000, 600,000, redis-1 at 380,000, 500,000
+[1/4] 001-redis-1-500000-r1: ok
+[2/4] 002-redis-1-380000-r1: ok
+[3/4] 003-kosh-1-600000-r1: ok
+[4/4] 004-kosh-1-400000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 400,000 | 600,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 380,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform-1-000-keys, round 1: kosh-1 at 400,000, 600,000, redis-1 at 380,000, 500,000
+[1/4] 001-redis-1-500000-r1: ok
+[2/4] 002-redis-1-380000-r1: ok
+[3/4] 003-kosh-1-600000-r1: ok
+[4/4] 004-kosh-1-400000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform-1-000-keys/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 600,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; nothing failed: the real limit is higher |
+| redis-1 | 380,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-zipf-2-0, round 2: kosh-1 at 900,000, redis-1 at 436,000
+[1/2] 001-kosh-1-900000-r1: ok
+[2/2] 002-redis-1-436000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-zipf-2-0/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 600,000 | 900,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 380,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform, round 2: kosh-1 at 490,000, redis-1 at 436,000
+[1/2] 001-kosh-1-490000-r1: ok
+[2/2] 002-redis-1-436000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 400,000 | 490,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 380,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform-1-000-keys, round 2: kosh-1 at 900,000, redis-1 at 436,000
+[1/2] 001-kosh-1-900000-r1: ok
+[2/2] 002-redis-1-436000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform-1-000-keys/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 600,000 | 900,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 380,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-zipf-2-0, round 3: kosh-1 at 735,000, redis-1 at 407,000
+[1/2] 001-redis-1-407000-r1: ok
+[2/2] 002-kosh-1-735000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-zipf-2-0/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 600,000 | 735,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform-1-000-keys, round 3: kosh-1 at 735,000, redis-1 at 407,000
+[1/2] 001-redis-1-407000-r1: ok
+[2/2] 002-kosh-1-735000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform-1-000-keys/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 600,000 | 735,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform, round 3: kosh-1 at 443,000, redis-1 at 407,000
+[1/2] 001-redis-1-407000-r1: ok
+[2/2] 002-kosh-1-443000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 400,000 | 443,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 380,000 | 407,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform-1-000-keys, round 4: kosh-1 at 664,000, redis-1 at 407,000, 436,000
+[1/3] 001-redis-1-407000-r1: ok
+[2/3] 002-kosh-1-664000-r1: ok
+[3/3] 003-redis-1-436000-r1: ok
+3 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform-1-000-keys/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 600,000 | 664,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-zipf-2-0, round 4: kosh-1 at 664,000, redis-1 at 407,000, 436,000
+[1/3] 001-redis-1-407000-r1: ok
+[2/3] 002-kosh-1-664000-r1: ok
+[3/3] 003-redis-1-436000-r1: ok
+3 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-zipf-2-0/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 600,000 | 664,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform, round 4: kosh-1 at 421,000, redis-1 at 380,000, 407,000
+[1/3] 001-redis-1-380000-r1: ok
+[2/3] 002-kosh-1-421000-r1: ok
+[3/3] 003-redis-1-407000-r1: ok
+3 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 421,000 | 443,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 380,000 | 407,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-zipf-2-0, round 5: kosh-1 at 631,000, redis-1 at 407,000, 436,000
+[1/3] 001-kosh-1-631000-r1: ok
+[2/3] 002-redis-1-436000-r1: ok
+[3/3] 003-redis-1-407000-r1: ok
+3 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-zipf-2-0/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 631,000 | 664,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform, round 5: kosh-1 at 421,000, 443,000, redis-1 at 380,000, 407,000
+[1/4] 001-redis-1-380000-r1: ok
+[2/4] 002-kosh-1-421000-r1: ok
+[3/4] 003-kosh-1-443000-r1: ok
+[4/4] 004-redis-1-407000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 421,000 | 443,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 380,000 | 407,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform-1-000-keys, round 5: kosh-1 at 631,000, redis-1 at 407,000, 436,000
+[1/3] 001-kosh-1-631000-r1: ok
+[2/3] 002-redis-1-436000-r1: ok
+[3/3] 003-redis-1-407000-r1: ok
+3 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform-1-000-keys/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 600,000 | 631,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform, round 6: kosh-1 at 421,000, 443,000
+[1/2] 001-kosh-1-443000-r1: ok
+[2/2] 002-kosh-1-421000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 421,000 | 443,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 380,000 | 407,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-zipf-2-0, round 6: kosh-1 at 631,000, 664,000
+[1/2] 001-kosh-1-664000-r1: ok
+[2/2] 002-kosh-1-631000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-zipf-2-0/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 631,000 | 664,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform-1-000-keys, round 6: kosh-1 at 600,000, 631,000
+[1/2] 001-kosh-1-631000-r1: ok
+[2/2] 002-kosh-1-600000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform-1-000-keys/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 600,000 | 664,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 631,000 |
+| redis-1 | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-uniform-1-000-keys, round 7: kosh-1 at 600,000, 631,000
+[1/2] 001-kosh-1-631000-r1: ok
+[2/2] 002-kosh-1-600000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-uniform-1-000-keys/round-7
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 600,000 | 631,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== cache-1ms-zipf-2-0, round 7: kosh-1 at 631,000, 664,000
+[1/2] 001-kosh-1-664000-r1: ok
+[2/2] 002-kosh-1-631000-r1: ok
+2 ok - /home/ubuntu/loadlab-sitting/skew-again/cache-1ms-zipf-2-0/round-7
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 631,000 | 664,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+FAIL  clock: during the searches of 'cache': the same in 44 of 53 runs (needs within 5% of 2,000 (server) and 1,793 MHz (generator) in all)
+
+/home/ubuntu/loadlab-sitting/skew-again/summary.md
+# Hot keys
+
+Server CPUs 3,6, generator CPUs 9,10,11,12,13,14,15.
+
+| Check | Pass mark | Measured |  |
+| --- | --- | --- | --- |
+| health: latest request of the generator | < 5 ms | 334 µs | PASS |
+| health: generator lateness, p99 | < 500 µs | 259 ns | PASS |
+| health: request p99 | < 500 µs | 26 µs | PASS |
+| repeat: p99 of 5 identical runs | all stated, within 10% | 43.8 µs to 44.8 µs, 2.3% apart | PASS |
+| clock: during the repeats | within 5% of 2,000 (server) and 1,793 MHz (generator) in all | the same in 8 of 8 runs | PASS |
+| clock: during the searches of 'skew' | within 5% of 2,000 (server) and 1,793 MHz (generator) in all | the same in 56 of 57 runs | **FAIL** |
+| clock: during the searches of 'cache' | within 5% of 2,000 (server) and 1,793 MHz (generator) in all | the same in 44 of 53 runs | **FAIL** |
+
+These runs had another clock than the rest, so they can't be compared with them:
+
+- 0-5ms-zipf-2-0/round-5/004-redis-2x-531000-r1: the generator fell to 1701 MHz
+- cache-1ms-uniform/round-1/003-kosh-1-600000-r1: the server fell to 1800 MHz
+- cache-1ms-uniform/round-1/004-kosh-1-400000-r1: the server fell to 1800 MHz
+- cache-1ms-uniform/round-2/001-kosh-1-490000-r1: the server fell to 1800 MHz
+- cache-1ms-uniform/round-3/002-kosh-1-443000-r1: the server fell to 1800 MHz
+- cache-1ms-uniform/round-4/002-kosh-1-421000-r1: the server fell to 1800 MHz
+- cache-1ms-uniform/round-5/002-kosh-1-421000-r1: the server fell to 1800 MHz
+- cache-1ms-uniform/round-5/003-kosh-1-443000-r1: the server fell to 1800 MHz
+- cache-1ms-uniform/round-6/001-kosh-1-443000-r1: the server fell to 1800 MHz
+- cache-1ms-uniform/round-6/002-kosh-1-421000-r1: the server fell to 1800 MHz
+
+## Clock
+
+| Clock tried, MHz | For two minutes | Server's lowest, MHz | Generator's mean, MHz |
+| ---: | --- | ---: | ---: |
+| 2,000 | held | 2,000 | 1,982 |
+
+Every CPU was set to 1,800 MHz. The server's really ran at 2,000 and the generator's at 1,793.
+
+## Repeats
+
+| Arrivals | p99 of each run | Generator late, p99 | Runs that could state a p99 |
+| --- | ---: | ---: | ---: |
+| constant | 43.8 µs · 43.8 µs · 44.8 µs · 44 µs · 44 µs | 1.56 µs · 1.65 µs · 1.7 µs · 1.56 µs · 1.66 µs | 5 |
+| poisson | 67.1 µs · 67.1 µs · 65.3 µs | 8.13 µs · 8.13 µs · 8 µs | 0 |
+
+## Hot keys, 99% within 0.5 ms
+
+| Server | Keys | Busiest owner's share | Every run passed at | Fails at | H1 predicts | Capacity is | Notes |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| kosh-2 | uniform | 50.13% | 466,000 | 490,000 | – | – | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | Zipf 1.5 | 62.12% | 515,000 | 542,000 | 376,000 – 395,000 | more than H1 predicts | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | Zipf 2.0 | 74.43% | 515,000 | 542,000 | 314,000 – 330,000 | more than H1 predicts | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | uniform | 50.02% | 700,000 | 775,000 | – | – | fewer than 3 repeats at some rates: a first look, not a result; undecided: 737,000 |
+| redis-2x | Zipf 1.5 | 67.92% | 593,000 | 627,000 | 516,000 – 571,000 | more than H1 predicts | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-2x | Zipf 2.0 | 78.32% | 502,000 | 531,000 | 447,000 – 495,000 | more than H1 predicts | fewer than 3 repeats at some rates: a first look, not a result |
+
+## Hot keys or few keys, one CPU, 99% within 1 ms
+
+| Server | Keys | Every run passed at | Fails at | Notes |
+| --- | --- | ---: | ---: | --- |
+| kosh-1 | uniform | 421,000 | 443,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-1 | Zipf 2.0 | 631,000 | 664,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-1 | uniform, 1,000 keys | 600,000 | 631,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | uniform | 380,000 | 407,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | Zipf 2.0 | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | uniform, 1,000 keys | 407,000 | 436,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+Does the cache explain it?
+
+- kosh-1: yes: few keys are as fast as hot ones
+- redis-1: yes: few keys are as fast as hot ones
+skew-again ended at 20:01, exit status 1
+
+######## large (20:01)
+waiting for the machine to calm down (load average 6.98)
+waiting for the machine to calm down (load average 5.44)
+waiting for the machine to calm down (load average 4.23)
+waiting for the machine to calm down (load average 3.29)
+waiting for the machine to calm down (load average 2.56)
+waiting for the machine to calm down (load average 2.07)
+waiting for the machine to calm down (load average 1.61)
+waiting for the machine to calm down (load average 1.33)
+waiting for the machine to calm down (load average 1.1)
+
+==== clock (20:03:54)
+[1/1] 001-kosh-2-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/clock-2000
+2000 MHz: held, lowest {'server': 2000, 'generator': 1982}
+[1/1] 001-kosh-2-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/clock-reference
+Every CPU is set to 1800 MHz from now on, and runs at {'server': 1999, 'generator': 1792}
+
+==== health (20:08:07)
+[1/1] 001-kosh-1-1000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/health
+PASS  health: latest request of the generator: 347 µs (needs < 5 ms)
+PASS  health: generator lateness, p99: 261 ns (needs < 500 µs)
+PASS  health: request p99: 26 µs (needs < 500 µs)
+
+==== repeat (20:10:10)
+[1/5] 001-kosh-2-200000-r1: ok
+[2/5] 002-kosh-2-200000-r2: ok
+[3/5] 003-kosh-2-200000-r3: ok
+[4/5] 004-kosh-2-200000-r4: ok
+[5/5] 005-kosh-2-200000-r5: ok
+5 ok - /home/ubuntu/loadlab-sitting/large/repeat-constant
+PASS  repeat: p99 of 5 identical runs: 44.3 µs to 44.8 µs, 1.2% apart (needs all stated, within 10%)
+[1/3] 001-kosh-2-200000-r1: ok
+[2/3] 002-kosh-2-200000-r2: ok
+[3/3] 003-kosh-2-200000-r3: ok
+3 ok - /home/ubuntu/loadlab-sitting/large/repeat-poisson
+PASS  clock: during the repeats: the same in 8 of 8 runs (needs within 5% of 1,999 (server) and 1,792 MHz (generator) in all)
+
+==== small (20:12:37)
+
+== small, round 1: kosh-1 at 300,000, 500,000, kosh-2 at 400,000, 650,000, redis-1 at 300,000, 500,000
+[1/6] 001-redis-1-500000-r1: ok
+[2/6] 002-kosh-1-500000-r1: ok
+[3/6] 003-kosh-2-400000-r1: ok
+[4/6] 004-redis-1-300000-r1: ok
+[5/6] 005-kosh-2-650000-r1: ok
+[6/6] 006-kosh-1-300000-r1: ok
+6 ok - /home/ubuntu/loadlab-sitting/large/small/round-1
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 300,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 400,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 300,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== small, round 2: kosh-1 at 387,000, kosh-2 at 510,000, redis-1 at 387,000
+[1/3] 001-redis-1-387000-r1: ok
+[2/3] 002-kosh-1-387000-r1: ok
+[3/3] 003-kosh-2-510000-r1: ok
+3 ok - /home/ubuntu/loadlab-sitting/large/small/round-2
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 387,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 510,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 300,000 | 387,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== small, round 3: kosh-1 at 440,000, kosh-2 at 576,000, redis-1 at 341,000
+[1/3] 001-kosh-2-576000-r1: ok
+[2/3] 002-redis-1-341000-r1: ok
+[3/3] 003-kosh-1-440000-r1: ok
+3 ok - /home/ubuntu/loadlab-sitting/large/small/round-3
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 440,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 576,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 341,000 | 387,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== small, round 4: kosh-1 at 469,000, kosh-2 at 612,000, redis-1 at 363,000
+[1/3] 001-kosh-2-612000-r1: ok
+[2/3] 002-kosh-1-469000-r1: ok
+[3/3] 003-redis-1-363000-r1: ok
+3 ok - /home/ubuntu/loadlab-sitting/large/small/round-4
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 440,000 | 469,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 612,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 363,000 | 387,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+== small, round 5: kosh-1 at 440,000, 469,000, kosh-2 at 612,000, 650,000, redis-1 at 363,000, 387,000
+[1/6] 001-redis-1-363000-r1: ok
+[2/6] 002-kosh-1-469000-r1: ok
+[3/6] 003-kosh-2-612000-r1: ok
+[4/6] 004-kosh-1-440000-r1: ok
+[5/6] 005-redis-1-387000-r1: ok
+[6/6] 006-kosh-2-650000-r1: ok
+6 ok - /home/ubuntu/loadlab-sitting/large/small/round-5
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 440,000 | 469,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 612,000 | not reached | fewer than 3 repeats at some rates: a first look, not a result; undecided: 650,000; nothing failed: the real limit is higher |
+| redis-1 | 363,000 | 500,000 | fewer than 3 repeats at some rates: a first look, not a result; undecided: 387,000 |
+
+== small, round 6: kosh-1 at 440,000, 469,000, kosh-2 at 612,000, 650,000, redis-1 at 363,000, 387,000
+[1/6] 001-kosh-2-650000-r1: ok
+[2/6] 002-redis-1-363000-r1: ok
+[3/6] 003-kosh-1-440000-r1: ok
+[4/6] 004-kosh-2-612000-r1: ok
+[5/6] 005-kosh-1-469000-r1: ok
+[6/6] 006-redis-1-387000-r1: ok
+6 ok - /home/ubuntu/loadlab-sitting/large/small/round-6
+| Engine | Every run passed at (req/s) | Fails at (req/s) | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 440,000 | 469,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 612,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 363,000 | 387,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+Settled after 6 rounds and 8 minutes: /home/ubuntu/loadlab-sitting/large/small/report.md
+FAIL  clock: during the small requests alone: the same in 19 of 27 runs (needs within 5% of 1,999 (server) and 1,792 MHz (generator) in all)
+
+==== large (20:20:57)
+
+== kosh-1, round 1
+[1/4] 001-kosh-1-3000-r1: ok
+[2/4] 002-kosh-1-1500-r1: ok
+[3/4] 003-kosh-1-750-r1: ok
+[4/4] 004-kosh-1-250-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-1-1
+
+== redis-1, round 1
+[1/4] 001-redis-1-3000-r1: ok
+[2/4] 002-redis-1-1500-r1: ok
+[3/4] 003-redis-1-750-r1: ok
+[4/4] 004-redis-1-250-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/redis-1-1
+
+== redis-1-alone, round 1
+[1/1] 001-redis-1-182000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/large/redis-1-alone-1
+
+== kosh-1-alone, round 1
+[1/1] 001-kosh-1-220000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-1-alone-1
+
+== kosh-2-other, round 1
+[1/4] 001-kosh-2-3000-r1: ok
+[2/4] 002-kosh-2-1500-r1: ok
+[3/4] 003-kosh-2-750-r1: ok
+[4/4] 004-kosh-2-250-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-2-other-1
+
+== kosh-2-alone, round 1
+[1/1] 001-kosh-2-306000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-2-alone-1
+
+== kosh-2-same, round 1
+[1/4] 001-kosh-2-3000-r1: ok
+[2/4] 002-kosh-2-1500-r1: ok
+[3/4] 003-kosh-2-750-r1: ok
+[4/4] 004-kosh-2-250-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-2-same-1
+
+== kosh-2-alone, round 2
+[1/1] 001-kosh-2-306000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-2-alone-2
+
+== kosh-2-same, round 2
+[1/4] 001-kosh-2-750-r1: ok
+[2/4] 002-kosh-2-250-r1: ok
+[3/4] 003-kosh-2-1500-r1: ok
+[4/4] 004-kosh-2-3000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-2-same-2
+
+== redis-1, round 2
+[1/4] 001-redis-1-750-r1: ok
+[2/4] 002-redis-1-250-r1: ok
+[3/4] 003-redis-1-1500-r1: ok
+[4/4] 004-redis-1-3000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/redis-1-2
+
+== redis-1-alone, round 2
+[1/1] 001-redis-1-182000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/large/redis-1-alone-2
+
+== kosh-1, round 2
+[1/4] 001-kosh-1-750-r1: ok
+[2/4] 002-kosh-1-250-r1: ok
+[3/4] 003-kosh-1-1500-r1: ok
+[4/4] 004-kosh-1-3000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-1-2
+
+== kosh-2-other, round 2
+[1/4] 001-kosh-2-750-r1: ok
+[2/4] 002-kosh-2-250-r1: ok
+[3/4] 003-kosh-2-1500-r1: ok
+[4/4] 004-kosh-2-3000-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-2-other-2
+
+== kosh-1-alone, round 2
+[1/1] 001-kosh-1-220000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-1-alone-2
+
+== kosh-1, round 3
+[1/4] 001-kosh-1-3000-r1: ok
+[2/4] 002-kosh-1-250-r1: ok
+[3/4] 003-kosh-1-1500-r1: ok
+[4/4] 004-kosh-1-750-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-1-3
+
+== kosh-2-alone, round 3
+[1/1] 001-kosh-2-306000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-2-alone-3
+
+== redis-1, round 3
+[1/4] 001-redis-1-3000-r1: ok
+[2/4] 002-redis-1-250-r1: ok
+[3/4] 003-redis-1-1500-r1: ok
+[4/4] 004-redis-1-750-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/redis-1-3
+
+== kosh-2-other, round 3
+[1/4] 001-kosh-2-3000-r1: ok
+[2/4] 002-kosh-2-250-r1: ok
+[3/4] 003-kosh-2-1500-r1: ok
+[4/4] 004-kosh-2-750-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-2-other-3
+
+== kosh-1-alone, round 3
+[1/1] 001-kosh-1-220000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-1-alone-3
+
+== redis-1-alone, round 3
+[1/1] 001-redis-1-182000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/large/large/redis-1-alone-3
+
+== kosh-2-same, round 3
+[1/4] 001-kosh-2-3000-r1: ok
+[2/4] 002-kosh-2-250-r1: ok
+[3/4] 003-kosh-2-1500-r1: ok
+[4/4] 004-kosh-2-750-r1: ok
+4 ok - /home/ubuntu/loadlab-sitting/large/large/kosh-2-same-3
+PASS  the commands ran on the threads chosen: in every run (needs in every run)
+FAIL  clock: next to large requests: the same in 27 of 57 runs (needs within 5% of 1,999 (server) and 1,792 MHz (generator) in all)
+
+/home/ubuntu/loadlab-sitting/large/summary.md
+# Large values next to small ones
+
+Server CPUs 3,6, generator CPUs 9,10,11,12,13,14,15.
+
+| Check | Pass mark | Measured |  |
+| --- | --- | --- | --- |
+| health: latest request of the generator | < 5 ms | 347 µs | PASS |
+| health: generator lateness, p99 | < 500 µs | 261 ns | PASS |
+| health: request p99 | < 500 µs | 26 µs | PASS |
+| repeat: p99 of 5 identical runs | all stated, within 10% | 44.3 µs to 44.8 µs, 1.2% apart | PASS |
+| clock: during the repeats | within 5% of 1,999 (server) and 1,792 MHz (generator) in all | the same in 8 of 8 runs | PASS |
+| clock: during the small requests alone | within 5% of 1,999 (server) and 1,792 MHz (generator) in all | the same in 19 of 27 runs | **FAIL** |
+| the commands ran on the threads chosen | in every run | in every run | PASS |
+| clock: next to large requests | within 5% of 1,999 (server) and 1,792 MHz (generator) in all | the same in 27 of 57 runs | **FAIL** |
+
+These runs had another clock than the rest, so they can't be compared with them:
+
+- small/round-1/002-kosh-1-500000-r1: the server fell to 1800 MHz
+- small/round-2/002-kosh-1-387000-r1: the server fell to 1800 MHz
+- small/round-3/003-kosh-1-440000-r1: the server fell to 1800 MHz
+- small/round-4/002-kosh-1-469000-r1: the server fell to 1800 MHz
+- small/round-5/002-kosh-1-469000-r1: the server fell to 1800 MHz
+- small/round-5/004-kosh-1-440000-r1: the server fell to 1800 MHz
+- small/round-6/003-kosh-1-440000-r1: the server fell to 1800 MHz
+- small/round-6/005-kosh-1-469000-r1: the server fell to 1800 MHz
+- large/kosh-1-1/001-kosh-1-3000-r1: the server fell to 1800 MHz
+- large/kosh-1-1/002-kosh-1-1500-r1: the server fell to 1800 MHz
+- large/kosh-1-1/003-kosh-1-750-r1: the server fell to 1800 MHz
+- large/kosh-1-1/004-kosh-1-250-r1: the server fell to 1810 MHz
+- large/kosh-1-2/001-kosh-1-750-r1: the server fell to 1800 MHz
+- large/kosh-1-2/002-kosh-1-250-r1: the server fell to 1800 MHz
+- large/kosh-1-2/003-kosh-1-1500-r1: the server fell to 1800 MHz
+- large/kosh-1-2/004-kosh-1-3000-r1: the server fell to 1800 MHz
+- large/kosh-1-3/001-kosh-1-3000-r1: the server fell to 1800 MHz
+- large/kosh-1-3/002-kosh-1-250-r1: the server fell to 1800 MHz
+- large/kosh-1-3/003-kosh-1-1500-r1: the server fell to 1797 MHz
+- large/kosh-1-3/004-kosh-1-750-r1: the server fell to 1800 MHz
+- large/redis-1-1/001-redis-1-3000-r1: the server fell to 1800 MHz
+- large/redis-1-1/002-redis-1-1500-r1: the server fell to 1800 MHz
+- large/redis-1-1/003-redis-1-750-r1: the server fell to 1800 MHz
+- large/redis-1-2/001-redis-1-750-r1: the server fell to 1802 MHz
+- large/redis-1-2/002-redis-1-250-r1: the server fell to 1800 MHz
+- large/redis-1-2/003-redis-1-1500-r1: the server fell to 1800 MHz
+- large/redis-1-2/004-redis-1-3000-r1: the server fell to 1800 MHz
+- large/redis-1-3/001-redis-1-3000-r1: the server fell to 1800 MHz
+- large/redis-1-3/003-redis-1-1500-r1: the server fell to 1800 MHz
+- large/redis-1-3/004-redis-1-750-r1: the server fell to 1800 MHz
+- large/kosh-2-other-1/001-kosh-2-3000-r1: the server fell to 1800 MHz
+- large/kosh-2-other-1/002-kosh-2-1500-r1: the server fell to 1844 MHz
+- large/kosh-2-other-1/003-kosh-2-750-r1: the server fell to 1813 MHz
+- large/kosh-2-other-2/003-kosh-2-1500-r1: the server fell to 1805 MHz
+- large/kosh-2-other-2/004-kosh-2-3000-r1: the server fell to 1800 MHz
+- large/kosh-2-other-3/001-kosh-2-3000-r1: the server fell to 1800 MHz
+- large/kosh-2-other-3/003-kosh-2-1500-r1: the server fell to 1800 MHz
+- large/kosh-2-other-3/004-kosh-2-750-r1: the server fell to 1856 MHz
+
+## Clock
+
+| Clock tried, MHz | For two minutes | Server's lowest, MHz | Generator's mean, MHz |
+| ---: | --- | ---: | ---: |
+| 2,000 | held | 2,000 | 1,982 |
+
+Every CPU was set to 1,800 MHz. The server's really ran at 1,999 and the generator's at 1,792.
+
+## Repeats
+
+| Arrivals | p99 of each run | Generator late, p99 | Runs that could state a p99 |
+| --- | ---: | ---: | ---: |
+| constant | 44.8 µs · 44.8 µs · 44.3 µs · 44.3 µs · 44.3 µs | 1.79 µs · 1.56 µs · 1.53 µs · 1.54 µs · 1.55 µs | 5 |
+| poisson | 65.5 µs · 66.6 µs · 65 µs | 8.13 µs · 8 µs · 8.06 µs | 0 |
+
+## Small requests alone, 99% within 1 ms
+
+| Server | Every run passed at | Fails at | Notes |
+| --- | ---: | ---: | --- |
+| kosh-1 | 440,000 | 469,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| kosh-2 | 612,000 | 650,000 | fewer than 3 repeats at some rates: a first look, not a result |
+| redis-1 | 363,000 | 387,000 | fewer than 3 repeats at some rates: a first look, not a result |
+
+## Small requests at half of that, next to large ones
+
+Small requests per second: kosh-1 220,000, kosh-2 306,000, redis-1 182,000. Of the repeats, a p99 is that of all together (lowest – highest), and a share is the worst.
+
+| Server | Large/s offered | Large MB/s | p99 of the small | Within 1 ms | Within 5 ms | All requests answered | Busiest thread | p99 against alone | CPU time of a large reply |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| kosh-1 | 0 | 0 | 256 µs (253 µs – 259 µs) | 99.98% | 100% | 100% | 99.64% | – | – |
+| kosh-1 | 250 | 66 | 418 µs (414 µs – 424 µs) | 99.97% | 100% | 100% | 99.99% | 1.6× | N/A |
+| kosh-1 | 750 | 200 | 610 µs (598 µs – 618 µs) | 99.94% | 100% | 100% | 99.99% | 2.4× | N/A |
+| kosh-1 | 1,500 | 396 | 836 µs (831 µs – 840 µs) | 99.72% | 100% | 100% | 100.00% | 3.3× | N/A |
+| kosh-1 | 3,000 | 787 | 1.35 ms (1.34 ms – 1.37 ms) | 94.06% | 100% | 100% | 99.92% | 5.3× | N/A |
+| redis-1 | 0 | 0 | 212 µs (207 µs – 219 µs) | 99.98% | 100% | 100% | 98.71% | – | – |
+| redis-1 | 250 | 66 | 336 µs (332 µs – 338 µs) | 99.99% | 100% | 100% | 99.42% | 1.6× | N/A |
+| redis-1 | 750 | 200 | 524 µs (522 µs – 528 µs) | 99.96% | 100% | 100% | 99.93% | 2.5× | N/A |
+| redis-1 | 1,500 | 396 | 795 µs (791 µs – 803 µs) | 99.86% | 100% | 100% | 99.99% | 3.7× | N/A |
+| redis-1 | 3,000 | 787 | 1.31 ms (1.29 ms – 1.32 ms) | 93.48% | 100% | 100% | 100.07% | 6.2× | N/A |
+| kosh-2-same | 0 | 0 | 161 µs (153 µs – 173 µs) | 99.96% | 99.99% | 100% | 97.21% | – | – |
+| kosh-2-same | 250 | 66 | 264 µs (262 µs – 266 µs) | 99.96% | 99.99% | 100% | 98.14% | 1.6× | N/A |
+| kosh-2-same | 750 | 200 | 358 µs (350 µs – 362 µs) | 99.92% | 99.97% | 100% | 98.50% | 2.2× | N/A |
+| kosh-2-same | 1,500 | 396 | 463 µs (459 µs – 467 µs) | 99.96% | 100% | 100.00% | 98.85% | 2.9× | N/A |
+| kosh-2-same | 3,000 | 787 | 729 µs (725 µs – 741 µs) | 99.76% | 100% | 100% | 99.49% | 4.5× | N/A |
+| kosh-2-other | 0 | 0 | 161 µs (153 µs – 173 µs) | 99.96% | 99.99% | 100% | 97.21% | – | – |
+| kosh-2-other | 250 | 66 | 242 µs (233 µs – 247 µs) | 99.99% | 100% | 100% | 98.21% | 1.5× | N/A |
+| kosh-2-other | 750 | 200 | 295 µs (293 µs – 299 µs) | 99.95% | 99.99% | 100% | 97.85% | 1.8× | N/A |
+| kosh-2-other | 1,500 | 396 | 377 µs (365 µs – 395 µs) | 99.89% | 99.97% | 100.00% | 97.50% | 2.3× | N/A |
+| kosh-2-other | 3,000 | 787 | 573 µs (561 µs – 586 µs) | 99.86% | 99.98% | 100% | 97.56% | 3.6× | N/A |
+
+Do the hypotheses hold?
+
+- H1: kosh-1 yes, redis-1 yes, kosh-2-same yes, kosh-2-other yes
+- H2: kosh-1 undecided, redis-1 undecided, kosh-2-same undecided, kosh-2-other undecided
+- H3: 250 yes, 750 yes, 1500 yes, 3000 yes
+- H4: 250 yes, 750 yes, 1500 no, 3000 no
+large ended at 20:38, exit status 1
+
+######## native (20:38)
+waiting for the machine to calm down (load average 7.44)
+waiting for the machine to calm down (load average 5.79)
+waiting for the machine to calm down (load average 4.51)
+waiting for the machine to calm down (load average 3.51)
+waiting for the machine to calm down (load average 2.73)
+waiting for the machine to calm down (load average 2.13)
+waiting for the machine to calm down (load average 1.65)
+waiting for the machine to calm down (load average 1.29)
+
+==== clock (20:40:46)
+[1/1] 001-kosh-4-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/native/clock-2000
+2000 MHz: held, lowest {'server': 2000, 'generator': 1977}
+[1/1] 001-kosh-4-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/native/clock-reference
+Every CPU is set to 1800 MHz from now on, and runs at {'server': 1632, 'generator': 1295}
+
+==== health (20:44:59)
+[1/1] 001-kosh-1-1000-r1: ok
+1 ok - /home/ubuntu/loadlab-sitting/native/health
+PASS  health: latest request of the generator: 2.04 µs (needs < 5 ms)
+PASS  health: generator lateness, p99: 263 ns (needs < 500 µs)
+PASS  health: request p99: 27.5 µs (needs < 500 µs)
+
+==== repeat (20:47:02)
+[1/5] 001-kosh-4-200000-r1: ok
+[2/5] 002-kosh-4-200000-r2: ok
+[3/5] 003-kosh-4-200000-r3: ok
+[4/5] 004-kosh-4-200000-r4: ok
+[5/5] 005-kosh-4-200000-r5: ok
+5 ok - /home/ubuntu/loadlab-sitting/native/repeat-constant
+PASS  repeat: p99 of 5 identical runs: 43.3 µs to 44 µs, 1.8% apart (needs all stated, within 10%)
+[1/3] 001-kosh-4-200000-r1: ok
+[2/3] 002-kosh-4-200000-r2: ok
+[3/3] 003-kosh-4-200000-r3: ok
+3 ok - /home/ubuntu/loadlab-sitting/native/repeat-poisson
+FAIL  clock: during the repeats: the same in 0 of 8 runs (needs within 5% of 1,632 (server) and 1,295 MHz (generator) in all)
+
+==== one_core (20:49:29)
+/home/ubuntu/kosh/bench/bench.py --out /home/ubuntu/loadlab-sitting/native/one-core --build-dir /home/ubuntu/kosh/build --pipelines 16 --runs 3 --pipelined-requests 20000000 --server-cpu 6 --client-cpus 1,3 --redis-server /home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-server --redis-benchmark /home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-benchmark
+[run 1/3] Kosh       AOF on  P=16  SET  1,052,133 req/s (CPU 99%)  GET  1,428,061 req/s (CPU 99%)
+[run 1/3] Redis      AOF on  P=16  SET    600,925 req/s (CPU 99%)  GET  1,126,380 req/s (CPU 100%)
+[run 1/3] Kosh       AOF off P=16  SET  1,332,889 req/s (CPU 100%)  GET  1,454,122 req/s (CPU 99%)
+[run 1/3] Redis      AOF off P=16  SET    963,391 req/s (CPU 99%)  GET  1,126,380 req/s (CPU 100%)
+[run 2/3] Redis      AOF on  P=16  SET    605,528 req/s (CPU 100%)  GET  1,126,380 req/s (CPU 99%)
+[run 2/3] Kosh       AOF on  P=16  SET  1,052,133 req/s (CPU 100%)  GET  1,403,115 req/s (CPU 99%)
+[run 2/3] Redis      AOF off P=16  SET    975,134 req/s (CPU 99%)  GET  1,126,316 req/s (CPU 99%)
+[run 2/3] Kosh       AOF off P=16  SET  1,311,046 req/s (CPU 99%)  GET  1,428,061 req/s (CPU 99%)
+[run 3/3] Kosh       AOF on  P=16  SET  1,052,133 req/s (CPU 99%)  GET  1,428,061 req/s (CPU 99%)
+[run 3/3] Redis      AOF on  P=16  SET    605,510 req/s (CPU 99%)  GET  1,126,380 req/s (CPU 99%)
+[run 3/3] Kosh       AOF off P=16  SET  1,332,800 req/s (CPU 100%)  GET  1,428,163 req/s (CPU 98%)
+[run 3/3] Redis      AOF off P=16  SET    975,087 req/s (CPU 99%)  GET  1,126,316 req/s (CPU 99%)
+# Throughput and latency
+
+- **Date (UTC):** 2026-12-24 20:49
+- **Commit:** `7612e38aa8f4` (clean)
+- **CPU:** Intel(R) Core(TM) Ultra 5 125H, 14 logical CPUs
+- **Memory:** 15.0 GiB
+- **Kernel:** Linux 7.0.0-30-generic
+- **Compiler:** c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+- **Build:** CMake `RelWithDebInfo` (`-O2 -g -DNDEBUG`)
+- **/home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-server:** Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.2.1 bits=64 build=ccf65cae30c446ce
+- **/home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-benchmark:** redis-benchmark 7.0.15
+- **taskset:** taskset from util-linux 2.41.3
+- **Python:** 3.14.4
+
+- **Load:** `-n 1,000,000` requests per test without pipelining and `-n 20,000,000` with it (redis-benchmark `--threads` rounds each run time up to its 250 ms timer, so fast runs need to be long), `-r 100,000` random keys, `-c 50` clients, 3-byte values; SET then GET on the same fresh server.
+- **Pinning:** server on CPU 6, redis-benchmark on CPU 1,3 (2 threads).
+- **Runs:** 3 per row, interleaved, with the server measured first alternating from run to run. The row shows the run with the median throughput; *spread* is (max - min) / median over all runs.
+- **Server CPU:** 100% = one core fully busy. *In kernel* is the share of that CPU time spent in system calls (`stime` / (`utime` + `stime`)).
+- **Client CPU:** redis-benchmark's CPU use (200% = all 2 threads busy). If the client is near its limit while the server is not, the row measures the client.
+
+Commands (port and directory differ per run):
+
+```
+taskset -c 6 build-bench/kosh-server --port <port> --maxkeys 200000 --appendonly <yes|no> --appendfilename <tmp>/appendonly.aof --appendfsync no
+taskset -c 6 redis-server --port <port> --bind 127.0.0.1 --dir <tmp> --save "" --appendonly <yes|no> --appendfsync no --auto-aof-rewrite-percentage 0 --logfile <tmp>/redis.log
+taskset -c 1,3 redis-benchmark -h 127.0.0.1 -p <port> -t <set|get> -n <requests> -r 100000 -c 50 -P <pipeline> --csv --threads 2
+```
+
+| Server | AOF | Pipeline | Test | Requests/s | Spread | p50 ms | p99 ms | max ms | Server CPU | In kernel | Client CPU |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kosh | on | 16 | SET | 1,052,133 | 0.0% | 0.775 | 0.983 | 3.4 | 100% | 30% | 76% |
+| Redis | on | 16 | SET | 605,510 | 0.8% | 1.4 | 1.7 | 5.0 | 99% | 18% | 50% |
+| Kosh | on | 16 | GET | 1,428,061 | 1.7% | 0.535 | 0.663 | 3.1 | 99% | 36% | 96% |
+| Redis | on | 16 | GET | 1,126,380 | 0.0% | 0.695 | 0.911 | 3.9 | 99% | 30% | 89% |
+| Kosh | off | 16 | SET | 1,332,800 | 1.6% | 0.591 | 0.743 | 3.6 | 100% | 36% | 94% |
+| Redis | off | 16 | SET | 975,087 | 1.2% | 0.815 | 1.0 | 4.4 | 99% | 25% | 79% |
+| Kosh | off | 16 | GET | 1,428,163 | 1.8% | 0.527 | 0.639 | 3.2 | 98% | 36% | 97% |
+| Redis | off | 16 | GET | 1,126,316 | 0.0% | 0.687 | 0.911 | 4.3 | 99% | 31% | 90% |
+
+## Kosh relative to Redis
+
+| AOF | Pipeline | Test | Kosh req/s | Redis req/s | Kosh / Redis |
+|---|---:|---|---:|---:|---:|
+| on | 16 | SET | 1,052,133 | 605,510 | 1.74x |
+| on | 16 | GET | 1,428,061 | 1,126,380 | 1.27x |
+| off | 16 | SET | 1,332,800 | 975,087 | 1.37x |
+| off | 16 | GET | 1,428,163 | 1,126,316 | 1.27x |
+
+PASS  clock: during one_core: lower in 0.00% of the seconds (needs below 1,632 MHz in at most 2%)
+
+==== scaling (20:57:05)
+/home/ubuntu/kosh/bench/shard_bench.py --out /home/ubuntu/loadlab-sitting/native/scaling --builds /home/ubuntu/loadlab-work/engines/builds --tools /home/ubuntu/loadlab-work/engines --redis8 /home/ubuntu/loadlab-work/engines/redis-8.10.3/src/redis-server --valkey /home/ubuntu/loadlab-work/engines/valkey-8.1.11/src/valkey-server --redis7 /home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-server --redis-benchmark /home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-benchmark --rounds 3 --peak-only --server-cpus 0,1,3,6 --client-cpus 9,10,11,12,13,14,15 --longer 4
+69 cells, 3 rounds
+load before: 1.99 2.91 4.63 2/818 33738
+round 0 kosh, 1 core: GET P=1 aof=False: 191,663
+FAILED kosh, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 1 core ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 locked, 1 core: GET P=1 aof=False: 184,332
+FAILED locked, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED locked, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+round 0 redis8, 1 core, io-threads 1: GET P=1 aof=False: 177,489
+FAILED redis8, 1 core, io-threads 1 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 valkey, 1 core, io-threads 1: GET P=1 aof=False: 171,208
+FAILED valkey, 1 core, io-threads 1 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 kosh, 2 cores: GET P=1 aof=False: 368,777
+FAILED kosh, 2 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 2 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 2 cores ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 locked, 2 cores: GET P=1 aof=False: 399,467
+FAILED locked, 2 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED locked, 2 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+round 0 redis8, 2 cores, io-threads 2: GET P=1 aof=False: 171,306
+FAILED redis8, 2 cores, io-threads 2 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 valkey, 2 cores, io-threads 2: GET P=1 aof=False: 184,388
+FAILED valkey, 2 cores, io-threads 2 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 nredis, 2 cores: GET P=1 aof=False: 368,720
+round 0 nredis, 2 cores: GET P=16 aof=False: 1,772,657
+round 0 nredis, 2 cores: SET P=16 aof=False: 1,544,104
+round 0 nredis, 2 cores: SET P=16 aof=True: 977,159
+round 0 kosh, 4 cores: GET P=1 aof=False: 478,278
+FAILED kosh, 4 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 4 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 4 cores ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 locked, 4 cores: GET P=1 aof=False: 477,897
+FAILED locked, 4 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED locked, 4 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+round 0 redis8, 4 cores, io-threads 4: GET P=1 aof=False: 478,278
+FAILED redis8, 4 cores, io-threads 4 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 redis8, 4 cores, io-threads 3: GET P=1 aof=False: 342,466
+FAILED redis8, 4 cores, io-threads 3 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 valkey, 4 cores, io-threads 4: GET P=1 aof=False: 477,897
+FAILED valkey, 4 cores, io-threads 4 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 valkey, 4 cores, io-threads 3: GET P=1 aof=False: 368,664
+FAILED valkey, 4 cores, io-threads 3 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 nredis, 4 cores: GET P=1 aof=False: 505,951 (the client was busy)
+round 0 nredis, 4 cores: GET P=16 aof=False: 3,549,241
+round 0 nredis, 4 cores: SET P=16 aof=False: 3,190,429
+round 0 nredis, 4 cores: SET P=16 aof=True: 2,059,523
+round 0 kosh-main, 1 core: GET P=1 aof=False: 199,700
+FAILED kosh-main, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh-main, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh-main, 1 core ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 0 redis7, 1 core: GET P=1 aof=False: 165,244
+FAILED redis7, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis7, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis7, 1 core ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 redis8, 1 core, io-threads 1: GET P=1 aof=False: 159,872
+FAILED redis8, 1 core, io-threads 1 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 valkey, 1 core, io-threads 1: GET P=1 aof=False: 171,184
+FAILED valkey, 1 core, io-threads 1 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 kosh, 2 cores: GET P=1 aof=False: 368,890
+FAILED kosh, 2 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 2 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 2 cores ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 locked, 2 cores: GET P=1 aof=False: 399,467
+FAILED locked, 2 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED locked, 2 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+round 1 redis8, 2 cores, io-threads 2: GET P=1 aof=False: 171,233
+FAILED redis8, 2 cores, io-threads 2 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 valkey, 2 cores, io-threads 2: GET P=1 aof=False: 184,360
+FAILED valkey, 2 cores, io-threads 2 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 nredis, 2 cores: GET P=1 aof=False: 368,720
+round 1 nredis, 2 cores: GET P=16 aof=False: 1,710,011
+round 1 nredis, 2 cores: SET P=16 aof=False: 1,595,426
+round 1 nredis, 2 cores: SET P=16 aof=True: 987,150
+round 1 kosh, 4 cores: GET P=1 aof=False: 478,088
+FAILED kosh, 4 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 4 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 4 cores ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 locked, 4 cores: GET P=1 aof=False: 478,088
+FAILED locked, 4 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED locked, 4 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+round 1 redis8, 4 cores, io-threads 4: GET P=1 aof=False: 478,088
+FAILED redis8, 4 cores, io-threads 4 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 redis8, 4 cores, io-threads 3: GET P=1 aof=False: 342,466
+FAILED redis8, 4 cores, io-threads 3 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 valkey, 4 cores, io-threads 4: GET P=1 aof=False: 477,327
+FAILED valkey, 4 cores, io-threads 4 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 valkey, 4 cores, io-threads 3: GET P=1 aof=False: 368,664
+FAILED valkey, 4 cores, io-threads 3 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 nredis, 4 cores: GET P=1 aof=False: 515,796
+round 1 nredis, 4 cores: GET P=16 aof=False: 3,418,075
+round 1 nredis, 4 cores: SET P=16 aof=False: 3,190,430
+round 1 nredis, 4 cores: SET P=16 aof=True: 1,994,515
+round 1 kosh-main, 1 core: GET P=1 aof=False: 191,663
+FAILED kosh-main, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh-main, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh-main, 1 core ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 redis7, 1 core: GET P=1 aof=False: 154,560
+FAILED redis7, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis7, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis7, 1 core ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 kosh, 1 core: GET P=1 aof=False: 191,785
+FAILED kosh, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 1 core ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 1 locked, 1 core: GET P=1 aof=False: 191,755
+FAILED locked, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED locked, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 kosh, 2 cores: GET P=1 aof=False: 368,550
+FAILED kosh, 2 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 2 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 2 cores ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 locked, 2 cores: GET P=1 aof=False: 399,467
+FAILED locked, 2 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED locked, 2 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+round 2 redis8, 2 cores, io-threads 2: GET P=1 aof=False: 171,257
+FAILED redis8, 2 cores, io-threads 2 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 valkey, 2 cores, io-threads 2: GET P=1 aof=False: 184,388
+FAILED valkey, 2 cores, io-threads 2 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 2 cores, io-threads 2 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 nredis, 2 cores: GET P=1 aof=False: 368,890
+round 2 nredis, 2 cores: GET P=16 aof=False: 1,772,395
+round 2 nredis, 2 cores: SET P=16 aof=False: 1,544,899
+round 2 nredis, 2 cores: SET P=16 aof=True: 977,040
+round 2 kosh, 4 cores: GET P=1 aof=False: 477,897
+FAILED kosh, 4 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 4 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 4 cores ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 locked, 4 cores: GET P=1 aof=False: 478,278
+FAILED locked, 4 cores ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED locked, 4 cores ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+round 2 redis8, 4 cores, io-threads 4: GET P=1 aof=False: 478,278
+FAILED redis8, 4 cores, io-threads 4 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 redis8, 4 cores, io-threads 3: GET P=1 aof=False: 342,368
+FAILED redis8, 4 cores, io-threads 3 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 valkey, 4 cores, io-threads 4: GET P=1 aof=False: 478,088
+FAILED valkey, 4 cores, io-threads 4 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 4 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 valkey, 4 cores, io-threads 3: GET P=1 aof=False: 368,550
+FAILED valkey, 4 cores, io-threads 3 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 4 cores, io-threads 3 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 nredis, 4 cores: GET P=1 aof=False: 515,889
+round 2 nredis, 4 cores: GET P=16 aof=False: 3,418,560
+round 2 nredis, 4 cores: SET P=16 aof=False: 3,188,735
+round 2 nredis, 4 cores: SET P=16 aof=True: 2,059,530
+round 2 kosh-main, 1 core: GET P=1 aof=False: 184,445
+FAILED kosh-main, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh-main, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh-main, 1 core ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 redis7, 1 core: GET P=1 aof=False: 165,289
+FAILED redis7, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis7, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis7, 1 core ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 kosh, 1 core: GET P=1 aof=False: 191,724
+FAILED kosh, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED kosh, 1 core ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 locked, 1 core: GET P=1 aof=False: 191,755
+FAILED locked, 1 core ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED locked, 1 core ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+round 2 redis8, 1 core, io-threads 1: GET P=1 aof=False: 165,289
+FAILED redis8, 1 core, io-threads 1 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED redis8, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, True): could not convert string to float: 'rps'
+round 2 valkey, 1 core, io-threads 1: GET P=1 aof=False: 171,160
+FAILED valkey, 1 core, io-threads 1 ('GET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+FAILED valkey, 1 core, io-threads 1 ('SET', 16, 1600, 3000000, False): could not convert string to float: 'rps'
+
+median ops/s (fastest - slowest)
+kosh, 1 core                     GET P=1  aof=off:    191,724  (191,663 - 191,785)
+locked, 1 core                   GET P=1  aof=off:    191,755  (184,332 - 191,755)
+redis8, 1 core, io-threads 1     GET P=1  aof=off:    165,289  (159,872 - 177,489)
+valkey, 1 core, io-threads 1     GET P=1  aof=off:    171,184  (171,160 - 171,208)
+kosh, 2 cores                    GET P=1  aof=off:    368,777  (368,550 - 368,890)
+locked, 2 cores                  GET P=1  aof=off:    399,467  (399,467 - 399,467)
+redis8, 2 cores, io-threads 2    GET P=1  aof=off:    171,257  (171,233 - 171,306)
+valkey, 2 cores, io-threads 2    GET P=1  aof=off:    184,388  (184,360 - 184,388)
+nredis, 2 cores                  GET P=1  aof=off:    368,720  (368,720 - 368,890)
+nredis, 2 cores                  GET P=16 aof=off:  1,772,395  (1,710,011 - 1,772,657)
+nredis, 2 cores                  SET P=16 aof=off:  1,544,899  (1,544,104 - 1,595,426)
+nredis, 2 cores                  SET P=16 aof=on :    977,159  (977,040 - 987,150)
+kosh, 4 cores                    GET P=1  aof=off:    478,088  (477,897 - 478,278)
+locked, 4 cores                  GET P=1  aof=off:    478,088  (477,897 - 478,278)
+redis8, 4 cores, io-threads 4    GET P=1  aof=off:    478,278  (478,088 - 478,278)
+redis8, 4 cores, io-threads 3    GET P=1  aof=off:    342,466  (342,368 - 342,466)
+valkey, 4 cores, io-threads 4    GET P=1  aof=off:    477,897  (477,327 - 478,088)
+valkey, 4 cores, io-threads 3    GET P=1  aof=off:    368,664  (368,550 - 368,664)
+nredis, 4 cores                  GET P=1  aof=off:    515,796  (505,951 - 515,889)
+nredis, 4 cores                  GET P=16 aof=off:  3,418,560  (3,418,075 - 3,549,241)
+nredis, 4 cores                  SET P=16 aof=off:  3,190,429  (3,188,735 - 3,190,430)
+nredis, 4 cores                  SET P=16 aof=on :  2,059,523  (1,994,515 - 2,059,530)
+kosh-main, 1 core                GET P=1  aof=off:    191,663  (184,445 - 199,700)
+redis7, 1 core                   GET P=1  aof=off:    165,244  (154,560 - 165,289)
+DONE
+PASS  clock: during scaling: lower in 0.00% of the seconds (needs below 1,632 MHz in at most 2%)
+FAIL  scaling: every run gave a result: 39 failed (needs 0 failed)
+
+/home/ubuntu/loadlab-sitting/native/summary.md
+# The published benchmarks on native Linux
+
+Server CPUs 0,1,3,6, generator CPUs 9,10,11,12,13,14,15.
+
+| Check | Pass mark | Measured |  |
+| --- | --- | --- | --- |
+| health: latest request of the generator | < 5 ms | 2.04 µs | PASS |
+| health: generator lateness, p99 | < 500 µs | 263 ns | PASS |
+| health: request p99 | < 500 µs | 27.5 µs | PASS |
+| repeat: p99 of 5 identical runs | all stated, within 10% | 43.3 µs to 44 µs, 1.8% apart | PASS |
+| clock: during the repeats | within 5% of 1,632 (server) and 1,295 MHz (generator) in all | the same in 0 of 8 runs | **FAIL** |
+| clock: during one_core | below 1,632 MHz in at most 2% | lower in 0.00% of the seconds | PASS |
+| clock: during scaling | below 1,632 MHz in at most 2% | lower in 0.00% of the seconds | PASS |
+| scaling: every run gave a result | 0 failed | 39 failed | **FAIL** |
+
+These runs had another clock than the rest, so they can't be compared with them:
+
+- repeat-constant/001-kosh-4-200000-r1: the server ran at 2000 MHz
+- repeat-constant/001-kosh-4-200000-r1: the generator ran at 1768 MHz
+- repeat-constant/002-kosh-4-200000-r2: the server ran at 2000 MHz
+- repeat-constant/002-kosh-4-200000-r2: the generator ran at 1758 MHz
+- repeat-constant/003-kosh-4-200000-r3: the server ran at 2000 MHz
+- repeat-constant/003-kosh-4-200000-r3: the generator ran at 1789 MHz
+- repeat-constant/004-kosh-4-200000-r4: the server ran at 2000 MHz
+- repeat-constant/004-kosh-4-200000-r4: the generator ran at 1778 MHz
+- repeat-constant/005-kosh-4-200000-r5: the server ran at 2000 MHz
+- repeat-constant/005-kosh-4-200000-r5: the generator ran at 1763 MHz
+- repeat-poisson/001-kosh-4-200000-r1: the server ran at 2000 MHz
+- repeat-poisson/001-kosh-4-200000-r1: the generator ran at 1783 MHz
+- repeat-poisson/002-kosh-4-200000-r2: the server ran at 2000 MHz
+- repeat-poisson/002-kosh-4-200000-r2: the generator ran at 1763 MHz
+- repeat-poisson/003-kosh-4-200000-r3: the server ran at 2000 MHz
+- repeat-poisson/003-kosh-4-200000-r3: the generator ran at 1773 MHz
+
+## Clock
+
+| Clock tried, MHz | For two minutes | Server's lowest, MHz | Generator's mean, MHz |
+| ---: | --- | ---: | ---: |
+| 2,000 | held | 2,000 | 1,977 |
+
+Every CPU was set to 1,800 MHz. The server's really ran at 1,632 and the generator's at 1,295.
+
+## Repeats
+
+| Arrivals | p99 of each run | Generator late, p99 | Runs that could state a p99 |
+| --- | ---: | ---: | ---: |
+| constant | 43.3 µs · 44 µs · 43.8 µs · 43.8 µs · 43.5 µs | 1.8 µs · 1.81 µs · 1.81 µs · 1.77 µs · 1.81 µs | 5 |
+| poisson | 57.3 µs · 57.3 µs · 57.6 µs | 8.77 µs · 8.96 µs · 8.77 µs | 0 |
+
+## One core, against Redis 7.0.15, pipeline 16
+
+Medians. *AOF on* writes to a file in RAM. The client has 2 CPUs.
+
+| Test | AOF | Kosh req/s | Redis req/s | Kosh / Redis | Kosh ahead in | CPU per request, Kosh / Redis | Client's CPUs, most |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SET | on | 1,052,133 | 605,510 | 1.74× | 3 of 3 | 0.57× | 0.8 |
+| GET | on | 1,428,061 | 1,126,380 | 1.27× | 3 of 3 | 0.79× | 1.0 |
+| SET | off | 1,332,800 | 975,087 | 1.37× | 3 of 3 | 0.74× | 0.9 |
+| GET | off | 1,428,163 | 1,126,316 | 1.27× | 3 of 3 | 0.78× | 1.0 |
+
+## Cores
+
+Thousands of requests per second, the median. \* The client was nearly full in at least one round, so the server may be faster.
+
+**GET, pipeline 1**
+
+| Server | 1 core | 2 cores | 4 cores |
+| --- | ---: | ---: | ---: |
+| kosh | 192 | 369 | 478 |
+| locked | 192 | 399 | 478 |
+| redis8 | 165 | 171 | 478 |
+| valkey | 171 | 184 | 478 |
+| nredis | – | 369 | 516\* |
+| kosh-main | 192 | – | – |
+| redis7 | 165 | – | – |
+
+**GET, pipeline 16**
+
+| Server | 1 core | 2 cores | 4 cores |
+| --- | ---: | ---: | ---: |
+| kosh | failed | failed | failed |
+| locked | failed | failed | failed |
+| redis8 | failed | failed | failed |
+| valkey | failed | failed | failed |
+| nredis | – | 1,772 | 3,419 |
+| kosh-main | failed | – | – |
+| redis7 | failed | – | – |
+
+**SET, pipeline 16**
+
+| Server | 1 core | 2 cores | 4 cores |
+| --- | ---: | ---: | ---: |
+| kosh | failed | failed | failed |
+| locked | failed | failed | failed |
+| redis8 | failed | failed | failed |
+| valkey | failed | failed | failed |
+| nredis | – | 1,545 | 3,190 |
+| kosh-main | failed | – | – |
+| redis7 | failed | – | – |
+
+**SET, pipeline 16, AOF in RAM**
+
+| Server | 1 core | 2 cores | 4 cores |
+| --- | ---: | ---: | ---: |
+| kosh | failed | failed | failed |
+| redis8 | failed | failed | failed |
+| valkey | failed | failed | failed |
+| nredis | – | 977 | 2,060 |
+| kosh-main | failed | – | – |
+| redis7 | failed | – | – |
+native ended at 21:07, exit status 1

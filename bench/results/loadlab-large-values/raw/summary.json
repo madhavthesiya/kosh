@@ -1,0 +1,724 @@
+{
+ "schema_version": 1,
+ "quick": false,
+ "server_cpus": [
+  3,
+  6
+ ],
+ "generator_cpus": [
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "threads": null,
+ "clock_mhz": 1800,
+ "clock_reference": {
+  "server": 1999,
+  "generator": 1792
+ },
+ "checks": [
+  {
+   "check": "health: latest request of the generator",
+   "passed": true,
+   "measured": "347 \u00b5s",
+   "limit": "< 5 ms"
+  },
+  {
+   "check": "health: generator lateness, p99",
+   "passed": true,
+   "measured": "261 ns",
+   "limit": "< 500 \u00b5s"
+  },
+  {
+   "check": "health: request p99",
+   "passed": true,
+   "measured": "26 \u00b5s",
+   "limit": "< 500 \u00b5s"
+  },
+  {
+   "check": "repeat: p99 of 5 identical runs",
+   "passed": true,
+   "measured": "44.3 \u00b5s to 44.8 \u00b5s, 1.2% apart",
+   "limit": "all stated, within 10%"
+  },
+  {
+   "check": "clock: during the repeats",
+   "passed": true,
+   "measured": "the same in 8 of 8 runs",
+   "limit": "within 5% of 1,999 (server) and 1,792 MHz (generator) in all"
+  },
+  {
+   "check": "clock: during the small requests alone",
+   "passed": false,
+   "measured": "the same in 19 of 27 runs",
+   "limit": "within 5% of 1,999 (server) and 1,792 MHz (generator) in all"
+  },
+  {
+   "check": "the commands ran on the threads chosen",
+   "passed": true,
+   "measured": "in every run",
+   "limit": "in every run"
+  },
+  {
+   "check": "clock: next to large requests",
+   "passed": false,
+   "measured": "the same in 27 of 57 runs",
+   "limit": "within 5% of 1,999 (server) and 1,792 MHz (generator) in all"
+  }
+ ],
+ "stages": {
+  "clock": {
+   "tried": [
+    {
+     "mhz": 2000,
+     "held": true,
+     "lowest_mhz": {
+      "server": 2000,
+      "generator": 1982
+     }
+    }
+   ]
+  },
+  "health": {
+   "lag_max_ns": 347490,
+   "lag_p99_ns": 261,
+   "p99_ns": 25983
+  },
+  "repeat": {
+   "constant": {
+    "p99_ns": [
+     44799,
+     44799,
+     44287,
+     44287,
+     44287
+    ],
+    "generator_late_p99_ns": [
+     1791,
+     1559,
+     1535,
+     1543,
+     1551
+    ],
+    "p99_with_generator_ns": [
+     44799,
+     44799,
+     44287,
+     44287,
+     44287
+    ]
+   },
+   "poisson": {
+    "p99_ns": [
+     null,
+     null,
+     null
+    ],
+    "generator_late_p99_ns": [
+     8127,
+     7999,
+     8063
+    ],
+    "p99_with_generator_ns": [
+     65535,
+     66559,
+     65023
+    ]
+   }
+  },
+  "small": {
+   "kosh-1": {
+    "lower": 440000,
+    "upper": 469000,
+    "notes": [
+     "fewer than 3 repeats at some rates: a first look, not a result"
+    ],
+    "settled": true
+   },
+   "kosh-2": {
+    "lower": 612000,
+    "upper": 650000,
+    "notes": [
+     "fewer than 3 repeats at some rates: a first look, not a result"
+    ],
+    "settled": true
+   },
+   "redis-1": {
+    "lower": 363000,
+    "upper": 387000,
+    "notes": [
+     "fewer than 3 repeats at some rates: a first look, not a result"
+    ],
+    "settled": true
+   }
+  },
+  "large": {
+   "small_rates": {
+    "kosh-1": 220000,
+    "kosh-2": 306000,
+    "redis-1": 182000
+   },
+   "cases": {
+    "kosh-1": {
+     "engine": "kosh-1",
+     "alone": {
+      "value_ns": 255999,
+      "low_ns": 252927,
+      "high_ns": 259071,
+      "good_fraction": [
+       0.9998914717402112,
+       1.0
+      ],
+      "within_5ms": 1.0,
+      "state": "passes",
+      "verdicts": {
+       "PASS": 3,
+       "FAIL": 0,
+       "INCONCLUSIVE": 0
+      },
+      "answered_of_offered": 1.0,
+      "large_bytes_per_s": 0,
+      "large_per_s": 0,
+      "server_cpus": 0.9964281498682905,
+      "busiest_thread": 0.9964325812867998
+     },
+     "steps": {
+      "250": {
+       "value_ns": 417791,
+       "low_ns": 413695,
+       "high_ns": 423935,
+       "good_fraction": [
+        0.9997993136648599,
+        0.9998672196151188
+       ],
+       "within_5ms": 1.0,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 66322432.0,
+       "large_per_s": 253.0,
+       "server_cpus": 0.9985864556570514,
+       "busiest_thread": 0.9999954173781433,
+       "p99_factor": 1.6320024687596435,
+       "p99_grew_ns": 161792,
+       "cpu_per_large_ns": null
+      },
+      "750": {
+       "value_ns": 610303,
+       "low_ns": 598015,
+       "high_ns": 618495,
+       "good_fraction": [
+        0.9994567523979289,
+        0.9998896528308293
+       ],
+       "within_5ms": 1.0,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 200085777.06666666,
+       "large_per_s": 763.2666666666667,
+       "server_cpus": 0.9999904237345629,
+       "busiest_thread": 0.9999949515254872,
+       "p99_factor": 2.3840054062711182,
+       "p99_grew_ns": 354304,
+       "cpu_per_large_ns": null
+      },
+      "1500": {
+       "value_ns": 835583,
+       "low_ns": 831487,
+       "high_ns": 839679,
+       "good_fraction": [
+        0.9972231316769132,
+        0.9973947154619424
+       ],
+       "within_5ms": 1.0,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 396134536.53333336,
+       "large_per_s": 1511.1333333333334,
+       "server_cpus": 1.0000011742870931,
+       "busiest_thread": 1.0000055960313154,
+       "p99_factor": 3.2640088437845463,
+       "p99_grew_ns": 579584,
+       "cpu_per_large_ns": null
+      },
+      "3000": {
+       "value_ns": 1351679,
+       "low_ns": 1335295,
+       "high_ns": 1368063,
+       "good_fraction": [
+        0.9406556562018746,
+        0.9490596238495398
+       ],
+       "within_5ms": 1.0,
+       "state": "fails",
+       "verdicts": {
+        "PASS": 0,
+        "FAIL": 3,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 787235908.2666667,
+       "large_per_s": 3003.0666666666666,
+       "server_cpus": 0.9992820329307049,
+       "busiest_thread": 0.9992832594750101,
+       "p99_factor": 5.2800167188153075,
+       "p99_grew_ns": 1095680,
+       "cpu_per_large_ns": null
+      }
+     }
+    },
+    "redis-1": {
+     "engine": "redis-1",
+     "alone": {
+      "value_ns": 211967,
+      "low_ns": 206847,
+      "high_ns": 219135,
+      "good_fraction": [
+       0.9998757914175167,
+       0.9999952368390198
+      ],
+      "within_5ms": 1.0,
+      "state": "passes",
+      "verdicts": {
+       "PASS": 3,
+       "FAIL": 0,
+       "INCONCLUSIVE": 0
+      },
+      "answered_of_offered": 1.0,
+      "large_bytes_per_s": 0,
+      "large_per_s": 0,
+      "server_cpus": 0.9857172882795543,
+      "busiest_thread": 0.9871505291357481
+     },
+     "steps": {
+      "250": {
+       "value_ns": 335871,
+       "low_ns": 331775,
+       "high_ns": 337919,
+       "good_fraction": [
+        0.9999274533943018,
+        1.0
+       ],
+       "within_5ms": 1.0,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 66322432.0,
+       "large_per_s": 253.0,
+       "server_cpus": 0.9928842895901858,
+       "busiest_thread": 0.9942836385765782,
+       "p99_factor": 1.5845438205003608,
+       "p99_grew_ns": 123904,
+       "cpu_per_large_ns": null
+      },
+      "750": {
+       "value_ns": 524287,
+       "low_ns": 522239,
+       "high_ns": 528383,
+       "good_fraction": [
+        0.9996427629264861,
+        0.9999831457380701
+       ],
+       "within_5ms": 1.0,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 200085777.06666666,
+       "large_per_s": 763.2666666666667,
+       "server_cpus": 0.9985834836138976,
+       "busiest_thread": 0.9993135505929432,
+       "p99_factor": 2.4734369029141328,
+       "p99_grew_ns": 312320,
+       "cpu_per_large_ns": null
+      },
+      "1500": {
+       "value_ns": 794623,
+       "low_ns": 790527,
+       "high_ns": 802815,
+       "good_fraction": [
+        0.9986197825067417,
+        0.9986413999296517
+       ],
+       "within_5ms": 1.0,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 396134536.53333336,
+       "large_per_s": 1511.1333333333334,
+       "server_cpus": 0.999998307574293,
+       "busiest_thread": 0.9999997690714819,
+       "p99_factor": 3.748805238551284,
+       "p99_grew_ns": 582656,
+       "cpu_per_large_ns": null
+      },
+      "3000": {
+       "value_ns": 1310719,
+       "low_ns": 1294335,
+       "high_ns": 1318911,
+       "good_fraction": [
+        0.9348623080079728,
+        0.9416106079258999
+       ],
+       "within_5ms": 1.0,
+       "state": "fails",
+       "verdicts": {
+        "PASS": 0,
+        "FAIL": 3,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 787235908.2666667,
+       "large_per_s": 3003.0666666666666,
+       "server_cpus": 0.9999903511645295,
+       "busiest_thread": 1.0007155585529965,
+       "p99_factor": 6.183599333858572,
+       "p99_grew_ns": 1098752,
+       "cpu_per_large_ns": null
+      }
+     }
+    },
+    "kosh-2-same": {
+     "engine": "kosh-2",
+     "alone": {
+      "value_ns": 160767,
+      "low_ns": 152575,
+      "high_ns": 173055,
+      "good_fraction": [
+       0.9996425948485713,
+       0.99998866764154
+      ],
+      "within_5ms": 0.9999989103501481,
+      "state": "passes",
+      "verdicts": {
+       "PASS": 3,
+       "FAIL": 0,
+       "INCONCLUSIVE": 0
+      },
+      "answered_of_offered": 1.0,
+      "large_bytes_per_s": 0,
+      "large_per_s": 0,
+      "server_cpus": 1.828602899611018,
+      "busiest_thread": 0.9721529704502087
+     },
+     "steps": {
+      "250": {
+       "value_ns": 264191,
+       "low_ns": 262143,
+       "high_ns": 266239,
+       "good_fraction": [
+        0.9996739767643066,
+        0.9999782070029617
+       ],
+       "within_5ms": 0.9999106487121429,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 66322432.0,
+       "large_per_s": 253.0,
+       "server_cpus": 1.8393045274806947,
+       "busiest_thread": 0.9814386100032911,
+       "p99_factor": 1.6433161034291863,
+       "p99_grew_ns": 103424,
+       "cpu_per_large_ns": null
+      },
+      "750": {
+       "value_ns": 358399,
+       "low_ns": 350207,
+       "high_ns": 362495,
+       "good_fraction": [
+        0.9992431292128587,
+        0.9998875481352822
+       ],
+       "within_5ms": 0.9997112427892421,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 200085777.06666666,
+       "large_per_s": 763.2666666666667,
+       "server_cpus": 1.837169507911097,
+       "busiest_thread": 0.9850142890394257,
+       "p99_factor": 2.2293070095230987,
+       "p99_grew_ns": 197632,
+       "cpu_per_large_ns": null
+      },
+      "1500": {
+       "value_ns": 462847,
+       "low_ns": 458751,
+       "high_ns": 466943,
+       "good_fraction": [
+        0.9996197122016811,
+        0.9998025554468327
+       ],
+       "within_5ms": 1.0,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0000000000000002,
+       "large_bytes_per_s": 396134536.53333336,
+       "large_per_s": 1511.1333333333334,
+       "server_cpus": 1.841419314219089,
+       "busiest_thread": 0.9885668320181074,
+       "p99_factor": 2.878992579322871,
+       "p99_grew_ns": 302080,
+       "cpu_per_large_ns": null
+      },
+      "3000": {
+       "value_ns": 729087,
+       "low_ns": 724991,
+       "high_ns": 741375,
+       "good_fraction": [
+        0.9976624831376686,
+        0.9982323700102209
+       ],
+       "within_5ms": 1.0,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 787235908.2666667,
+       "large_per_s": 3003.0666666666666,
+       "server_cpus": 1.8456982612301462,
+       "busiest_thread": 0.9949832284916303,
+       "p99_factor": 4.535053835675232,
+       "p99_grew_ns": 568320,
+       "cpu_per_large_ns": null
+      }
+     }
+    },
+    "kosh-2-other": {
+     "engine": "kosh-2",
+     "alone": {
+      "value_ns": 160767,
+      "low_ns": 152575,
+      "high_ns": 173055,
+      "good_fraction": [
+       0.9996425948485713,
+       0.99998866764154
+      ],
+      "within_5ms": 0.9999989103501481,
+      "state": "passes",
+      "verdicts": {
+       "PASS": 3,
+       "FAIL": 0,
+       "INCONCLUSIVE": 0
+      },
+      "answered_of_offered": 1.0,
+      "large_bytes_per_s": 0,
+      "large_per_s": 0,
+      "server_cpus": 1.828602899611018,
+      "busiest_thread": 0.9721529704502087
+     },
+     "steps": {
+      "250": {
+       "value_ns": 241663,
+       "low_ns": 233471,
+       "high_ns": 246783,
+       "good_fraction": [
+        0.9999195838409286,
+        0.999928954829655
+       ],
+       "within_5ms": 1.0,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 66322432.0,
+       "large_per_s": 253.0,
+       "server_cpus": 1.8428763803804098,
+       "busiest_thread": 0.9821421192735136,
+       "p99_factor": 1.5031878432762942,
+       "p99_grew_ns": 80896,
+       "cpu_per_large_ns": null
+      },
+      "750": {
+       "value_ns": 294911,
+       "low_ns": 292863,
+       "high_ns": 299007,
+       "good_fraction": [
+        0.9995153237458675,
+        0.9999387616783223
+       ],
+       "within_5ms": 0.9999686180842648,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 200085777.06666666,
+       "large_per_s": 763.2666666666667,
+       "server_cpus": 1.8507268767380074,
+       "busiest_thread": 0.9785795488245247,
+       "p99_factor": 1.8344000945467664,
+       "p99_grew_ns": 134144,
+       "cpu_per_large_ns": null
+      },
+      "1500": {
+       "value_ns": 376831,
+       "low_ns": 364543,
+       "high_ns": 395263,
+       "good_fraction": [
+        0.9989140549575799,
+        0.9995244768046236
+       ],
+       "within_5ms": 0.9997535212034965,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0000000000000002,
+       "large_bytes_per_s": 396134536.53333336,
+       "large_per_s": 1511.1333333333334,
+       "server_cpus": 1.864316192925829,
+       "busiest_thread": 0.9750001383803768,
+       "p99_factor": 2.3439574041936466,
+       "p99_grew_ns": 216064,
+       "cpu_per_large_ns": null
+      },
+      "3000": {
+       "value_ns": 573439,
+       "low_ns": 561151,
+       "high_ns": 585727,
+       "good_fraction": [
+        0.9986054661195172,
+        0.9988791861623186
+       ],
+       "within_5ms": 0.9998535510599024,
+       "state": "passes",
+       "verdicts": {
+        "PASS": 3,
+        "FAIL": 0,
+        "INCONCLUSIVE": 0
+       },
+       "answered_of_offered": 1.0,
+       "large_bytes_per_s": 787235908.2666667,
+       "large_per_s": 3003.0666666666666,
+       "server_cpus": 1.8942613998169948,
+       "busiest_thread": 0.9756937210874187,
+       "p99_factor": 3.5668949473461593,
+       "p99_grew_ns": 412672,
+       "cpu_per_large_ns": null
+      }
+     }
+    }
+   },
+   "misplaced": [],
+   "verdicts": {
+    "H1": {
+     "kosh-1": "yes",
+     "redis-1": "yes",
+     "kosh-2-same": "yes",
+     "kosh-2-other": "yes"
+    },
+    "H2": {
+     "kosh-1": "undecided",
+     "redis-1": "undecided",
+     "kosh-2-same": "undecided",
+     "kosh-2-other": "undecided"
+    },
+    "H3": {
+     "250": "yes",
+     "750": "yes",
+     "1500": "yes",
+     "3000": "yes"
+    },
+    "H4": {
+     "250": "yes",
+     "750": "yes",
+     "1500": "no",
+     "3000": "no"
+    }
+   }
+  }
+ },
+ "clock_differs_in": [
+  "small/round-1/002-kosh-1-500000-r1: the server fell to 1800 MHz",
+  "small/round-2/002-kosh-1-387000-r1: the server fell to 1800 MHz",
+  "small/round-3/003-kosh-1-440000-r1: the server fell to 1800 MHz",
+  "small/round-4/002-kosh-1-469000-r1: the server fell to 1800 MHz",
+  "small/round-5/002-kosh-1-469000-r1: the server fell to 1800 MHz",
+  "small/round-5/004-kosh-1-440000-r1: the server fell to 1800 MHz",
+  "small/round-6/003-kosh-1-440000-r1: the server fell to 1800 MHz",
+  "small/round-6/005-kosh-1-469000-r1: the server fell to 1800 MHz",
+  "large/kosh-1-1/001-kosh-1-3000-r1: the server fell to 1800 MHz",
+  "large/kosh-1-1/002-kosh-1-1500-r1: the server fell to 1800 MHz",
+  "large/kosh-1-1/003-kosh-1-750-r1: the server fell to 1800 MHz",
+  "large/kosh-1-1/004-kosh-1-250-r1: the server fell to 1810 MHz",
+  "large/kosh-1-2/001-kosh-1-750-r1: the server fell to 1800 MHz",
+  "large/kosh-1-2/002-kosh-1-250-r1: the server fell to 1800 MHz",
+  "large/kosh-1-2/003-kosh-1-1500-r1: the server fell to 1800 MHz",
+  "large/kosh-1-2/004-kosh-1-3000-r1: the server fell to 1800 MHz",
+  "large/kosh-1-3/001-kosh-1-3000-r1: the server fell to 1800 MHz",
+  "large/kosh-1-3/002-kosh-1-250-r1: the server fell to 1800 MHz",
+  "large/kosh-1-3/003-kosh-1-1500-r1: the server fell to 1797 MHz",
+  "large/kosh-1-3/004-kosh-1-750-r1: the server fell to 1800 MHz",
+  "large/redis-1-1/001-redis-1-3000-r1: the server fell to 1800 MHz",
+  "large/redis-1-1/002-redis-1-1500-r1: the server fell to 1800 MHz",
+  "large/redis-1-1/003-redis-1-750-r1: the server fell to 1800 MHz",
+  "large/redis-1-2/001-redis-1-750-r1: the server fell to 1802 MHz",
+  "large/redis-1-2/002-redis-1-250-r1: the server fell to 1800 MHz",
+  "large/redis-1-2/003-redis-1-1500-r1: the server fell to 1800 MHz",
+  "large/redis-1-2/004-redis-1-3000-r1: the server fell to 1800 MHz",
+  "large/redis-1-3/001-redis-1-3000-r1: the server fell to 1800 MHz",
+  "large/redis-1-3/003-redis-1-1500-r1: the server fell to 1800 MHz",
+  "large/redis-1-3/004-redis-1-750-r1: the server fell to 1800 MHz",
+  "large/kosh-2-other-1/001-kosh-2-3000-r1: the server fell to 1800 MHz",
+  "large/kosh-2-other-1/002-kosh-2-1500-r1: the server fell to 1844 MHz",
+  "large/kosh-2-other-1/003-kosh-2-750-r1: the server fell to 1813 MHz",
+  "large/kosh-2-other-2/003-kosh-2-1500-r1: the server fell to 1805 MHz",
+  "large/kosh-2-other-2/004-kosh-2-3000-r1: the server fell to 1800 MHz",
+  "large/kosh-2-other-3/001-kosh-2-3000-r1: the server fell to 1800 MHz",
+  "large/kosh-2-other-3/003-kosh-2-1500-r1: the server fell to 1800 MHz",
+  "large/kosh-2-other-3/004-kosh-2-750-r1: the server fell to 1856 MHz"
+ ]
+}
