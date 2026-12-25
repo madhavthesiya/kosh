@@ -94,7 +94,7 @@ The randomized replay test runs 4 seeds per eviction policy by default; `RANDOM_
 
 **The large-value study** (`bench/loadlab/tests/test_large.py`): made-up servers in which a large reply takes a known time. The study must find that time and what it does to the small requests, call a comparison undecided if one side is missing, and fail if the commands ran on another thread than planned.
 
-**The rerun of the published benchmarks** (`bench/loadlab/tests/test_native.py`): made-up output of `bench.py` and `shard_bench.py`. Runs are compared only within their round, the best number of `io-threads` is chosen by its median, a lost run fails the study, a result that the client may have limited is marked, and server and client never share a CPU.
+**The rerun of the published benchmarks** (`bench/loadlab/tests/test_native.py`): made-up output of `bench.py` and `shard_bench.py`. A client that can't open its connections must say so, and each run gets the clock of its own seconds. Runs are compared only within their round, the best number of `io-threads` is chosen by its median, a lost run fails the study, a result that the client may have limited is marked, and server and client never share a CPU.
 
 **What each thread reports** (`INFO threads`, `--routing-seed`; in `test_threads.py` and `test_shard_aof.py`): the threads' numbers add up to the server's totals, a command shows on the thread that sent it and the one that ran it, and reading the counters doesn't change them. One seed gives the same placement after a restart, and a seed that doesn't match the AOF files is refused. `tests/mutation/thread_diagnostics_bugs.py` plants 12 bugs in the server; all 12 are caught (about a minute, not part of `ctest`).
 

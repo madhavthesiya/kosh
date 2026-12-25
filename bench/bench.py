@@ -35,7 +35,7 @@ import benchlib as bl
 
 FIELDS = ["run", "server", "aof", "pipeline", "test", "rps", "avg_ms", "min_ms", "p50_ms",
           "p95_ms", "p99_ms", "max_ms", "seconds", "server_cpu_pct", "kernel_pct",
-          "client_cpu_pct", "aof_bytes"]
+          "client_cpu_pct", "aof_bytes", "started_s"]
 SERVER_NAMES = {"kosh": "Kosh", "redis": "Redis"}
 
 
@@ -161,6 +161,7 @@ def measure(args, binaries, run, server, aof, pipeline):
                     "kernel_pct": round(100 * (sys1 - sys0) / cpu, 1) if cpu else 0.0,
                     "client_cpu_pct": round(100 * client_cpu / seconds, 1),
                     "aof_bytes": aof_bytes(workdir),
+                    "started_s": round(start, 2),     # on the clock that all processes share
                 })
     return rows
 

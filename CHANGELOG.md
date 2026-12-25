@@ -49,15 +49,23 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
   as fast, and names every run whose CPUs ran at another speed. If a check fails,
   it measures no capacity.
 - `bench/loadlab/skew.py`, a study of what hot keys do to the capacity, and its
-  first results (`bench/results/loadlab-skew/README.md`): with 74% of the
-  commands on one of 2 threads, Kosh's capacity didn't fall. The comparison with
-  2 Redis processes has to be repeated. `bench/loadlab/sitting.sh` runs it or the calibration on an Ubuntu live
-  USB, from installing the tools to one file with the results.
+  results (`bench/results/loadlab-skew/README.md`): with 74% of the commands on
+  one of 2 threads, Kosh's capacity didn't fall. Two Redis processes lost 28%, but
+  had 1.5 times Kosh's capacity with even traffic. On one CPU Kosh is 43% faster
+  when its keys fit in the CPU's cache, and Redis 7%. `bench/loadlab/sitting.sh`
+  runs the studies on an Ubuntu live USB, from installing the tools to one file
+  with the results.
 - `bench/loadlab/large.py`, a study of what a few large values do to the small
-  requests next to them. No results yet.
+  requests next to them, and its results
+  (`bench/results/loadlab-large-values/README.md`): at 3,000 replies of 256 KiB
+  per second the small requests' p99 was 5.3 times as high with Kosh and 6.2 times
+  with Redis, while everything was still answered. A second thread that owns the
+  large keys removes only about a quarter of the growth.
 - `bench/loadlab/native.py` repeats the two published speed benchmarks, which were
-  measured under WSL2, on native Linux. No results yet. `bench/shard_bench.py`
-  takes the CPUs to use, and marks results that the client may have limited.
+  measured under WSL2, on native Linux. No results yet: in the first sitting the
+  client couldn't open 1,600 connections, as a terminal allows 1,024 files.
+  `bench/shard_bench.py` now raises that limit, says why a client failed, takes
+  the CPUs to use, and marks results that the client may have limited.
 - `bench/loadlab/sitting.sh` runs several studies one after another and packs the
   results after each.
 - The first capacity results on native Linux

@@ -18,9 +18,9 @@
 
 # Benchmarks
 
-What has been measured, how, and how to run it. Everything is on one laptop under WSL2, so read the limits stated with each result.
+What has been measured, how, and how to run it. Everything is on one laptop, under WSL2 except where native Linux is named, so read the limits stated with each result.
 
-**On this page:** [Several threads](#several-threads) &nbsp;·&nbsp; [Performance on one thread](#performance-on-one-thread) &nbsp;·&nbsp; [Running a benchmark](#running-a-benchmark) &nbsp;·&nbsp; [Open-loop latency](#open-loop-latency)
+**On this page:** [Several threads](#several-threads) &nbsp;·&nbsp; [Performance on one thread](#performance-on-one-thread) &nbsp;·&nbsp; [Capacity within a deadline](#capacity-within-a-deadline) &nbsp;·&nbsp; [Running a benchmark](#running-a-benchmark) &nbsp;·&nbsp; [Open-loop latency](#open-loop-latency)
 
 ## Several threads
 
@@ -62,6 +62,14 @@ Raw numbers vary between sessions on this machine (WSL2 on a hybrid CPU) by more
 > **Why does pipelining help so much?** Without pipelining, every command waits a full network round trip. With P=16 the client sends 16 commands at once, the server reads them with a single `recv()` and sends all 16 replies with a single `send()`, and the round trip is shared by 16 commands.
 
 Earlier numbers from Windows (one key for every request, unoptimised build) are kept in [stress-test-results/](../stress-test-results/); they are not comparable.
+
+## Capacity within a deadline
+
+How many requests per second a server takes while 99% are answered in time, measured on native Linux with [LoadLab](../bench/loadlab/README.md):
+
+- [How much does one CPU take, and what does a second one add?](../bench/results/loadlab-capacity/README.md)
+- [What do hot keys do?](../bench/results/loadlab-skew/README.md) They cost Kosh nothing and 2 Redis processes 28%, which have 1.5 times Kosh's capacity with even traffic.
+- [What do a few large values do to the small requests next to them?](../bench/results/loadlab-large-values/README.md) They make them 4 to 6 times slower, with Kosh and with Redis.
 
 ## Running a benchmark
 

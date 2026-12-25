@@ -1,0 +1,307 @@
+{
+ "schema_version": 1,
+ "quick": false,
+ "server_cpus": [
+  3,
+  6
+ ],
+ "generator_cpus": [
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "threads": null,
+ "clock_mhz": 1800,
+ "clock_reference": {
+  "server": 2000,
+  "generator": 1793
+ },
+ "checks": [
+  {
+   "check": "health: latest request of the generator",
+   "passed": true,
+   "measured": "334 \u00b5s",
+   "limit": "< 5 ms"
+  },
+  {
+   "check": "health: generator lateness, p99",
+   "passed": true,
+   "measured": "259 ns",
+   "limit": "< 500 \u00b5s"
+  },
+  {
+   "check": "health: request p99",
+   "passed": true,
+   "measured": "26 \u00b5s",
+   "limit": "< 500 \u00b5s"
+  },
+  {
+   "check": "repeat: p99 of 5 identical runs",
+   "passed": true,
+   "measured": "43.8 \u00b5s to 44.8 \u00b5s, 2.3% apart",
+   "limit": "all stated, within 10%"
+  },
+  {
+   "check": "clock: during the repeats",
+   "passed": true,
+   "measured": "the same in 8 of 8 runs",
+   "limit": "within 5% of 2,000 (server) and 1,793 MHz (generator) in all"
+  },
+  {
+   "check": "clock: during the searches of 'skew'",
+   "passed": false,
+   "measured": "the same in 56 of 57 runs",
+   "limit": "within 5% of 2,000 (server) and 1,793 MHz (generator) in all"
+  },
+  {
+   "check": "clock: during the searches of 'cache'",
+   "passed": false,
+   "measured": "the same in 44 of 53 runs",
+   "limit": "within 5% of 2,000 (server) and 1,793 MHz (generator) in all"
+  }
+ ],
+ "stages": {
+  "clock": {
+   "tried": [
+    {
+     "mhz": 2000,
+     "held": true,
+     "lowest_mhz": {
+      "server": 2000,
+      "generator": 1982
+     }
+    }
+   ]
+  },
+  "health": {
+   "lag_max_ns": 333839,
+   "lag_p99_ns": 259,
+   "p99_ns": 25983
+  },
+  "repeat": {
+   "constant": {
+    "p99_ns": [
+     43775,
+     43775,
+     44799,
+     44031,
+     44031
+    ],
+    "generator_late_p99_ns": [
+     1559,
+     1647,
+     1695,
+     1559,
+     1663
+    ],
+    "p99_with_generator_ns": [
+     43775,
+     43775,
+     44799,
+     44031,
+     44031
+    ]
+   },
+   "poisson": {
+    "p99_ns": [
+     null,
+     null,
+     null
+    ],
+    "generator_late_p99_ns": [
+     8127,
+     8127,
+     7999
+    ],
+    "p99_with_generator_ns": [
+     67071,
+     67071,
+     65279
+    ]
+   }
+  },
+  "skew": {
+   "targets": {
+    "500": {
+     "uniform": {
+      "kosh-2": {
+       "lower": 466000,
+       "upper": 490000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result"
+       ],
+       "share": 0.5013695082910267
+      },
+      "redis-2x": {
+       "lower": 700000,
+       "upper": 775000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result",
+        "undecided: 737,000"
+       ],
+       "share": 0.5002683973691682
+      }
+     },
+     "Zipf 1.5": {
+      "kosh-2": {
+       "lower": 515000,
+       "upper": 542000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result"
+       ],
+       "share": 0.6212674958815791,
+       "predicted": {
+        "lower": 376066.9798636183,
+        "upper": 395435.2363372811
+       },
+       "verdict": "more than H1 predicts"
+      },
+      "redis-2x": {
+       "lower": 593000,
+       "upper": 627000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result"
+       ],
+       "share": 0.6792024719933218,
+       "predicted": {
+        "lower": 515586.87224839913,
+        "upper": 570828.3228464419
+       },
+       "verdict": "more than H1 predicts"
+      }
+     },
+     "Zipf 2.0": {
+      "kosh-2": {
+       "lower": 515000,
+       "upper": 542000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result"
+       ],
+       "share": 0.7443264807089177,
+       "predicted": {
+        "lower": 313892.084883363,
+        "upper": 330058.20084302116
+       },
+       "verdict": "more than H1 predicts"
+      },
+      "redis-2x": {
+       "lower": 502000,
+       "upper": 531000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result"
+       ],
+       "share": 0.7832352182915184,
+       "predicted": {
+        "lower": 447104.3563672829,
+        "upper": 495008.3945494918
+       },
+       "verdict": "more than H1 predicts"
+      }
+     }
+    }
+   },
+   "settled": true
+  },
+  "cache": {
+   "targets": {
+    "1000": {
+     "uniform": {
+      "kosh-1": {
+       "lower": 421000,
+       "upper": 443000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result"
+       ],
+       "share": 1.0
+      },
+      "redis-1": {
+       "lower": 380000,
+       "upper": 407000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result"
+       ],
+       "share": 1.0
+      }
+     },
+     "Zipf 2.0": {
+      "kosh-1": {
+       "lower": 631000,
+       "upper": 664000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result"
+       ],
+       "share": 1.0,
+       "predicted": {
+        "lower": 421000.0,
+        "upper": 443000.0
+       },
+       "verdict": "more than H1 predicts"
+      },
+      "redis-1": {
+       "lower": 407000,
+       "upper": 436000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result"
+       ],
+       "share": 1.0,
+       "predicted": {
+        "lower": 380000.0,
+        "upper": 407000.0
+       },
+       "verdict": "more than H1 predicts"
+      }
+     },
+     "uniform, 1,000 keys": {
+      "kosh-1": {
+       "lower": 600000,
+       "upper": 631000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result"
+       ],
+       "share": 1.0,
+       "predicted": {
+        "lower": 421000.0,
+        "upper": 443000.0
+       },
+       "verdict": "more than H1 predicts"
+      },
+      "redis-1": {
+       "lower": 407000,
+       "upper": 436000,
+       "notes": [
+        "fewer than 3 repeats at some rates: a first look, not a result"
+       ],
+       "share": 1.0,
+       "predicted": {
+        "lower": 380000.0,
+        "upper": 407000.0
+       },
+       "verdict": "more than H1 predicts"
+      }
+     }
+    }
+   },
+   "settled": true,
+   "verdicts": {
+    "kosh-1": "yes: few keys are as fast as hot ones",
+    "redis-1": "yes: few keys are as fast as hot ones"
+   }
+  }
+ },
+ "clock_differs_in": [
+  "0-5ms-zipf-2-0/round-5/004-redis-2x-531000-r1: the generator fell to 1701 MHz",
+  "cache-1ms-uniform/round-1/003-kosh-1-600000-r1: the server fell to 1800 MHz",
+  "cache-1ms-uniform/round-1/004-kosh-1-400000-r1: the server fell to 1800 MHz",
+  "cache-1ms-uniform/round-2/001-kosh-1-490000-r1: the server fell to 1800 MHz",
+  "cache-1ms-uniform/round-3/002-kosh-1-443000-r1: the server fell to 1800 MHz",
+  "cache-1ms-uniform/round-4/002-kosh-1-421000-r1: the server fell to 1800 MHz",
+  "cache-1ms-uniform/round-5/002-kosh-1-421000-r1: the server fell to 1800 MHz",
+  "cache-1ms-uniform/round-5/003-kosh-1-443000-r1: the server fell to 1800 MHz",
+  "cache-1ms-uniform/round-6/001-kosh-1-443000-r1: the server fell to 1800 MHz",
+  "cache-1ms-uniform/round-6/002-kosh-1-421000-r1: the server fell to 1800 MHz"
+ ]
+}
