@@ -30,6 +30,9 @@ generators on --client-cpus. Each server gets the same cores, keys, values and
 persistence setting. A cell in which redis-benchmark used nearly all the CPU time
 it could get measures the client, and is marked.
 
+It needs 1,600 connections in one process, so it raises its own limit of open
+files. A terminal's is often 1,024.
+
 Usage: shard_bench.py --out DIR [--rounds 3] [--trial]
        shard_bench.py --out DIR --server-cpus 0,1,3,6 --client-cpus 9-15 --peak-only --longer 4
 Binaries are found under --builds and --tools; see the defaults.
@@ -53,7 +56,11 @@ from benchlib import cpu_list
 HOME = pathlib.Path.home()
 SERVER_CPUS = list(range(8))
 CLIENT_CPUS = "8-17"
-CLIENT_BUSY = 0.9       # of the CPU time its threads could get: then it, not the server, may be the limit
+# Of the CPU time its threads could get: then it, not the server, may be the limit.
+# The time counts from before its start, so a full one shows less than 1: at 0.88,
+# four different servers all gave the same 478,000 requests/s.
+CLIENT_BUSY = 0.85
+OPEN_FILES = 4096       # for the most connections below, with room to spare
 KEYS = 100000
 VALUE_SIZE = 64
 BASE_PORT = 7500
@@ -180,18 +187,28 @@ class Servers:
         self.tmp.cleanup()
 
 
+def allow_open_files(wanted=OPEN_FILES):
+    """For this process and those it starts. A client that can't open all its connections measures nothing."""
+    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    if soft != resource.RLIM_INFINITY and soft < wanted:
+        if hard != resource.RLIM_INFINITY and hard < wanted:
+            raise RuntimeError(f"{wanted} open files are needed, and no more than {hard} are allowed here")
+        resource.setrlimit(resource.RLIMIT_NOFILE, (wanted, hard))
+
+
 def benchmark(paths, port, op, pipeline, connections, requests, keys, threads):
     return subprocess.Popen(["taskset", "-c", CLIENT_CPUS, str(paths.benchmark), "-p", str(port), "-t", op.lower(),
                              "-P", str(pipeline), "-c", str(connections), "--threads", str(threads), "-n", str(requests),
                              "-r", str(keys), "-d", str(VALUE_SIZE), "--csv"],
-                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
 
 def requests_per_second(process):
-    output, _ = process.communicate(timeout=240)
-    rows = list(csv.reader(io.StringIO(output)))
+    output, problems = process.communicate(timeout=240)
+    # It prints the names of the columns before it connects
+    rows = [r for r in csv.reader(io.StringIO(output)) if r and r[0] != "test"]
     if not rows:
-        raise RuntimeError("redis-benchmark printed nothing")
+        raise RuntimeError(f"redis-benchmark gave no result: {problems.strip()[-300:] or 'and no reason'}")
     return float(rows[-1][1])
 
 
@@ -259,6 +276,7 @@ def main():
     SERVER_CPUS, CLIENT_CPUS = sorted(cpu_list(args.server_cpus)), args.client_cpus
     if set(SERVER_CPUS) & cpu_list(CLIENT_CPUS):
         parser.error("the servers and the clients share CPUs")
+    allow_open_files()
     paths = Paths(pathlib.Path(args.builds), pathlib.Path(args.tools), args.redis_benchmark, args.redis7, args.redis8, args.valkey)
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

@@ -120,9 +120,17 @@ BUGS = [
     ("the luckiest number of io-threads wins", "native.py", 'key=lambda t: t["ops"]) if tried', 'key=lambda t: t["high"]) if tried'),
     ("a full client is only mentioned if it always was", "native.py", 'any(r["client_limited"] for r in good)', 'all(r["client_limited"] for r in good)'),
     ("lost runs are forgotten", "native.py", 'sum(r["ops"] is None for r in rows)', "0"),
-    ("a resting CPU counts as a fallen clock", "native.py", "is_held(max(s), reference)", "is_held(min(s), reference)"),
+    ("a resting CPU counts as a fallen clock", "native.py", "is_held(max(mhz.values()), reference)", "is_held(min(mhz.values()), reference)"),
     ("an AOF in RAM looks like one on a disk", "native.py", '", AOF in RAM"', '", AOF"'),
     ("the servers get the first CPUs", "shard_bench.py", "SERVER_CPUS[-cores:]", "SERVER_CPUS[:cores]"),
+    ("a run gets the clock of the whole benchmark", "native.py", "if start <= t < start + seconds and mhz]", "if mhz]"),
+    ("the client's clock is shown as the server's", "native.py", "[server])     #", "self.server_cpus)     #"),
+    ("a resting CPU's clock is shown", "native.py", "seen = [max(mhz.values())", "seen = [min(mhz.values())"),
+    ("a server with another clock isn't named", "native.py", "> usual * calibrate.CLOCK_WITHIN]", "> usual]"),
+    ("the clock's reference is taken while the machine is slow", "calibrate.py", "if all(is_held(low, mhz) for low in lowest.values()):\n                    self", "if True:\n                    self"),
+    ("the clock is never lowered for a reference", "calibrate.py", "for mhz in [c for c in CLOCKS_MHZ if c <= chosen]:", "for mhz in [chosen]:"),
+    ("the client can't open its connections", "shard_bench.py", "resource.setrlimit(resource.RLIMIT_NOFILE, (wanted, hard))", "pass"),
+    ("the client's names of columns are its result", "shard_bench.py", 'if r and r[0] != "test"]', "if r]"),
     ("more cores are measured than there are", "shard_bench.py", "for cores in [c for c in CORES if c <= len(SERVER_CPUS)]:", "for cores in CORES:"),
 ]
 

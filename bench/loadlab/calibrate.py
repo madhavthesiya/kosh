@@ -74,6 +74,7 @@ HEALTH_P99_NS = 500_000
 REPEAT_SPREAD = 0.10                # highest p99 over the lowest
 CLOCKS_MHZ = (2000, 1800, 1600, 1400, 1200)
 CLOCK_WITHIN = 0.05                 # a clock further below the chosen one than this has fallen
+REFERENCE_TRIES = 3                 # with each clock
 STAGES = ("clock", "health", "repeat", "threads", "baseline")
 
 
@@ -313,13 +314,11 @@ class Calibration:
                 print(f"{mhz} MHz: " + ("held" if held else "fell") + f", lowest {lowest}", flush=True)
                 if held:
                     break
-            self.set_clock(choose_clock(tried))
-            if self.summary["clock_mhz"] is not None:
-                runs = self.bundle(self.scenario("clock-reference", "How fast do the CPUs run with the clock chosen?",
-                                                 [self.engine("kosh", n, name=f"kosh-{n}")], [s["rate"]], s, 1), "clock-reference")
-                self.summary["clock_reference"] = {
-                    part: mean(seconds)
-                    for part, seconds in self.run_clocks(self.result("clock-reference", runs[0]["id"]), self.server_cpus, n).items()}
+            chosen = choose_clock(tried)
+            if chosen is None:
+                self.set_clock(None)
+            else:
+                self.find_reference(chosen, s, n)
         except Exception:
             self.free_clock()
             self.summary["clock_mhz"] = self.summary["clock_reference"] = None
@@ -330,6 +329,28 @@ class Calibration:
         mhz = self.summary["clock_mhz"]
         print("No clock was held: going on without a fixed one" if mhz is None else f"Every CPU is set to {mhz} MHz from now on, and runs at {self.summary['clock_reference']}", flush=True)
         return True
+
+    def find_reference(self, chosen, s, n):
+        """What the CPUs really run at with this clock. A machine that slows down
+        during just this run would give a reference that every later run differs
+        from, so then it is measured again, and at last with a lower clock."""
+        stage = self.summary["stages"]["clock"]
+        stage["reference_fell"] = []
+        for mhz in [c for c in CLOCKS_MHZ if c <= chosen]:
+            self.set_clock(mhz)
+            for _ in range(REFERENCE_TRIES):
+                fell = len(stage["reference_fell"])
+                name = "clock-reference" + (f"-{fell + 1}" if fell else "")
+                runs = self.bundle(self.scenario(name, "How fast do the CPUs run with the clock chosen?",
+                                                 [self.engine("kosh", n, name=f"kosh-{n}")], [s["rate"]], s, 1), name)
+                seen = self.run_clocks(self.result(name, runs[0]["id"]), self.server_cpus, n)
+                lowest = {part: slowest(part, seconds) for part, seconds in seen.items()}
+                if all(is_held(low, mhz) for low in lowest.values()):
+                    self.summary["clock_reference"] = {part: mean(seconds) for part, seconds in seen.items()}
+                    return
+                stage["reference_fell"].append({"mhz": mhz, "lowest_mhz": lowest})
+                print(f"{mhz} MHz fell this time, lowest {lowest}: again", flush=True)
+        raise RuntimeError("no clock was held for the reference")
 
     def run_clocks(self, result, server_cpus, busy):
         """Each second's clock of the server and of the generator, whose threads always spin"""
@@ -512,6 +533,9 @@ def markdown(summary):
         rows = [(f"{t['mhz']:,}", "held" if t["held"] else "fell", f"{t['lowest_mhz']['server']:,}", f"{t['lowest_mhz']['generator']:,}")
                 for t in stages["clock"]["tried"]]
         out += ["## Clock", table(["Clock tried, MHz", "For two minutes", "Server's lowest, MHz", "Generator's mean, MHz"], rows, "rlrr")]
+    for fell in stages.get("clock", {}).get("reference_fell", []):
+        out.append(f"Set to {fell['mhz']:,} MHz, the machine fell to {fell['lowest_mhz']['server']:,} (server) and "
+                   f"{fell['lowest_mhz']['generator']:,} (generator), so the reference was measured again.")
     if summary.get("clock_reference"):
         r = summary["clock_reference"]
         out.append(f"Every CPU was set to {summary['clock_mhz']:,} MHz. The server's really ran at {r['server']:,} and the generator's at {r['generator']:,}.")

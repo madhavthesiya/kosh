@@ -11,9 +11,12 @@ import io
 import json
 import os
 import pathlib
+import resource
+import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 LOADLAB = pathlib.Path(os.environ.get("LOADLAB", pathlib.Path(__file__).resolve().parents[1]))
 sys.path[:0] = [str(LOADLAB), str(LOADLAB.parent)]
@@ -24,11 +27,12 @@ import shard_bench
 
 def row(run, server, rps, cpu=100, seconds=10, client=120, aof="off", test="GET"):
     return {"run": str(run), "server": server, "aof": aof, "test": test, "rps": str(rps), "server_cpu_pct": str(cpu),
-            "seconds": str(seconds), "client_cpu_pct": str(client)}
+            "seconds": str(seconds), "client_cpu_pct": str(client), "started_s": str(100 * run)}
 
 
 def cell(server, ops, cores=1, io=0, limited=False, workload=("GET", 16, 1600), aof=False):
-    return {"round": 0, "config": [server, cores, io], "workload": list(workload), "aof": aof, "ops": ops, "cpu_us_per_op": 1.0, "client_limited": limited}
+    return {"round": 0, "config": [server, cores, io], "workload": list(workload), "aof": aof, "ops": ops, "cpu_us_per_op": 1.0, "client_limited": limited,
+            "started_ns": 100 * 10**9, "seconds": 10}
 
 
 class ReadingTest(unittest.TestCase):
@@ -64,8 +68,26 @@ class ReadingTest(unittest.TestCase):
         self.assertEqual(found["GET, pipeline 16, AOF in RAM", "kosh", 1]["ops"], 50)
 
     def test_the_clock_is_the_fastest_cpus(self):
-        self.assertEqual(native.fallen([[2000, 400], [1990, 2000], [1500, 1500], [2000, 2000]], 2000), 0.25)
-        self.assertIsNone(native.fallen([[], []], 2000))
+        samples = [(t, dict(zip("ab", mhz))) for t, mhz in enumerate([(2000, 400), (1990, 2000), (1500, 1500), (2000, 2000)])]
+        self.assertEqual(native.fallen(samples, 2000), 0.25)
+        self.assertIsNone(native.fallen([(0, {}), (1, {})], 2000))
+
+    def test_a_run_has_the_clock_of_its_own_seconds(self):
+        # Kosh's runs start at 100, 200 and 300 s and Redis's halfway between; each takes 10 s
+        samples = [(t, {"3": 400, "6": 1800 if t % 100 < 50 else 2000}) for t in range(100, 400)]
+        rows = [r for n in (1, 2, 3) for r in (row(n, "kosh", 2), {**row(n, "redis", 1), "started_s": str(100 * n + 50)})]
+        self.assertEqual(native.pairs(rows, samples)["off", "GET"]["mhz"], [1800, 2000])
+        self.assertEqual(native.cells([cell("kosh", 1)], samples)["GET, pipeline 16", "kosh", 1]["mhz"], 1800)
+        self.assertEqual(native.pairs(rows)["off", "GET"]["mhz"], [None, None], "a VM doesn't say")
+
+    def test_a_server_with_another_clock_is_named(self):
+        found = native.cells([cell("kosh", 1), cell("redis8", 1), {**cell("valkey", 1), "started_ns": 200 * 10**9}],
+                             [(t, {"6": 2000 if t < 150 else 1800}) for t in range(100, 300)])
+        rows = [{"workload": w, "server": s, "cores": c, **r} for (w, s, c), r in found.items()]
+        text = "\n".join(native.sections({"scaling": {"rows": rows}}))
+        self.assertIn("usually ran at 2,000 MHz, but not in these", text)
+        self.assertIn("- GET, pipeline 16, valkey, 1: 1,800 MHz", text)
+        self.assertNotIn("kosh, 1: ", text)
 
 
 class PinningTest(unittest.TestCase):
@@ -89,13 +111,46 @@ class PinningTest(unittest.TestCase):
         self.assertEqual({c for _, c, _ in shard_bench.configs()}, {1, 2, 4})
 
 
+class ClientTest(unittest.TestCase):
+    """shard_bench.py's part: a client that can open its connections, or says why not"""
+    def limited(self, soft, hard):
+        """allow_open_files() with these limits. Returns the soft one afterwards."""
+        now = [soft, hard]
+        with unittest.mock.patch.object(shard_bench.resource, "getrlimit", lambda _: tuple(now)), \
+             unittest.mock.patch.object(shard_bench.resource, "setrlimit", lambda _, both: now.__setitem__(slice(None), both)):
+            shard_bench.allow_open_files(4096)
+        self.assertEqual(now[1], hard)
+        return now[0]
+
+    def test_the_limit_of_open_files_is_raised(self):
+        self.assertGreater(shard_bench.OPEN_FILES, max(w[2] for w in shard_bench.WORKLOADS) * 2)
+        self.assertEqual(self.limited(1024, 1048576), 4096)
+        self.assertEqual(self.limited(1024, resource.RLIM_INFINITY), 4096)
+        self.assertEqual(self.limited(10240, 1048576), 10240, "never lowered")
+        with self.assertRaisesRegex(RuntimeError, "no more than 2048"):
+            self.limited(1024, 2048)
+
+    def answer(self, script):
+        return shard_bench.requests_per_second(subprocess.Popen(["sh", "-c", script], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True))
+
+    def test_a_failed_client_says_why(self):
+        names = 'echo \'"test","rps","avg_latency_ms"\'; '
+        self.assertEqual(self.answer(names + "echo '\"GET\",\"1234.5\",\"1\"'"), 1234.5)
+        with self.assertRaisesRegex(RuntimeError, "Too many open files"):
+            self.answer(names + "echo \"Can't create socket: Too many open files\" >&2; exit 1")
+        with self.assertRaisesRegex(RuntimeError, "no result"):
+            self.answer("true")
+
+
 class StudyTest(unittest.TestCase):
     def study(self, fail=None, lose=False):
         """Runs the study with stand-ins for the two scripts. Returns it, the status, their command lines and the summary."""
         argvs = {}
 
-        def benchmark(study, stage, argv):
+        def benchmark(study, stage, argv, cpus):
             argv = list(map(str, argv))
+            option = "--server-cpu" if stage == "one_core" else "--server-cpus"
+            self.assertEqual(argv[argv.index(option) + 1], ",".join(map(str, cpus)), "the clock of other CPUs is watched")
             argvs[stage] = argv
             study.summary["stages"].setdefault(stage, {})
             if stage == fail:
@@ -122,7 +177,7 @@ class StudyTest(unittest.TestCase):
             (tmp / "out").mkdir()
             study = native.NativeStudy(argparse.Namespace(out=str(tmp / "out"), engines=str(tmp / "engines"), quick=False, threads=None, clock=None, build="b",
                                                           redis=""), [0, 1, 3, 6], list(range(9, 16)))
-            study.benchmark = lambda stage, argv: benchmark(study, stage, argv)
+            study.benchmark = lambda stage, argv, cpus: benchmark(study, stage, argv, cpus)
             code = study.run(("one_core", "scaling"))
             return study, code, argvs, (tmp / "out/summary.md").read_text(encoding="utf-8")
 

@@ -222,7 +222,7 @@ class CalibrationTest(unittest.TestCase):
 
     def test_the_clock_stage(self):
         """Machines that hold up to a certain clock, and one whose clock can't be set"""
-        def stage(holds, can_set=True, generator_holds=5000):
+        def stage(holds, can_set=True, generator_holds=5000, reference_falls=0):
             with tempfile.TemporaryDirectory() as out:
                 c = calibrate.Calibration(argparse.Namespace(out=out, quick=False, threads=None, clock=None), [0, 1, 2, 3], list(range(9, 16)))
                 now, bundles = [], []
@@ -232,8 +232,12 @@ class CalibrationTest(unittest.TestCase):
                         raise RuntimeError("no")
                     now.append(mhz)
                 c.bundle = lambda scenario, name: bundles.append((name, scenario["duration_s"])) or [{"id": name}]
-                c.result = lambda name, _: self.result(
-                    [[now[-1] if now[-1] <= holds else 600] * 4 + [0] * 5 + [now[-1] if now[-1] <= generator_holds else 600] * 7] * 3, spinning=6)
+
+                def result(name, _):
+                    slow = name.startswith("clock-reference") and sum(b.startswith("clock-reference") for b, _ in bundles) <= reference_falls
+                    return self.result([[now[-1] if now[-1] <= holds and not slow else 600] * 4 + [0] * 5
+                                        + [now[-1] if now[-1] <= generator_holds else 600] * 7] * 3, spinning=6)
+                c.result = result
                 original, calibrate.fix_clock = calibrate.fix_clock, fix
                 try:
                     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -245,6 +249,11 @@ class CalibrationTest(unittest.TestCase):
         self.assertEqual(stage(1650)[:3], (1400, 0, [2000, 1800, 1600, 1400, None]))
         self.assertEqual(stage(5000, generator_holds=1650)[0], 1400, "the generator must hold it too")
         self.assertEqual(stage(5000)[3:], ([("clock-2000", 120), ("clock-reference", 120)], {"server": 1800, "generator": 1800}))
+        # The machine slows down during the reference only: measured again, then with a lower clock
+        self.assertEqual(stage(5000, reference_falls=1)[3:],
+                         ([("clock-2000", 120), ("clock-reference", 120), ("clock-reference-2", 120)], {"server": 1800, "generator": 1800}))
+        self.assertEqual(stage(5000, reference_falls=3)[:3], (1600, 0, [2000, 1800, 1600, None]))
+        self.assertEqual(stage(5000, reference_falls=99)[1], 1, "no reference at all is a failure")
         self.assertEqual(stage(700)[:2], (None, 0))
         self.assertIsNone(stage(700)[4])
         self.assertEqual(stage(5000, can_set=False), (None, 1, [None, None], [("clock-hot", 120)], None), "hot instead of fixed")
