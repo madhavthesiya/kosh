@@ -24,7 +24,7 @@ The test suites, continuous integration and sanitizers.
 
 ## Tests
 
-**143 unit tests** (`tests/test_main.cpp`):
+**145 unit tests** (`tests/test_main.cpp`):
 
 | Area | Tests | What they cover |
 |---|---:|---|
@@ -40,7 +40,7 @@ The test suites, continuous integration and sanitizers.
 | Set Operations | 5 |  |
 | Hash Operations | 5 |  |
 | Type Safety | 4 |  |
-| LRU with Mixed Types | 1 |  |
+| Eviction with Mixed Types | 3 | every read of a list, set or hash counts as a use under both policies, and removes an expired key |
 | AOF Persistence | 26 | absolute expiry, logged removals, randomized replay check under both eviction policies, damaged files, failed writes, group commit, fsync policies |
 | Command Table | 13 | arity, SET options, integers read as Redis reads them, error replies, PING's message, replies appended in place |
 | Authentication | 4 | constant-time comparison, NOAUTH and AUTH as Redis replies, QUIT before AUTH |

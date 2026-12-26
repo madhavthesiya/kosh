@@ -142,6 +142,7 @@ RESP format: "*3\r\n$3\r\nSET\r\n$8\r\ngreeting\r\n$11\r\nhello world\r\n"
   - a hit sets a bit in the entry the lookup has just read;
   - to evict, a hand walks from the oldest key towards the newest, wrapping round, and clears the bits it passes;
   - the first key whose bit is clear is evicted, and the keys it passed keep their places.
+- **What counts as a hit:** every read of a value, of any type, and every write to it. `TYPE`, `TTL` and `EXISTS` don't count, as in Redis.
 - **LRU:** a hit relinks the entry at the front. That writes its two neighbours, memory that a big table rarely has in cache.
 - **Measured** ([results](../bench/results/after-memory-fixes/README.md#5-eviction)):
   - SIEVE missed 13–17% less than LRU on Zipf traces, and 1.4–4.7% less on Twitter's production trace;
@@ -159,11 +160,12 @@ RESP format: "*3\r\n$3\r\nSET\r\n$8\r\ngreeting\r\n$11\r\nhello world\r\n"
 | Method | Lock Type | Why |
 |--------|-----------|-----|
 | `GET` | `unique_lock` | Records the hit (SIEVE's bit, or LRU's relink), and lazy expiration may remove the key |
+| `LRANGE`, `LLEN`, `SMEMBERS`, `SISMEMBER`, `SCARD`, `HGET`, `HGETALL`, `HLEN` | `unique_lock` | As `GET`: they count as a use, and may remove an expired key |
 | `EXISTS` | `unique_lock` | Lazy expiration may remove the key |
 | `SET`, `DEL`, `EXPIRE` | `unique_lock` | Modifies data; an insert or erase also moves one bucket chain of a rehash in progress |
 | `MGET`, `MSET`, `DEL`/`EXISTS` with several keys | one `unique_lock` for the whole command | No thread sees an `MSET` or a `DEL` half done |
 | `INCR` and the other counters | `unique_lock` | Read, add and write in one step: two threads' increments can't lose one |
-| `TTL`, `TYPE`, `LRANGE` | `shared_lock` | Pure read: a lookup in the key table never moves anything |
+| `TTL`, `TYPE` | `shared_lock` | Pure read: they don't count as a use, and a lookup in the key table never moves anything |
 | `SAVE` (CLI only) | `shared_lock` | Snapshot is read-only |
 
 Neither mode of the server contends for this lock: with one thread there is no one to contend with, and with several each thread has its own storage. It exists so the storage engine is safe to use from several threads directly, which the stress tests do.

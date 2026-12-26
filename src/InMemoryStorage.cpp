@@ -175,6 +175,21 @@ InMemoryStorage::CacheEntry* InMemoryStorage::getValidEntry(const std::string& k
     return e;
 }
 
+// The lookup of a command that reads a list, a set or a hash: the live entry,
+// of any type, or nullptr. Counts the key's hit or miss (for HGET too, whether
+// or not the field is there), and removes the key if it has expired. The caller
+// holds the unique lock, checks the type and calls markUsed(): a read is a use,
+// as in Redis (probed on 7.0.15).
+InMemoryStorage::CacheEntry* InMemoryStorage::findForRead(const std::string& key) {
+    CacheEntry* e = data_.find(key);
+    if(e && isExpired(*e)) {
+        expireEntry(e);
+        e = nullptr;
+    }
+    countRead(e != nullptr);
+    return e;
+}
+
 // Gets or creates an entry of the expected type.
 // If key exists with a different type, returns nullptr (type mismatch).
 // If key exists but is expired, removes it and creates a new one.
@@ -551,12 +566,11 @@ Result InMemoryStorage::rpop(const std::string& key){
 }
 
 Result InMemoryStorage::lrange(const std::string& key, int start, int stop){
-    std::shared_lock lock(mutex_);
-    const CacheEntry* e = data_.find(key);
-    const bool live = e && !isExpired(*e);
-    countRead(live);
-    if(!live) return Result::ok(std::vector<std::string>{});
+    std::unique_lock lock(mutex_);
+    CacheEntry* e = findForRead(key);
+    if(!e) return Result::ok(std::vector<std::string>{});
     if(getDataType(*e) != DataType::LIST) return Result::fail(ErrorCode::WRONG_TYPE);
+    markUsed(*e);
 
     const auto& list = boxed<ListValue>(e->value);
     int len = static_cast<int>(list.size());
@@ -575,12 +589,11 @@ Result InMemoryStorage::lrange(const std::string& key, int start, int stop){
 }
 
 Result InMemoryStorage::llen(const std::string& key){
-    std::shared_lock lock(mutex_);
-    const CacheEntry* e = data_.find(key);
-    const bool live = e && !isExpired(*e);
-    countRead(live);
-    if(!live) return Result::ok(0);
+    std::unique_lock lock(mutex_);
+    CacheEntry* e = findForRead(key);
+    if(!e) return Result::ok(0);
     if(getDataType(*e) != DataType::LIST) return Result::fail(ErrorCode::WRONG_TYPE);
+    markUsed(*e);
     return Result::ok(static_cast<int>(boxed<ListValue>(e->value).size()));
 }
 
@@ -620,34 +633,31 @@ Result InMemoryStorage::srem(const std::string& key, const std::vector<std::stri
 }
 
 Result InMemoryStorage::smembers(const std::string& key){
-    std::shared_lock lock(mutex_);
-    const CacheEntry* e = data_.find(key);
-    const bool live = e && !isExpired(*e);
-    countRead(live);
-    if(!live) return Result::ok(std::vector<std::string>{});
+    std::unique_lock lock(mutex_);
+    CacheEntry* e = findForRead(key);
+    if(!e) return Result::ok(std::vector<std::string>{});
     if(getDataType(*e) != DataType::SET) return Result::fail(ErrorCode::WRONG_TYPE);
+    markUsed(*e);
     const auto& set = boxed<SetValue>(e->value);
     return Result::ok(std::vector<std::string>(set.begin(), set.end()));
 }
 
 Result InMemoryStorage::sismember(const std::string& key, const std::string& member){
-    std::shared_lock lock(mutex_);
-    const CacheEntry* e = data_.find(key);
-    const bool live = e && !isExpired(*e);
-    countRead(live);
-    if(!live) return Result::ok(0);
+    std::unique_lock lock(mutex_);
+    CacheEntry* e = findForRead(key);
+    if(!e) return Result::ok(0);
     if(getDataType(*e) != DataType::SET) return Result::fail(ErrorCode::WRONG_TYPE);
+    markUsed(*e);
     const auto& set = boxed<SetValue>(e->value);
     return Result::ok(set.count(member) > 0 ? 1 : 0);
 }
 
 Result InMemoryStorage::scard(const std::string& key){
-    std::shared_lock lock(mutex_);
-    const CacheEntry* e = data_.find(key);
-    const bool live = e && !isExpired(*e);
-    countRead(live);
-    if(!live) return Result::ok(0);
+    std::unique_lock lock(mutex_);
+    CacheEntry* e = findForRead(key);
+    if(!e) return Result::ok(0);
     if(getDataType(*e) != DataType::SET) return Result::fail(ErrorCode::WRONG_TYPE);
+    markUsed(*e);
     return Result::ok(static_cast<int>(boxed<SetValue>(e->value).size()));
 }
 
@@ -668,12 +678,11 @@ Result InMemoryStorage::hset(const std::string& key, const std::vector<std::pair
 }
 
 Result InMemoryStorage::hget(const std::string& key, const std::string& field){
-    std::shared_lock lock(mutex_);
-    const CacheEntry* e = data_.find(key);
-    const bool live = e && !isExpired(*e);
-    countRead(live);        // the key's hit or miss, whether or not the field is there
-    if(!live) return Result::fail(ErrorCode::KEY_NOT_FOUND);
+    std::unique_lock lock(mutex_);
+    CacheEntry* e = findForRead(key);
+    if(!e) return Result::fail(ErrorCode::KEY_NOT_FOUND);
     if(getDataType(*e) != DataType::HASH) return Result::fail(ErrorCode::WRONG_TYPE);
+    markUsed(*e);
     const auto& hash = boxed<HashValue>(e->value);
     auto fit = hash.find(field);
     if(fit == hash.end()) return Result::fail(ErrorCode::KEY_NOT_FOUND);
@@ -701,12 +710,11 @@ Result InMemoryStorage::hdel(const std::string& key, const std::vector<std::stri
 }
 
 Result InMemoryStorage::hgetall(const std::string& key){
-    std::shared_lock lock(mutex_);
-    const CacheEntry* e = data_.find(key);
-    const bool live = e && !isExpired(*e);
-    countRead(live);
-    if(!live) return Result::ok(std::vector<std::string>{});
+    std::unique_lock lock(mutex_);
+    CacheEntry* e = findForRead(key);
+    if(!e) return Result::ok(std::vector<std::string>{});
     if(getDataType(*e) != DataType::HASH) return Result::fail(ErrorCode::WRONG_TYPE);
+    markUsed(*e);
     const auto& hash = boxed<HashValue>(e->value);
     // Return as alternating field, value pairs (same as real Redis)
     std::vector<std::string> result;
@@ -718,12 +726,11 @@ Result InMemoryStorage::hgetall(const std::string& key){
 }
 
 Result InMemoryStorage::hlen(const std::string& key){
-    std::shared_lock lock(mutex_);
-    const CacheEntry* e = data_.find(key);
-    const bool live = e && !isExpired(*e);
-    countRead(live);
-    if(!live) return Result::ok(0);
+    std::unique_lock lock(mutex_);
+    CacheEntry* e = findForRead(key);
+    if(!e) return Result::ok(0);
     if(getDataType(*e) != DataType::HASH) return Result::fail(ErrorCode::WRONG_TYPE);
+    markUsed(*e);
     return Result::ok(static_cast<int>(boxed<HashValue>(e->value).size()));
 }
 

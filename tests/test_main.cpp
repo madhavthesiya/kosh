@@ -1086,7 +1086,7 @@ TEST(test_set_overwrites_any_type) {
     ASSERT_EQ(s.type("key").value, "string");
 }
 
-// ==================== LRU with Mixed Types ====================
+// ==================== Eviction with Mixed Types ====================
 
 TEST(test_lru_evicts_across_types) {
     InMemoryStorage s(2);
@@ -1103,6 +1103,63 @@ TEST(test_lru_evicts_across_types) {
 
     r = s.llen("mylist");
     ASSERT_EQ(r.value, "1");  // still alive
+}
+
+TEST(test_reads_of_lists_sets_and_hashes_count_as_a_use) {
+    // Room for two keys, "k" older than "other". A read of "k" must keep it, so
+    // that "other" is evicted. Only GET and MGET used to count, so a hash read
+    // all day was evicted as if nobody used it. TYPE, TTL and EXISTS don't
+    // count (probed on Redis 7.0.15 with OBJECT IDLETIME).
+    struct Case {
+        const char* read;
+        std::function<void(InMemoryStorage&)> create, use;
+        bool counts;
+    };
+    auto list = [](InMemoryStorage& s) { s.rpush("k", {"a", "b"}); };
+    auto set = [](InMemoryStorage& s) { s.sadd("k", {"a"}); };
+    auto hash = [](InMemoryStorage& s) { s.hset("k", {{"f", "v"}}); };
+    const std::vector<Case> cases = {
+        {"LRANGE", list, [](InMemoryStorage& s) { s.lrange("k", 0, -1); }, true},
+        {"LRANGE, empty range", list, [](InMemoryStorage& s) { s.lrange("k", 5, 9); }, true},
+        {"LLEN", list, [](InMemoryStorage& s) { s.llen("k"); }, true},
+        {"SMEMBERS", set, [](InMemoryStorage& s) { s.smembers("k"); }, true},
+        {"SISMEMBER", set, [](InMemoryStorage& s) { s.sismember("k", "a"); }, true},
+        {"SCARD", set, [](InMemoryStorage& s) { s.scard("k"); }, true},
+        {"HGET", hash, [](InMemoryStorage& s) { s.hget("k", "f"); }, true},
+        {"HGET, no such field", hash, [](InMemoryStorage& s) { s.hget("k", "none"); }, true},
+        {"HGETALL", hash, [](InMemoryStorage& s) { s.hgetall("k"); }, true},
+        {"HLEN", hash, [](InMemoryStorage& s) { s.hlen("k"); }, true},
+        {"TYPE", hash, [](InMemoryStorage& s) { s.type("k"); }, false},
+        {"TTL", hash, [](InMemoryStorage& s) { s.ttl("k"); }, false},
+        {"EXISTS", hash, [](InMemoryStorage& s) { s.exists("k"); }, false},
+    };
+    for(EvictionPolicy policy : {EvictionPolicy::LRU, EvictionPolicy::SIEVE}) {
+        for(const Case& c : cases) {
+            InMemoryStorage s(2, nullptr, policy);
+            c.create(s);
+            s.set("other", "v");
+            c.use(s);
+            s.set("new", "v");
+            if(s.exists("k").success != c.counts || s.exists("other").success == c.counts) {
+                throw std::runtime_error(std::string(policy == EvictionPolicy::SIEVE ? "SIEVE" : "LRU") + ", " +
+                                         c.read + (c.counts ? " didn't count as a use" : " counted as a use"));
+            }
+        }
+    }
+}
+
+TEST(test_reads_remove_an_expired_list_set_or_hash) {
+    // As GET does: the key goes, and its removal is counted as an expiry
+    InMemoryStorage s(10);
+    s.rpush("l", {"a"});
+    s.sadd("s", {"a"});
+    s.hset("h", {{"f", "v"}});
+    for(const char* key : {"l", "s", "h"}) ASSERT_TRUE(s.expireAt(key, InMemoryStorage::unixTimeMs() + 20).success);
+    std::this_thread::sleep_for(std::chrono::milliseconds(40));
+    ASSERT_EQ(s.llen("l").value, "0");
+    ASSERT_EQ(s.scard("s").value, "0");
+    ASSERT_FALSE(s.hget("h", "f").success);
+    ASSERT_EQ(s.stats().expired_keys, uint64_t(3));
 }
 
 // ==================== AOF Persistence ====================
@@ -3626,8 +3683,10 @@ int main() {
     RUN_TEST(test_wrong_type_lpush_on_string);
     RUN_TEST(test_set_overwrites_any_type);
 
-    std::cout << "\n[LRU with Mixed Types]\n";
+    std::cout << "\n[Eviction with Mixed Types]\n";
     RUN_TEST(test_lru_evicts_across_types);
+    RUN_TEST(test_reads_of_lists_sets_and_hashes_count_as_a_use);
+    RUN_TEST(test_reads_remove_an_expired_list_set_or_hash);
 
     std::cout << "\n[AOF Persistence]\n";
     RUN_TEST(test_aof_basic_replay);
