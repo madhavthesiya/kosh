@@ -96,6 +96,13 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
 - The README and the pages in `docs/` share one layout, with figures drawn by
   `docs/assets/make_figures.py`. No result changed.
 
+### Fixed
+
+- `PEXPIRE key 0`, and any expiry that is already past, deletes the key at once
+  every time. When the millisecond changed in the middle of the command (about 1
+  in 20,000), builds with GCC kept the key for one more millisecond, logged a
+  `PEXPIREAT` instead of a `DEL` and counted it as expired.
+
 ## [4.0.0] - 2026-11-09
 
 A new major version because the server's design changed: it can now run on
