@@ -76,6 +76,7 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
   894,000 req/s for Kosh on one CPU and 808,000 for Redis 8.10.3. A second thread
   gave Kosh nothing at this target, while two Redis processes or `io-threads 2`
   handled at least 1.2 million.
+- `docs/LOADLAB.md`: what LoadLab found, its definitions and its limits.
 - `kosh-loadgen --prefill-only` writes the keys and stops, and its JSON says when
   the measured part began (`measured_from_ns`).
 - On Linux the event loops' threads are named `kosh-loop-1` and up, for `top -H`

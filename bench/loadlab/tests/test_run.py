@@ -304,6 +304,10 @@ class RunTest(unittest.TestCase):
         self.assertGreater(max(shares), 0.99)       # the INFO before it may be the other thread's
         self.assertLessEqual(max(shares), 1)
 
+    def test_no_two_servers_get_the_same_port(self):
+        """The second server of a run couldn't start. Of 400 ports asked for one by one, some are nearly always equal"""
+        self.assertEqual(len(set(engines.free_ports(400))), 400)
+
     def test_a_program_keeps_the_name_it_is_called_by(self):
         """Ubuntu's redis-server is a link to redis-check-rdb, which decides by its name what it is"""
         link = self.dir / "link" / "redis-server"
@@ -356,6 +360,28 @@ class RunTest(unittest.TestCase):
         self.assertIn("kosh-loop-1", [t["name"] for t in kosh["server_threads"]])
         self.assertEqual(len(kosh["counters_after"][0]["threads"]), 2)
         self.assertIn("--routing-seed", kosh["server_commands"][0])
+
+    def test_the_commands_in_the_readme(self):
+        """smoke.json as it is, then the report. Nothing here depends on how fast the machine is"""
+        raw = json.loads((LOADLAB / "scenarios" / "smoke.json").read_text())
+        if len(os.sched_getaffinity(0)) < 4:
+            self.skipTest("smoke.json names CPUs 0 to 3")
+        if not REDIS:
+            raw["engines"] = [e for e in raw["engines"] if e["kind"] == "kosh"]
+        done = self.run_it(raw)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual({s["status"] for s in self.statuses().values()}, {"ok"})
+        self.assertEqual(len(self.statuses()), 2 * len(raw["engines"]))
+        for path in self.out.glob("runs/*/result.json"):
+            load = json.loads(path.read_text())["loadgen"]
+            self.assertEqual(sum(load["outcomes"].values()), load["scheduled"], "every request has one outcome")
+            self.assertEqual(load["outcomes"]["wrong"] + load["outcomes"]["server_error"], 0)
+        done = subprocess.run([sys.executable, str(LOADLAB / "analyze.py"), str(self.out)], capture_output=True, text=True,
+                              timeout=60)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        written = (self.out / "report.md").read_text(encoding="utf-8")
+        for engine in raw["engines"]:
+            self.assertIn(engine["name"], written)
 
     def test_a_search_goes_on_from_what_it_has_seen(self):
         raw = scenario(rates=[300], repeats=2, deadline_us=60_000_000)      # nothing can be too late

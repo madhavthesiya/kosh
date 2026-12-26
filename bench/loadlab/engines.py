@@ -7,7 +7,7 @@ import signal
 import subprocess
 import time
 
-from benchlib import NotReady, cpu_list, describe_exit, free_port, kosh_argv, ping, pinned, redis_argv, request
+from benchlib import NotReady, cpu_list, describe_exit, free_ports, kosh_argv, ping, pinned, redis_argv, request
 
 
 class RunFailed(Exception):
@@ -100,8 +100,8 @@ class Servers:
 
     def start(self):
         cpus = sorted(cpu_list(self.engine["server_cpus"]))
-        for i in range(self.engine["instances"]):
-            port = free_port()          # the kernel's choice, from the ephemeral range: never 6379
+        # The kernel's choice, from the ephemeral range: never 6379
+        for i, port in enumerate(free_ports(self.engine["instances"])):
             directory = self.data_dir / str(i)
             directory.mkdir()
             on = self.engine["server_cpus"] if self.engine["instances"] == 1 else str(cpus[i])

@@ -134,6 +134,15 @@ The laptop's CPU gave every server another clock, whatever was set, so the bars 
 
 [Full results on native Linux](bench/results/native-linux/README.md) &nbsp;·&nbsp; [under WSL2, with 8 cores and latency](bench/results/shard-per-core/README.md)
 
+## LoadLab: how much load before replies are late?
+
+A throughput number hides slow replies. [LoadLab](docs/LOADLAB.md) sends requests on a schedule, counts what became of every one, and finds the highest rate at which 99% are still answered in time. On native Linux it found:
+
+- **One CPU, within 5 ms:** Kosh took 894,000 requests/s, Redis 8 took 808,000. [Capacity](bench/results/loadlab-capacity/README.md)
+- **A second thread gave Kosh nothing at that target,** while two Redis processes took at least 1.2 million.
+- **Hot keys cost Kosh no capacity,** even with 74% of the commands on one of 2 threads. Two Redis processes lost 28%, but with even traffic they had 1.5 times Kosh's capacity. [Hot keys](bench/results/loadlab-skew/README.md)
+- **A few large values made the small ones next to them slower:** p99 rose 5.3 times with Kosh and 6.2 times with Redis, while everything was still answered. [Large values](bench/results/loadlab-large-values/README.md)
+
 ## How it works
 
 <picture>
@@ -183,6 +192,7 @@ A connection stays on one thread. A key belongs to the thread `SipHash(key) mod 
 | [Compatibility](docs/COMPATIBILITY.md) | What matches Redis, and the known limitations |
 | [Testing](docs/TESTING.md) | The suites, CI, sanitizers |
 | [Benchmarks](docs/BENCHMARKS.md) | All results and how to run them |
+| [LoadLab](docs/LOADLAB.md) | Capacity within a deadline: findings, definitions, limits |
 | [History](docs/HISTORY.md) | From Mini-Redis to Kosh, every stage |
 
 [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Security](SECURITY.md)
