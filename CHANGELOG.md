@@ -10,6 +10,12 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-26
+
+LoadLab: how much load a server takes before replies are late, measured on native
+Linux. A minor version, as nothing breaks a working setup: the server has one new
+option and one new `INFO` section, and `kosh-loadgen` keeps its command lines.
+
 ### Added
 
 - `kosh-loadgen` puts every measured request in exactly one of seven outcomes:
@@ -94,7 +100,9 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
 - The source files moved from the repository's root to `src/`. The code
   itself didn't change.
 - The README and the pages in `docs/` share one layout, with figures drawn by
-  `docs/assets/make_figures.py`. No result changed.
+  `docs/assets/make_figures.py`.
+- The README's results are from native Linux. The lead over Redis 8 on `GET` at
+  4 cores, published with 4.0.0 as 1.40 times, is no longer claimed.
 
 ## [4.0.0] - 2026-11-09
 
@@ -209,7 +217,8 @@ The first release under the name Kosh, and the first meant for others to run.
   writes, absolute expiry times in the AOF.
 - **`v0-baseline`** (2026-10-31): the project before any of this work.
 
-[Unreleased]: https://github.com/madhavthesiya/kosh/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/madhavthesiya/kosh/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/madhavthesiya/kosh/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/madhavthesiya/kosh/compare/v3.1.0...v4.0.0
 [3.1.0]: https://github.com/madhavthesiya/kosh/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/madhavthesiya/kosh/compare/v2.5-memory...v3.0.0

@@ -178,6 +178,7 @@ A connection stays on one thread. A key belongs to the thread `SipHash(key) mod 
 | | `v2.5-memory` | SIEVE eviction and its own hash table |
 | | 3.0.0, 3.1.0 | Safe for other people to run; the rename to Kosh; more of Redis |
 | | 4.0.0 | An honest latency tool, and finally threads |
+| Dec 2026 | 4.1.0 | LoadLab, and every speed measured again on native Linux |
 
 [The whole story, stage by stage](docs/HISTORY.md)
 
