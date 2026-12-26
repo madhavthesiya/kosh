@@ -69,7 +69,7 @@ Earlier numbers from Windows (one key for every request, unoptimised build) are 
 
 ## Capacity within a deadline
 
-How many requests per second a server takes while 99% are answered in time, measured on native Linux with [LoadLab](../bench/loadlab/README.md):
+How many requests per second a server takes while 99% are answered in time, measured on native Linux with LoadLab ([method, definitions and limits](LOADLAB.md)):
 
 - [How much does one CPU take, and what does a second one add?](../bench/results/loadlab-capacity/README.md)
 - [What do hot keys do?](../bench/results/loadlab-skew/README.md) They cost Kosh nothing and 2 Redis processes 28%, which have 1.5 times Kosh's capacity with even traffic.

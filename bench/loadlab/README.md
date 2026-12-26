@@ -1,6 +1,6 @@
 # LoadLab
 
-How much traffic can a server take while 99% of requests still finish within a deadline? `redis-benchmark` can't say: it waits for each reply before sending more, so a slow server gets less load. LoadLab sends requests on a schedule ([`kosh-loadgen`](../loadgen.cpp)), at rising rates, to Kosh and to Redis in the same way, and keeps the evidence for every run.
+How much traffic can a server take while 99% of requests still finish within a deadline? `redis-benchmark` can't say: it waits for each reply before sending more, so a slow server gets less load. LoadLab sends requests on a schedule ([`kosh-loadgen`](../loadgen.cpp)), at rising rates, to Kosh and to Redis in the same way, and keeps the evidence for every run. What it found, and its limits: [docs/LOADLAB.md](../../docs/LOADLAB.md).
 
 | Program | What it does |
 |---|---|
