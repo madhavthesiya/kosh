@@ -1,5 +1,7 @@
 # After the memory-latency fixes (Phase 4B)
 
+> **Measured under WSL2.** [On native Linux](../native-linux/README.md) Kosh was again ahead of Redis 7.0.15 in every paired run.
+
 Measured on 2026-11-03 (UTC) with the scripts in [`bench/`](../../) ([method](../../README.md)), at commit `cbae3d9`, on the same machine as the earlier results: Intel Core Ultra 5 125H laptop, Ubuntu 24.04 under WSL2, GCC 13 `-O2`, real Redis 7.0.15. The laptop was plugged in, with other applications closed.
 
 **The goal** (from the plan): Phase 4 left `GET` at parity with Redis, because it waits on memory (the hash table walk and the LRU relink), and each key took 2.6× Redis's memory. **Result:**

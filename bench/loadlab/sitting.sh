@@ -28,7 +28,7 @@ for study in "$@"; do
         calibrate) MINUTES=$((MINUTES + 75));;
         skew) MINUTES=$((MINUTES + 100));;
         skew-again | large) MINUTES=$((MINUTES + 60));;
-        native) MINUTES=$((MINUTES + 90));;
+        native) MINUTES=$((MINUTES + 130));;
         *) usage;;
     esac
 done

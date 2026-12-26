@@ -1,0 +1,1103 @@
+{
+ "schema_version": 1,
+ "quick": false,
+ "server_cpus": [
+  0,
+  1,
+  3,
+  6
+ ],
+ "generator_cpus": [
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "threads": null,
+ "clock_mhz": 1200,
+ "clock_reference": {
+  "server": 1595,
+  "generator": 1200
+ },
+ "checks": [
+  {
+   "check": "health: latest request of the generator",
+   "passed": true,
+   "measured": "20.8 \u00b5s",
+   "limit": "< 5 ms"
+  },
+  {
+   "check": "health: generator lateness, p99",
+   "passed": true,
+   "measured": "387 ns",
+   "limit": "< 500 \u00b5s"
+  },
+  {
+   "check": "health: request p99",
+   "passed": true,
+   "measured": "32.5 \u00b5s",
+   "limit": "< 500 \u00b5s"
+  },
+  {
+   "check": "repeat: p99 of 5 identical runs",
+   "passed": true,
+   "measured": "45.3 \u00b5s to 46.3 \u00b5s, 2.3% apart",
+   "limit": "all stated, within 10%"
+  },
+  {
+   "check": "clock: during the repeats",
+   "passed": false,
+   "measured": "the same in 0 of 8 runs",
+   "limit": "within 5% of 1,595 (server) and 1,200 MHz (generator) in all"
+  },
+  {
+   "check": "clock: during one_core",
+   "passed": true,
+   "measured": "lower in 0.43% of the seconds",
+   "limit": "below 1,595 MHz in at most 2%"
+  },
+  {
+   "check": "clock: during scaling",
+   "passed": false,
+   "measured": "lower in 23.94% of the seconds",
+   "limit": "below 1,595 MHz in at most 2%"
+  },
+  {
+   "check": "scaling: every run gave a result",
+   "passed": true,
+   "measured": "0 failed",
+   "limit": "0 failed"
+  }
+ ],
+ "stages": {
+  "clock": {
+   "tried": [
+    {
+     "mhz": 2000,
+     "held": false,
+     "lowest_mhz": {
+      "server": 1100,
+      "generator": 1856
+     }
+    },
+    {
+     "mhz": 1800,
+     "held": false,
+     "lowest_mhz": {
+      "server": 1400,
+      "generator": 1265
+     }
+    },
+    {
+     "mhz": 1600,
+     "held": false,
+     "lowest_mhz": {
+      "server": 1400,
+      "generator": 1280
+     }
+    },
+    {
+     "mhz": 1400,
+     "held": false,
+     "lowest_mhz": {
+      "server": 1400,
+      "generator": 1245
+     }
+    },
+    {
+     "mhz": 1200,
+     "held": true,
+     "lowest_mhz": {
+      "server": 1500,
+      "generator": 1197
+     }
+    }
+   ],
+   "reference_fell": []
+  },
+  "health": {
+   "lag_max_ns": 20769,
+   "lag_p99_ns": 387,
+   "p99_ns": 32511
+  },
+  "repeat": {
+   "constant": {
+    "p99_ns": [
+     46335,
+     46079,
+     45823,
+     46335,
+     45311
+    ],
+    "generator_late_p99_ns": [
+     2495,
+     2559,
+     2543,
+     2543,
+     2607
+    ],
+    "p99_with_generator_ns": [
+     46335,
+     46079,
+     45823,
+     46335,
+     45311
+    ]
+   },
+   "poisson": {
+    "p99_ns": [
+     null,
+     null,
+     null
+    ],
+    "generator_late_p99_ns": [
+     14655,
+     14079,
+     14143
+    ],
+    "p99_with_generator_ns": [
+     71679,
+     69119,
+     68607
+    ]
+   }
+  },
+  "one_core": {
+   "clock_seconds": 455,
+   "rows": [
+    {
+     "aof": "on",
+     "test": "SET",
+     "kosh": 1052133.12,
+     "redis": 605491.81,
+     "ratio": 1.7376504564116235,
+     "rounds": 3,
+     "kosh_ahead_in": 3,
+     "cpu_ratio": 0.5756658595641646,
+     "client_cpus": 0.7809999999999999,
+     "mhz": [
+      2000,
+      2000
+     ]
+    },
+    {
+     "aof": "on",
+     "test": "GET",
+     "kosh": 1428163.38,
+     "redis": 1126443.25,
+     "ratio": 1.267852046696538,
+     "rounds": 3,
+     "kosh_ahead_in": 3,
+     "cpu_ratio": 0.784895226219198,
+     "client_cpus": 0.9790000000000001,
+     "mhz": [
+      1900,
+      2000
+     ]
+    },
+    {
+     "aof": "off",
+     "test": "SET",
+     "kosh": 1310959.62,
+     "redis": 975181.56,
+     "ratio": 1.3443236354879393,
+     "rounds": 3,
+     "kosh_ahead_in": 3,
+     "cpu_ratio": 0.7474282027606127,
+     "client_cpus": 0.9279999999999999,
+     "mhz": [
+      1900,
+      2000
+     ]
+    },
+    {
+     "aof": "off",
+     "test": "GET",
+     "kosh": 1428061.38,
+     "redis": 1126379.75,
+     "ratio": 1.2678329666349204,
+     "rounds": 3,
+     "kosh_ahead_in": 3,
+     "cpu_ratio": 0.7928394774956957,
+     "client_cpus": 0.981,
+     "mhz": [
+      1900,
+      2000
+     ]
+    }
+   ]
+  },
+  "scaling": {
+   "clock_seconds": 5459,
+   "rows": [
+    {
+     "workload": "GET, pipeline 1",
+     "server": "kosh",
+     "cores": 1,
+     "ops": 188028.83,
+     "low": 188028.83,
+     "high": 188043.56,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 5.225,
+     "client_limited": false,
+     "mhz": 2000
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "kosh",
+     "cores": 1,
+     "ops": 903138.44,
+     "low": 903104.38,
+     "high": 903206.38,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.1058333333333332,
+     "client_limited": false,
+     "mhz": 1500
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "kosh",
+     "cores": 1,
+     "ops": 878252.31,
+     "low": 854639.94,
+     "high": 886426.56,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.1375,
+     "client_limited": false,
+     "mhz": 1510
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "kosh",
+     "cores": 1,
+     "ops": 573408.19,
+     "low": 566612.38,
+     "high": 573421.88,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.74375,
+     "client_limited": false,
+     "mhz": 1600
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "locked",
+     "cores": 1,
+     "ops": 191815.86,
+     "low": 191769.88,
+     "high": 191815.86,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 5.158333333333333,
+     "client_limited": false,
+     "mhz": 1957
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "locked",
+     "cores": 1,
+     "ops": 938673.31,
+     "low": 938453.12,
+     "high": 947792.44,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.0591666666666666,
+     "client_limited": false,
+     "mhz": 1493
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "locked",
+     "cores": 1,
+     "ops": 920527.75,
+     "low": 911992.69,
+     "high": 920598.38,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.0866666666666667,
+     "client_limited": false,
+     "mhz": 1500
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "redis8",
+     "cores": 1,
+     "ops": 168232.16,
+     "low": 168185.0,
+     "high": 168243.95,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 1,
+     "cpu_us_per_op": 5.866666666666666,
+     "client_limited": false,
+     "mhz": 1970
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "redis8",
+     "cores": 1,
+     "ops": 824940.69,
+     "low": 818219.0,
+     "high": 832495.06,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 1,
+     "cpu_us_per_op": 1.2129166666666666,
+     "client_limited": false,
+     "mhz": 1741
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "redis8",
+     "cores": 1,
+     "ops": 709052.25,
+     "low": 703833.0,
+     "high": 709073.19,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 1,
+     "cpu_us_per_op": 1.41,
+     "client_limited": false,
+     "mhz": 1803
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "redis8",
+     "cores": 1,
+     "ops": 418082.06,
+     "low": 416334.19,
+     "high": 423721.34,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 1,
+     "cpu_us_per_op": 2.0875,
+     "client_limited": false,
+     "mhz": 1836
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "valkey",
+     "cores": 1,
+     "ops": 171245.09,
+     "low": 171208.45,
+     "high": 171245.09,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 1,
+     "cpu_us_per_op": 5.75,
+     "client_limited": false,
+     "mhz": 1998
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "valkey",
+     "cores": 1,
+     "ops": 591133.0,
+     "low": 590914.69,
+     "high": 605831.12,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 1,
+     "cpu_us_per_op": 1.68375,
+     "client_limited": false,
+     "mhz": 1437
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "valkey",
+     "cores": 1,
+     "ops": 528855.69,
+     "low": 525992.81,
+     "high": 531855.94,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 1,
+     "cpu_us_per_op": 1.890416666666667,
+     "client_limited": false,
+     "mhz": 1500
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "valkey",
+     "cores": 1,
+     "ops": 335950.94,
+     "low": 332502.06,
+     "high": 337140.22,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 1,
+     "cpu_us_per_op": 2.6995833333333334,
+     "client_limited": false,
+     "mhz": 1600
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "kosh",
+     "cores": 2,
+     "ops": 354819.62,
+     "low": 354819.62,
+     "high": 354924.56,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 5.45,
+     "client_limited": true,
+     "mhz": 1998
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "kosh",
+     "cores": 2,
+     "ops": 1450413.88,
+     "low": 1429167.0,
+     "high": 1472663.62,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.3720833333333333,
+     "client_limited": false,
+     "mhz": 1564
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "kosh",
+     "cores": 2,
+     "ops": 1428911.62,
+     "low": 1428571.5,
+     "high": 1450413.88,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.3829166666666666,
+     "client_limited": false,
+     "mhz": 1607
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "kosh",
+     "cores": 2,
+     "ops": 1197007.5,
+     "low": 1181974.88,
+     "high": 1211815.12,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.656666666666667,
+     "client_limited": false,
+     "mhz": 1672
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "locked",
+     "cores": 2,
+     "ops": 354505.16,
+     "low": 354505.16,
+     "high": 354714.75,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 5.4,
+     "client_limited": true,
+     "mhz": 2000
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "locked",
+     "cores": 2,
+     "ops": 1153070.12,
+     "low": 1125386.88,
+     "high": 1242300.25,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.63125,
+     "client_limited": false,
+     "mhz": 1700
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "locked",
+     "cores": 2,
+     "ops": 1196709.0,
+     "low": 1195993.5,
+     "high": 1258521.25,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.6029166666666668,
+     "client_limited": false,
+     "mhz": 1686
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "redis8",
+     "cores": 2,
+     "ops": 174405.94,
+     "low": 174380.59,
+     "high": 177606.75,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 2,
+     "cpu_us_per_op": 6.770833333333333,
+     "client_limited": false,
+     "mhz": 1992
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "redis8",
+     "cores": 2,
+     "ops": 1076571.12,
+     "low": 1053001.0,
+     "high": 1088731.62,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 2,
+     "cpu_us_per_op": 1.40125,
+     "client_limited": false,
+     "mhz": 1726
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "redis8",
+     "cores": 2,
+     "ops": 805531.31,
+     "low": 798801.81,
+     "high": 812265.19,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 2,
+     "cpu_us_per_op": 1.7937500000000004,
+     "client_limited": false,
+     "mhz": 1650
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "redis8",
+     "cores": 2,
+     "ops": 679751.88,
+     "low": 679617.19,
+     "high": 694585.12,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 2,
+     "cpu_us_per_op": 2.4079166666666665,
+     "client_limited": false,
+     "mhz": 1760
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "valkey",
+     "cores": 2,
+     "ops": 181009.12,
+     "low": 180995.47,
+     "high": 184459.31,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 2,
+     "cpu_us_per_op": 10.904166666666667,
+     "client_limited": false,
+     "mhz": 2000
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "valkey",
+     "cores": 2,
+     "ops": 921906.75,
+     "low": 912964.06,
+     "high": 921977.62,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 2,
+     "cpu_us_per_op": 2.170833333333333,
+     "client_limited": false,
+     "mhz": 1728
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "valkey",
+     "cores": 2,
+     "ops": 760890.25,
+     "low": 760866.12,
+     "high": 767018.19,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 2,
+     "cpu_us_per_op": 2.6108333333333333,
+     "client_limited": false,
+     "mhz": 1800
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "valkey",
+     "cores": 2,
+     "ops": 441687.97,
+     "low": 435698.22,
+     "high": 460794.09,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 2,
+     "cpu_us_per_op": 4.236666666666666,
+     "client_limited": false,
+     "mhz": 1865
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "nredis",
+     "cores": 2,
+     "ops": 342769.11,
+     "low": 342515.78,
+     "high": 342783.42,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 5.716666666666667,
+     "client_limited": true,
+     "mhz": 2000
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "nredis",
+     "cores": 2,
+     "ops": 1650165.0,
+     "low": 1636504.0,
+     "high": 1665124.5,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.205,
+     "client_limited": false,
+     "mhz": 1764
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "nredis",
+     "cores": 2,
+     "ops": 1519323.94,
+     "low": 1507351.0,
+     "high": 1531740.87,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.3108333333333333,
+     "client_limited": false,
+     "mhz": 1836
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "nredis",
+     "cores": 2,
+     "ops": 943455.72,
+     "low": 934202.8400000001,
+     "high": 943586.1,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.9799999999999998,
+     "client_limited": false,
+     "mhz": 1842
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "kosh",
+     "cores": 4,
+     "ops": 367759.72,
+     "low": 367703.38,
+     "high": 367928.88,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 8.95,
+     "client_limited": true,
+     "mhz": 2000
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "kosh",
+     "cores": 4,
+     "ops": 2102681.0,
+     "low": 2098269.0,
+     "high": 2103602.25,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.6291666666666667,
+     "client_limited": false,
+     "mhz": 1860
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "kosh",
+     "cores": 4,
+     "ops": 2151501.5,
+     "low": 2054970.5,
+     "high": 2153432.0,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.6620833333333334,
+     "client_limited": false,
+     "mhz": 1884
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "kosh",
+     "cores": 4,
+     "ops": 2263510.5,
+     "low": 2260738.5,
+     "high": 2314591.5,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.6941666666666666,
+     "client_limited": false,
+     "mhz": 1803
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "locked",
+     "cores": 4,
+     "ops": 368041.72,
+     "low": 368041.72,
+     "high": 368154.62,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 7.4375,
+     "client_limited": true,
+     "mhz": 2000
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "locked",
+     "cores": 4,
+     "ops": 1211203.62,
+     "low": 1211203.62,
+     "high": 1275306.88,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 2.792916666666666,
+     "client_limited": false,
+     "mhz": 1809
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "locked",
+     "cores": 4,
+     "ops": 1086218.62,
+     "low": 1028542.06,
+     "high": 1086661.25,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 3.352916666666667,
+     "client_limited": false,
+     "mhz": 1300
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "redis8",
+     "cores": 4,
+     "ops": 341685.66,
+     "low": 341588.38,
+     "high": 341831.66,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 4,
+     "cpu_us_per_op": 10.020833333333334,
+     "client_limited": true,
+     "mhz": 1600
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "redis8",
+     "cores": 4,
+     "ops": 1952807.12,
+     "low": 1836125.75,
+     "high": 2036141.62,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 3,
+     "cpu_us_per_op": 1.3950000000000002,
+     "client_limited": false,
+     "mhz": 1700
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "redis8",
+     "cores": 4,
+     "ops": 1570577.88,
+     "low": 1451554.38,
+     "high": 1710254.38,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 3,
+     "cpu_us_per_op": 1.7637500000000004,
+     "client_limited": false,
+     "mhz": 1572
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "redis8",
+     "cores": 4,
+     "ops": 772523.94,
+     "low": 754313.75,
+     "high": 779043.75,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 3,
+     "cpu_us_per_op": 2.5829166666666667,
+     "client_limited": false,
+     "mhz": 1708
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "valkey",
+     "cores": 4,
+     "ops": 341977.75,
+     "low": 330396.47,
+     "high": 342075.28,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 3,
+     "cpu_us_per_op": 8.75,
+     "client_limited": true,
+     "mhz": 1844
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "valkey",
+     "cores": 4,
+     "ops": 912270.0,
+     "low": 895823.19,
+     "high": 921269.81,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 3,
+     "cpu_us_per_op": 3.279166666666667,
+     "client_limited": false,
+     "mhz": 1700
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "valkey",
+     "cores": 4,
+     "ops": 715328.94,
+     "low": 699606.44,
+     "high": 737055.44,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 3,
+     "cpu_us_per_op": 4.172916666666666,
+     "client_limited": false,
+     "mhz": 1735
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "valkey",
+     "cores": 4,
+     "ops": 456317.12,
+     "low": 439504.09,
+     "high": 462873.69,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 3,
+     "cpu_us_per_op": 6.551666666666667,
+     "client_limited": false,
+     "mhz": 1800
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "nredis",
+     "cores": 4,
+     "ops": 347446.23,
+     "low": 346171.66000000003,
+     "high": 372915.04,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 9.5125,
+     "client_limited": true,
+     "mhz": 1500
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "nredis",
+     "cores": 4,
+     "ops": 2517769.62,
+     "low": 2405590.25,
+     "high": 2657292.63,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.5679166666666666,
+     "client_limited": false,
+     "mhz": 1100
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "nredis",
+     "cores": 4,
+     "ops": 2102501.76,
+     "low": 2090247.44,
+     "high": 2114352.2800000003,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.8841666666666668,
+     "client_limited": false,
+     "mhz": 1100
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "nredis",
+     "cores": 4,
+     "ops": 1267868.5,
+     "low": 1239452.06,
+     "high": 1280624.98,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 3.03375,
+     "client_limited": false,
+     "mhz": 1100
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "kosh-main",
+     "cores": 1,
+     "ops": 191815.86,
+     "low": 191785.2,
+     "high": 191831.19,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 5.145833333333333,
+     "client_limited": false,
+     "mhz": 1947
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "kosh-main",
+     "cores": 1,
+     "ops": 938563.25,
+     "low": 929404.0,
+     "high": 938710.06,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.0604166666666666,
+     "client_limited": false,
+     "mhz": 1500
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "kosh-main",
+     "cores": 1,
+     "ops": 894654.44,
+     "low": 886459.38,
+     "high": 903138.44,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.1158333333333332,
+     "client_limited": false,
+     "mhz": 1448
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "kosh-main",
+     "cores": 1,
+     "ops": 591060.25,
+     "low": 587515.31,
+     "high": 591089.31,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.6891666666666667,
+     "client_limited": false,
+     "mhz": 1546
+    },
+    {
+     "workload": "GET, pipeline 1",
+     "server": "redis7",
+     "cores": 1,
+     "ops": 162491.53,
+     "low": 162480.53,
+     "high": 162491.53,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 6.0875,
+     "client_limited": false,
+     "mhz": 1925
+    },
+    {
+     "workload": "GET, pipeline 16",
+     "server": "redis7",
+     "cores": 1,
+     "ops": 520302.66,
+     "low": 517486.75,
+     "high": 520336.47,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 1.9204166666666667,
+     "client_limited": false,
+     "mhz": 1300
+    },
+    {
+     "workload": "SET, pipeline 16",
+     "server": "redis7",
+     "cores": 1,
+     "ops": 467053.28,
+     "low": 462472.28,
+     "high": 469364.22,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 2.1362499999999995,
+     "client_limited": false,
+     "mhz": 1400
+    },
+    {
+     "workload": "SET, pipeline 16, AOF in RAM",
+     "server": "redis7",
+     "cores": 1,
+     "ops": 286697.25,
+     "low": 285850.41,
+     "high": 289299.53,
+     "rounds": 3,
+     "failed": 0,
+     "io_threads": 0,
+     "cpu_us_per_op": 3.14,
+     "client_limited": false,
+     "mhz": 1500
+    }
+   ]
+  }
+ },
+ "clock_differs_in": [
+  "repeat-constant/001-kosh-4-200000-r1: the server ran at 2000 MHz",
+  "repeat-constant/002-kosh-4-200000-r2: the server ran at 2000 MHz",
+  "repeat-constant/003-kosh-4-200000-r3: the server ran at 2000 MHz",
+  "repeat-constant/004-kosh-4-200000-r4: the server ran at 2000 MHz",
+  "repeat-constant/005-kosh-4-200000-r5: the server ran at 2000 MHz",
+  "repeat-poisson/001-kosh-4-200000-r1: the server ran at 2000 MHz",
+  "repeat-poisson/002-kosh-4-200000-r2: the server ran at 2000 MHz",
+  "repeat-poisson/003-kosh-4-200000-r3: the server ran at 2000 MHz"
+ ]
+}
