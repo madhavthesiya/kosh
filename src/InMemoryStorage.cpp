@@ -275,8 +275,10 @@ Result InMemoryStorage::expireAt(const std::string& key, int64_t unixTimeMs){
     // A time already past deletes the key now, as Redis does: logged as DEL
     // (what Redis propagates) and not counted as an expiry (Redis doesn't
     // count it either). Not while loading: replay sets it and lets it expire,
-    // as Redis's loading does.
-    if(!loading_ && toExpiryTime(unixTimeMs) <= steadyNowMs()) {
+    // as Redis's loading does. Two Unix times are compared: toExpiryTime()
+    // reads the clocks itself, and a millisecond that ended between its
+    // reading and another one here kept the key for one more.
+    if(!loading_ && unixTimeMs <= InMemoryStorage::unixTimeMs()) {
         eraseEntry(e);
         logAOF({"DEL", key});
         return Result::ok();

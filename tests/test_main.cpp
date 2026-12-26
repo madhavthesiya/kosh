@@ -2830,6 +2830,22 @@ TEST(test_pttl_pexpire_persist_dbsize) {
     ASSERT_EQ(s.stats().expired_keys, uint64_t{1});
 }
 
+TEST(test_past_expiry_deletes_at_any_moment) {
+    // Often enough that the clock's millisecond changes in the middle of some.
+    // Each of those used to keep the key for one more millisecond, log it as
+    // PEXPIREAT instead of DEL and count it as an expiry
+    InMemoryStorage s(10);
+    CommandContext ctx{s};
+    size_t kept = 0;
+    for(int i = 0; i < 200000; ++i) {
+        s.set("k", "v");
+        executeCommand(ctx, {"PEXPIRE", "k", "0"});
+        kept += s.stats().keys;
+    }
+    ASSERT_EQ(kept, size_t{0});
+    ASSERT_EQ(s.stats().expired_keys, uint64_t{0});
+}
+
 TEST(test_aof_persist_and_past_expiry) {
     // PERSIST is logged as PERSIST, a time already past as DEL (what Redis
     // writes), a failed PERSIST not at all; replay reaches the same state
@@ -3679,6 +3695,7 @@ int main() {
 
     std::cout << "\n[PTTL, PEXPIRE, PERSIST, DBSIZE]\n";
     RUN_TEST(test_pttl_pexpire_persist_dbsize);
+    RUN_TEST(test_past_expiry_deletes_at_any_moment);
     RUN_TEST(test_aof_persist_and_past_expiry);
 
     std::cout << "\n[SCAN]\n";
