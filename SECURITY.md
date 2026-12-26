@@ -6,7 +6,7 @@ Please report it privately, through GitHub's **Report a vulnerability** button o
 
 You can expect an acknowledgement within a week. Kosh is maintained by one person, so a fix may take longer; you will hear how it is going, and you will be credited in the fix unless you prefer not to be.
 
-Kosh has no releases yet; fixes go to the `main` branch.
+Fixes go to the `main` branch and come out with the next [release](https://github.com/madhavthesiya/kosh/releases).
 
 ## What Kosh defends against
 

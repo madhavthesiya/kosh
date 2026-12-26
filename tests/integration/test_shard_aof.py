@@ -148,9 +148,9 @@ def test_every_kind_of_data_survives_a_restart():
 # The promise: a reply means the record is with the OS, so killing the process
 # (which doesn't lose the OS's page cache) loses nothing acknowledged.
 def test_a_killed_server_keeps_every_acknowledged_write():
-    for round_ in range(4):
+    for threads_option in ("1", "4") * 4:
         with tempfile.TemporaryDirectory() as d:
-            server = AofServer(d, "--threads", "4")
+            server = AofServer(d, "--threads", threads_option)
             acknowledged = [[] for _ in range(8)]
 
             def writer(index):
@@ -171,10 +171,10 @@ def test_a_killed_server_keeps_every_acknowledged_write():
             for t in threads:
                 t.join()
             keys = [k for per_writer in acknowledged for k in per_writer]
-            check(len(keys) > 100, f"writes were acknowledged before the kill ({len(keys)})")
-            server = AofServer(d, "--threads", "4")
+            check(len(keys) > 100, f"writes were acknowledged before the kill ({len(keys)}, --threads {threads_option})")
+            server = AofServer(d, "--threads", threads_option)
             found = present(server.port, keys)
-            check(found == len(keys), f"every acknowledged write survived ({found} of {len(keys)})")
+            check(found == len(keys), f"every acknowledged write survived ({found} of {len(keys)}, --threads {threads_option})")
             server.term()
 
 

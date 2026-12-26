@@ -202,8 +202,8 @@ jobs:
         run: |
           cmake -B build
           cmake --build build -j --target kosh-server
-      # A fresh server per version: Kosh has no FLUSHALL, so one version's
-      # keys would otherwise meet the next one's tests
+      # A fresh server per version, so that one version's keys can't meet the
+      # next one's tests
       - name: Compare, per Redis version
         run: |
           mkdir -p results

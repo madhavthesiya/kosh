@@ -24,7 +24,7 @@ The test suites, continuous integration and sanitizers.
 
 ## Tests
 
-**142 unit tests** (`tests/test_main.cpp`):
+**143 unit tests** (`tests/test_main.cpp`):
 
 | Area | Tests | What they cover |
 |---|---:|---|
@@ -46,7 +46,7 @@ The test suites, continuous integration and sanitizers.
 | Authentication | 4 | constant-time comparison, NOAUTH and AUTH as Redis replies, QUIT before AUTH |
 | Transactions | 4 | Redis's replies, every way to abort, the AOF's MULTI/EXEC records, an incomplete transaction cut off at replay |
 | Counters and Several Keys | 7 | the edges of 64 bits, one AOF record per command, MSET's evictions after its record under SIEVE and LRU |
-| PTTL, PEXPIRE, PERSIST, DBSIZE | 2 | Redis's replies; a time already past deletes at once, uncounted; DBSIZE removes keys that ran out; PERSIST and DEL in the AOF, replayed |
+| PTTL, PEXPIRE, PERSIST, DBSIZE | 3 | Redis's replies; a time already past deletes at once, uncounted; DBSIZE removes keys that ran out; PERSIST and DEL in the AOF, replayed |
 | SCAN | 2 | glob patterns as Redis matches them, an exponential pattern ending fast, the 1,000-level depth limit; a full iteration, COUNT, MATCH, TYPE counted as reads, expired keys removed |
 | FLUSHALL, FLUSHDB | 2 | Redis's replies; eviction works after, under SIEVE and LRU; logged as given and replayed |
 | INFO | 2 | hits and misses on every read path, expiries and evictions, sections, which commands count |
