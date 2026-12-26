@@ -62,10 +62,13 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
   with Redis, while everything was still answered. A second thread that owns the
   large keys removes only about a quarter of the growth.
 - `bench/loadlab/native.py` repeats the two published speed benchmarks, which were
-  measured under WSL2, on native Linux. No results yet: in the first sitting the
-  client couldn't open 1,600 connections, as a terminal allows 1,024 files.
-  `bench/shard_bench.py` now raises that limit, says why a client failed, takes
-  the CPUs to use, and marks results that the client may have limited.
+  measured under WSL2, on native Linux. The results
+  (`bench/results/native-linux/README.md`): on one core Kosh is faster than Redis
+  7.0.15 in 24 of 24 paired runs, 1.27 times on `GET`. At 4 cores the published
+  lead over Redis 8 on `GET` (1.40 times) isn't confirmed: 1.08 times, with a
+  higher clock for Kosh. `bench/shard_bench.py` now raises the limit of open files,
+  says why a client failed, takes the CPUs to use, and marks results that the
+  client may have limited.
 - `bench/loadlab/sitting.sh` runs several studies one after another and packs the
   results after each.
 - The first capacity results on native Linux

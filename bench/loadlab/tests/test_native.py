@@ -74,20 +74,18 @@ class ReadingTest(unittest.TestCase):
 
     def test_a_run_has_the_clock_of_its_own_seconds(self):
         # Kosh's runs start at 100, 200 and 300 s and Redis's halfway between; each takes 10 s
-        samples = [(t, {"3": 400, "6": 1800 if t % 100 < 50 else 2000}) for t in range(100, 400)]
+        samples = [(t, {"6": 1800 if t % 100 < 50 else 2000}) for t in range(100, 400)]
         rows = [r for n in (1, 2, 3) for r in (row(n, "kosh", 2), {**row(n, "redis", 1), "started_s": str(100 * n + 50)})]
         self.assertEqual(native.pairs(rows, samples)["off", "GET"]["mhz"], [1800, 2000])
-        self.assertEqual(native.cells([cell("kosh", 1)], samples)["GET, pipeline 16", "kosh", 1]["mhz"], 1800)
         self.assertEqual(native.pairs(rows)["off", "GET"]["mhz"], [None, None], "a VM doesn't say")
 
-    def test_a_server_with_another_clock_is_named(self):
-        found = native.cells([cell("kosh", 1), cell("redis8", 1), {**cell("valkey", 1), "started_ns": 200 * 10**9}],
-                             [(t, {"6": 2000 if t < 150 else 1800}) for t in range(100, 300)])
+    def test_a_server_has_the_clock_of_its_own_cores(self):
+        # One core gets CPU 6, two get 3 and 6, and the others are faster
+        samples = [(t, {"0": 2000, "1": 2000, "3": 1400, "6": 1600}) for t in range(100, 110)]
+        found = native.cells([cell("kosh", 1e6), cell("kosh", 2e6, 2), cell("kosh", 3e6, 4, limited=True)], samples, [0, 1, 3, 6])
+        self.assertEqual([found["GET, pipeline 16", "kosh", n]["mhz"] for n in (1, 2, 4)], [1600, 1500, 1750])
         rows = [{"workload": w, "server": s, "cores": c, **r} for (w, s, c), r in found.items()]
-        text = "\n".join(native.sections({"scaling": {"rows": rows}}))
-        self.assertIn("usually ran at 2,000 MHz, but not in these", text)
-        self.assertIn("- GET, pipeline 16, valkey, 1: 1,800 MHz", text)
-        self.assertNotIn("kosh, 1: ", text)
+        self.assertIn("| kosh | 1,000 (1.60) | 2,000 (1.50) | 3,000\\* (1.75) |", "\n".join(native.sections({"scaling": {"rows": rows}})))
 
 
 class PinningTest(unittest.TestCase):

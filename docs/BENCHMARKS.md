@@ -26,6 +26,8 @@ What has been measured, how, and how to run it. Everything is on one laptop, und
 
 Kosh at 1, 2, 4 and 8 cores against Redis 8 and Valkey 8.1 with `io-threads` and N separate Redis processes, with the method and the limits: [`bench/results/shard-per-core`](../bench/results/shard-per-core/README.md).
 
+The same on [native Linux](../bench/results/native-linux/README.md): shards still beat the locked map, and Redis 8 on `SET`. The lead over Redis 8 on `GET` at 4 cores (1.40× under WSL2) isn't clear there (1.08×), and separate Redis processes stay ahead.
+
 ## Performance on one thread
 
 Kosh against real Redis 7.0.15 on the same machine, in the same session, with the same durability (both with `appendfsync no`). Pipeline 16, 100,000 random keys, 50 clients, middle of 3 runs, the server measured first alternating from run to run. Intel Core Ultra 5 125H laptop, Ubuntu 24.04 under WSL2, GCC 13 `-O2`. Full results, commands and caveats: [after the memory-latency fixes](../bench/results/after-memory-fixes/README.md). Earlier stages: [after the speed fixes](../bench/results/after-speed-fixes/README.md), [after the correctness fixes](../bench/results/after-correctness-fixes/README.md), [after the network fixes](../bench/results/after-network-fixes/README.md), and the starting point, [v0-baseline](../bench/results/v0-baseline/README.md).
@@ -37,7 +39,9 @@ Kosh against real Redis 7.0.15 on the same machine, in the same session, with th
 | SET, AOF off | 399,584 req/s | 312,012 req/s | **1.28×** | **0.71×** | 1.00× | 0.50× |
 | GET, AOF off | 391,665 req/s | 338,547 req/s | **1.16×** | **0.77×** | 0.95× | 0.48× |
 
-What the measurements show:
+On [native Linux](../bench/results/native-linux/README.md), Kosh was faster than Redis 7.0.15 in 24 of 24 paired runs: 1.27× on `GET`, and 1.34× and 1.37× on `SET` without the AOF.
+
+What the measurements under WSL2 show:
 - **Kosh was faster than Redis in all 12 paired runs,** with lower CPU per request in every one (0.66–0.85×) and a lower p99 in every one (3.7–4.1 ms against 4.3–5.0, medians).
   - CPU per request is the fairer measure here: Kosh ran at 81–91% of a core, so the client and the loopback network limited its throughput too.
   - Ratios to Redis move by up to ±0.10 between sessions on this machine, so the change since `v2-fast` is certain where it is larger than that: `GET`, and both tests without AOF, which were at parity.

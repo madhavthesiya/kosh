@@ -1,5 +1,7 @@
 # Several threads, against fair baselines
 
+> **Measured under WSL2.** [On native Linux](../native-linux/README.md) the lead over the locked map holds, and that over Redis 8 on `SET`. The one over Redis 8 on `GET` at 4 cores (1.40× here) isn't clear there.
+
 Measured on 2026-11-09, at commit `7667c0d`, with [`shard_bench.py`](../../shard_bench.py). One session, 3 interleaved rounds, 288 runs, none failed. Other applications closed, on mains power.
 
 **Machine:** Intel Core Ultra 5 125H laptop (4 performance cores and 10 efficiency cores; Windows reports 14 cores, 18 logical CPUs), Ubuntu 24.04 under WSL2, kernel 6.6, 7 GB. WSL presents 18 identical CPUs, so a thread pinned to one may run on a fast or a slow core.

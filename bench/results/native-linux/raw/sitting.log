@@ -1,0 +1,752 @@
+== 1/4 Installing the tools (20:30)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../gcc-16-base_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking gcc-16-base:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Setting up gcc-16-base:amd64 (16-20260322-1ubuntu1.1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../libstdc++6_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libstdc++6:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Setting up libstdc++6:amd64 (16-20260322-1ubuntu1.1) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../libgomp1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libgomp1:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Preparing to unpack .../libatomic1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libatomic1:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Preparing to unpack .../libgcc-s1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libgcc-s1:amd64 (16-20260322-1ubuntu1.1) over (16-20260322-1ubuntu1) ...
+Setting up libgcc-s1:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libcc1-0:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 210654 files and directories currently installed.)
+Preparing to unpack .../00-libcc1-0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libcc1-0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libitm1:amd64.
+Preparing to unpack .../01-libitm1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libitm1:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libasan8:amd64.
+Preparing to unpack .../02-libasan8_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libasan8:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package liblsan0:amd64.
+Preparing to unpack .../03-liblsan0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking liblsan0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libtsan2:amd64.
+Preparing to unpack .../04-libtsan2_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libtsan2:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libubsan1:amd64.
+Preparing to unpack .../05-libubsan1_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libubsan1:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libhwasan0:amd64.
+Preparing to unpack .../06-libhwasan0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libhwasan0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libquadmath0:amd64.
+Preparing to unpack .../07-libquadmath0_16-20260322-1ubuntu1.1_amd64.deb ...
+Unpacking libquadmath0:amd64 (16-20260322-1ubuntu1.1) ...
+Selecting previously unselected package libgcc-15-dev:amd64.
+Preparing to unpack .../08-libgcc-15-dev_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking libgcc-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package gcc-15-x86-64-linux-gnu.
+Preparing to unpack .../09-gcc-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking gcc-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Selecting previously unselected package gcc-15.
+Preparing to unpack .../10-gcc-15_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking gcc-15 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package gcc-x86-64-linux-gnu.
+Preparing to unpack .../11-gcc-x86-64-linux-gnu_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking gcc-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package gcc.
+Preparing to unpack .../12-gcc_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking gcc (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package libstdc++-15-dev:amd64.
+Preparing to unpack .../13-libstdc++-15-dev_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking libstdc++-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package g++-15-x86-64-linux-gnu.
+Preparing to unpack .../14-g++-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking g++-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Selecting previously unselected package g++-15.
+Preparing to unpack .../15-g++-15_15.2.0-16ubuntu1_amd64.deb ...
+Unpacking g++-15 (15.2.0-16ubuntu1) ...
+Selecting previously unselected package g++-x86-64-linux-gnu.
+Preparing to unpack .../16-g++-x86-64-linux-gnu_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking g++-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package g++.
+Preparing to unpack .../17-g++_4%3a15.2.0-5ubuntu1_amd64.deb ...
+Unpacking g++ (4:15.2.0-5ubuntu1) ...
+Selecting previously unselected package make.
+Preparing to unpack .../18-make_4.4.1-3_amd64.deb ...
+Unpacking make (4.4.1-3) ...
+Selecting previously unselected package libdpkg-perl.
+Preparing to unpack .../19-libdpkg-perl_1.23.7ubuntu1.1_all.deb ...
+Unpacking libdpkg-perl (1.23.7ubuntu1.1) ...
+Selecting previously unselected package lto-disabled-list.
+Preparing to unpack .../20-lto-disabled-list_79_all.deb ...
+Unpacking lto-disabled-list (79) ...
+Selecting previously unselected package dpkg-dev.
+Preparing to unpack .../21-dpkg-dev_1.23.7ubuntu1.1_all.deb ...
+Unpacking dpkg-dev (1.23.7ubuntu1.1) ...
+Selecting previously unselected package libcrypt-dev:amd64.
+Preparing to unpack .../22-libcrypt-dev_1%3a4.5.1-1_amd64.deb ...
+Unpacking libcrypt-dev:amd64 (1:4.5.1-1) ...
+Selecting previously unselected package build-essential.
+Preparing to unpack .../23-build-essential_12.12ubuntu2.26.04.2_amd64.deb ...
+Unpacking build-essential (12.12ubuntu2.26.04.2) ...
+Selecting previously unselected package cmake-data.
+Preparing to unpack .../24-cmake-data_4.2.3-2ubuntu2_all.deb ...
+Unpacking cmake-data (4.2.3-2ubuntu2) ...
+Preparing to unpack .../25-libcurl4t64_8.18.0-1ubuntu2.9_amd64.deb ...
+Unpacking libcurl4t64:amd64 (8.18.0-1ubuntu2.9) over (8.18.0-1ubuntu2.4) ...
+Selecting previously unselected package libjsoncpp26:amd64.
+Preparing to unpack .../26-libjsoncpp26_1.9.6-5_amd64.deb ...
+Unpacking libjsoncpp26:amd64 (1.9.6-5) ...
+Selecting previously unselected package librhash1:amd64.
+Preparing to unpack .../27-librhash1_1.4.6-1.1_amd64.deb ...
+Unpacking librhash1:amd64 (1.4.6-1.1) ...
+Selecting previously unselected package cmake.
+Preparing to unpack .../28-cmake_4.2.3-2ubuntu2_amd64.deb ...
+Unpacking cmake (4.2.3-2ubuntu2) ...
+Selecting previously unselected package curl.
+Preparing to unpack .../29-curl_8.18.0-1ubuntu2.9_amd64.deb ...
+Unpacking curl (8.18.0-1ubuntu2.9) ...
+Selecting previously unselected package libfakeroot:amd64.
+Preparing to unpack .../30-libfakeroot_1.37.2-1_amd64.deb ...
+Unpacking libfakeroot:amd64 (1.37.2-1) ...
+Selecting previously unselected package fakeroot.
+Preparing to unpack .../31-fakeroot_1.37.2-1_amd64.deb ...
+Unpacking fakeroot (1.37.2-1) ...
+Selecting previously unselected package libalgorithm-diff-perl.
+Preparing to unpack .../32-libalgorithm-diff-perl_1.201-1_all.deb ...
+Unpacking libalgorithm-diff-perl (1.201-1) ...
+Selecting previously unselected package libalgorithm-diff-xs-perl.
+Preparing to unpack .../33-libalgorithm-diff-xs-perl_0.04-9_amd64.deb ...
+Unpacking libalgorithm-diff-xs-perl (0.04-9) ...
+Selecting previously unselected package libalgorithm-merge-perl.
+Preparing to unpack .../34-libalgorithm-merge-perl_0.08-5_all.deb ...
+Unpacking libalgorithm-merge-perl (0.08-5) ...
+Preparing to unpack .../35-libcurl3t64-gnutls_8.18.0-1ubuntu2.9_amd64.deb ...
+Unpacking libcurl3t64-gnutls:amd64 (8.18.0-1ubuntu2.9) over (8.18.0-1ubuntu2.4) ...
+Selecting previously unselected package libfile-fcntllock-perl.
+Preparing to unpack .../36-libfile-fcntllock-perl_0.22-4ubuntu6_amd64.deb ...
+Unpacking libfile-fcntllock-perl (0.22-4ubuntu6) ...
+Setting up lto-disabled-list (79) ...
+Setting up libcurl4t64:amd64 (8.18.0-1ubuntu2.9) ...
+Setting up libfile-fcntllock-perl (0.22-4ubuntu6) ...
+Setting up libalgorithm-diff-perl (1.201-1) ...
+Setting up libcurl3t64-gnutls:amd64 (8.18.0-1ubuntu2.9) ...
+Setting up libgomp1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libfakeroot:amd64 (1.37.2-1) ...
+Setting up fakeroot (1.37.2-1) ...
+update-alternatives: using /usr/bin/fakeroot-sysv to provide /usr/bin/fakeroot (fakeroot) in auto mode
+Setting up make (4.4.1-3) ...
+Setting up libjsoncpp26:amd64 (1.9.6-5) ...
+Setting up libquadmath0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libatomic1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libdpkg-perl (1.23.7ubuntu1.1) ...
+Setting up libubsan1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libhwasan0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libcrypt-dev:amd64 (1:4.5.1-1) ...
+Setting up libasan8:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up cmake-data (4.2.3-2ubuntu2) ...
+Setting up librhash1:amd64 (1.4.6-1.1) ...
+Setting up curl (8.18.0-1ubuntu2.9) ...
+Setting up libtsan2:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libalgorithm-diff-xs-perl (0.04-9) ...
+Setting up libcc1-0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up liblsan0:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libitm1:amd64 (16-20260322-1ubuntu1.1) ...
+Setting up libalgorithm-merge-perl (0.08-5) ...
+Setting up libgcc-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Setting up dpkg-dev (1.23.7ubuntu1.1) ...
+Setting up gcc-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Setting up gcc-15 (15.2.0-16ubuntu1) ...
+Setting up libstdc++-15-dev:amd64 (15.2.0-16ubuntu1) ...
+Setting up cmake (4.2.3-2ubuntu2) ...
+Setting up g++-15-x86-64-linux-gnu (15.2.0-16ubuntu1) ...
+Setting up gcc-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Setting up gcc (4:15.2.0-5ubuntu1) ...
+Setting up g++-x86-64-linux-gnu (4:15.2.0-5ubuntu1) ...
+Setting up g++-15 (15.2.0-16ubuntu1) ...
+Setting up g++ (4:15.2.0-5ubuntu1) ...
+update-alternatives: using /usr/bin/g++ to provide /usr/bin/c++ (c++) in auto mode
+Setting up build-essential (12.12ubuntu2.26.04.2) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Processing triggers for libc-bin (2.43-2ubuntu2.3) ...
+== 2/4 Building the servers (20:30)
+[ 22%] Building CXX object CMakeFiles/kosh-server.dir/src/Poller.cpp.o
+[ 22%] Building CXX object CMakeFiles/kosh-server.dir/src/InMemoryStorage.cpp.o
+[ 33%] Building CXX object CMakeFiles/kosh-server.dir/src/AOFLogger.cpp.o
+[ 44%] Building CXX object CMakeFiles/kosh-server.dir/src/RedisLite.cpp.o
+[ 55%] Building CXX object CMakeFiles/kosh-server.dir/src/server_main.cpp.o
+[ 66%] Building CXX object CMakeFiles/kosh-server.dir/src/Server.cpp.o
+[ 88%] Building CXX object CMakeFiles/kosh-server.dir/src/EventLoop.cpp.o
+[ 88%] Building CXX object CMakeFiles/kosh-server.dir/src/Commands.cpp.o
+[100%] Linking CXX executable kosh-server
+[100%] Built target kosh-server
+[ 50%] Building CXX object CMakeFiles/kosh-loadgen.dir/bench/loadgen.cpp.o
+[100%] Linking CXX executable kosh-loadgen
+[100%] Built target kosh-loadgen
+Redis server v=8.10.3 sha=00000000:1 malloc=jemalloc-5.3.0 bits=64 build=d52f9acf8cfb6263
+Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.2.1 bits=64 build=a11e9a27dbef0686
+/home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-server
+Valkey server v=8.1.11 sha=00000000:1 malloc=jemalloc-5.3.0 bits=64 build=d21e1a385b3705d2
+/home/ubuntu/loadlab-work/engines/valkey-8.1.11/src/valkey-server
+[ 12%] Building CXX object CMakeFiles/kosh-server.dir/Commands.cpp.o
+[ 25%] Building CXX object CMakeFiles/kosh-server.dir/Server.cpp.o
+[ 37%] Building CXX object CMakeFiles/kosh-server.dir/server_main.cpp.o
+[ 50%] Building CXX object CMakeFiles/kosh-server.dir/Poller.cpp.o
+[ 62%] Building CXX object CMakeFiles/kosh-server.dir/AOFLogger.cpp.o
+[ 75%] Building CXX object CMakeFiles/kosh-server.dir/InMemoryStorage.cpp.o
+[ 87%] Building CXX object CMakeFiles/kosh-server.dir/RedisLite.cpp.o
+[100%] Linking CXX executable kosh-server
+[100%] Built target kosh-server
+[ 11%] Building CXX object CMakeFiles/kosh-server.dir/Server.cpp.o
+[ 22%] Building CXX object CMakeFiles/kosh-server.dir/RedisLite.cpp.o
+[ 33%] Building CXX object CMakeFiles/kosh-server.dir/AOFLogger.cpp.o
+[ 44%] Building CXX object CMakeFiles/kosh-server.dir/server_main.cpp.o
+[ 55%] Building CXX object CMakeFiles/kosh-server.dir/EventLoop.cpp.o
+[ 66%] Building CXX object CMakeFiles/kosh-server.dir/Commands.cpp.o
+[ 77%] Building CXX object CMakeFiles/kosh-server.dir/Poller.cpp.o
+[ 88%] Building CXX object CMakeFiles/kosh-server.dir/InMemoryStorage.cpp.o
+[100%] Linking CXX executable kosh-server
+[100%] Built target kosh-server
+== 3/4 Setting the machine up (20:33)
+== 4/4 Measuring, at most about 90 minutes (20:33). Please don't use the laptop now.
+
+######## native (20:33)
+waiting for the machine to calm down (load average 10.6)
+waiting for the machine to calm down (load average 8.25)
+waiting for the machine to calm down (load average 6.42)
+waiting for the machine to calm down (load average 5.0)
+waiting for the machine to calm down (load average 3.89)
+waiting for the machine to calm down (load average 3.03)
+waiting for the machine to calm down (load average 2.36)
+waiting for the machine to calm down (load average 1.83)
+waiting for the machine to calm down (load average 1.43)
+waiting for the machine to calm down (load average 1.26)
+
+==== clock (20:36:22)
+[1/1] 001-kosh-4-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-native/native/clock-2000
+2000 MHz: fell, lowest {'server': 1100, 'generator': 1856}
+[1/1] 001-kosh-4-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-native/native/clock-1800
+1800 MHz: fell, lowest {'server': 1400, 'generator': 1265}
+[1/1] 001-kosh-4-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-native/native/clock-1600
+1600 MHz: fell, lowest {'server': 1400, 'generator': 1280}
+[1/1] 001-kosh-4-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-native/native/clock-1400
+1400 MHz: fell, lowest {'server': 1400, 'generator': 1245}
+[1/1] 001-kosh-4-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-native/native/clock-1200
+1200 MHz: held, lowest {'server': 1500, 'generator': 1197}
+[1/1] 001-kosh-4-450000-r1: ok
+1 ok - /home/ubuntu/loadlab-native/native/clock-reference
+Every CPU is set to 1200 MHz from now on, and runs at {'server': 1595, 'generator': 1200}
+
+==== health (20:49:05)
+[1/1] 001-kosh-1-1000-r1: ok
+1 ok - /home/ubuntu/loadlab-native/native/health
+PASS  health: latest request of the generator: 20.8 µs (needs < 5 ms)
+PASS  health: generator lateness, p99: 387 ns (needs < 500 µs)
+PASS  health: request p99: 32.5 µs (needs < 500 µs)
+
+==== repeat (20:51:08)
+[1/5] 001-kosh-4-200000-r1: ok
+[2/5] 002-kosh-4-200000-r2: ok
+[3/5] 003-kosh-4-200000-r3: ok
+[4/5] 004-kosh-4-200000-r4: ok
+[5/5] 005-kosh-4-200000-r5: ok
+5 ok - /home/ubuntu/loadlab-native/native/repeat-constant
+PASS  repeat: p99 of 5 identical runs: 45.3 µs to 46.3 µs, 2.3% apart (needs all stated, within 10%)
+[1/3] 001-kosh-4-200000-r1: ok
+[2/3] 002-kosh-4-200000-r2: ok
+[3/3] 003-kosh-4-200000-r3: ok
+3 ok - /home/ubuntu/loadlab-native/native/repeat-poisson
+FAIL  clock: during the repeats: the same in 0 of 8 runs (needs within 5% of 1,595 (server) and 1,200 MHz (generator) in all)
+
+==== one_core (20:53:36)
+/home/ubuntu/kosh/bench/bench.py --out /home/ubuntu/loadlab-native/native/one-core --build-dir /home/ubuntu/kosh/build --pipelines 16 --runs 3 --pipelined-requests 20000000 --server-cpu 6 --client-cpus 1,3 --redis-server /home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-server --redis-benchmark /home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-benchmark
+[run 1/3] Kosh       AOF on  P=16  SET  1,066,098 req/s (CPU 99%)  GET  1,480,933 req/s (CPU 100%)
+[run 1/3] Redis      AOF on  P=16  SET    605,455 req/s (CPU 99%)  GET  1,110,803 req/s (CPU 99%)
+[run 1/3] Kosh       AOF off P=16  SET  1,311,132 req/s (CPU 99%)  GET  1,428,061 req/s (CPU 99%)
+[run 1/3] Redis      AOF off P=16  SET    951,882 req/s (CPU 99%)  GET  1,110,679 req/s (CPU 99%)
+[run 2/3] Redis      AOF on  P=16  SET    605,492 req/s (CPU 99%)  GET  1,142,531 req/s (CPU 100%)
+[run 2/3] Kosh       AOF on  P=16  SET  1,052,133 req/s (CPU 99%)  GET  1,428,163 req/s (CPU 99%)
+[run 2/3] Redis      AOF off P=16  SET    975,182 req/s (CPU 99%)  GET  1,126,380 req/s (CPU 99%)
+[run 2/3] Kosh       AOF off P=16  SET  1,310,960 req/s (CPU 99%)  GET  1,427,960 req/s (CPU 99%)
+[run 3/3] Kosh       AOF on  P=16  SET  1,038,476 req/s (CPU 100%)  GET  1,428,061 req/s (CPU 99%)
+[run 3/3] Redis      AOF on  P=16  SET    614,779 req/s (CPU 100%)  GET  1,126,443 req/s (CPU 100%)
+[run 3/3] Kosh       AOF off P=16  SET  1,289,657 req/s (CPU 98%)  GET  1,428,163 req/s (CPU 100%)
+[run 3/3] Redis      AOF off P=16  SET    987,264 req/s (CPU 99%)  GET  1,142,531 req/s (CPU 100%)
+# Throughput and latency
+
+- **Date (UTC):** 2026-12-25 20:53
+- **Commit:** `f5d64df8596a` (clean)
+- **CPU:** Intel(R) Core(TM) Ultra 5 125H, 14 logical CPUs
+- **Memory:** 15.0 GiB
+- **Kernel:** Linux 7.0.0-30-generic
+- **Compiler:** c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+- **Build:** CMake `RelWithDebInfo` (`-O2 -g -DNDEBUG`)
+- **/home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-server:** Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.2.1 bits=64 build=a11e9a27dbef0686
+- **/home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-benchmark:** redis-benchmark 7.0.15
+- **taskset:** taskset from util-linux 2.41.3
+- **Python:** 3.14.4
+
+- **Load:** `-n 1,000,000` requests per test without pipelining and `-n 20,000,000` with it (redis-benchmark `--threads` rounds each run time up to its 250 ms timer, so fast runs need to be long), `-r 100,000` random keys, `-c 50` clients, 3-byte values; SET then GET on the same fresh server.
+- **Pinning:** server on CPU 6, redis-benchmark on CPU 1,3 (2 threads).
+- **Runs:** 3 per row, interleaved, with the server measured first alternating from run to run. The row shows the run with the median throughput; *spread* is (max - min) / median over all runs.
+- **Server CPU:** 100% = one core fully busy. *In kernel* is the share of that CPU time spent in system calls (`stime` / (`utime` + `stime`)).
+- **Client CPU:** redis-benchmark's CPU use (200% = all 2 threads busy). If the client is near its limit while the server is not, the row measures the client.
+
+Commands (port and directory differ per run):
+
+```
+taskset -c 6 build-bench/kosh-server --port <port> --maxkeys 200000 --appendonly <yes|no> --appendfilename <tmp>/appendonly.aof --appendfsync no
+taskset -c 6 redis-server --port <port> --bind 127.0.0.1 --dir <tmp> --save "" --appendonly <yes|no> --appendfsync no --auto-aof-rewrite-percentage 0 --logfile <tmp>/redis.log
+taskset -c 1,3 redis-benchmark -h 127.0.0.1 -p <port> -t <set|get> -n <requests> -r 100000 -c 50 -P <pipeline> --csv --threads 2
+```
+
+| Server | AOF | Pipeline | Test | Requests/s | Spread | p50 ms | p99 ms | max ms | Server CPU | In kernel | Client CPU |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Kosh | on | 16 | SET | 1,052,133 | 2.6% | 0.783 | 0.991 | 3.8 | 99% | 29% | 78% |
+| Redis | on | 16 | SET | 605,492 | 1.5% | 1.4 | 1.7 | 4.5 | 99% | 18% | 49% |
+| Kosh | on | 16 | GET | 1,428,163 | 3.7% | 0.535 | 0.655 | 2.8 | 99% | 36% | 98% |
+| Redis | on | 16 | GET | 1,126,443 | 2.8% | 0.695 | 0.911 | 2.8 | 100% | 30% | 90% |
+| Kosh | off | 16 | SET | 1,310,960 | 1.6% | 0.599 | 0.759 | 3.5 | 99% | 37% | 93% |
+| Redis | off | 16 | SET | 975,182 | 3.6% | 0.807 | 1.0 | 4.8 | 99% | 26% | 79% |
+| Kosh | off | 16 | GET | 1,428,061 | 0.0% | 0.535 | 0.639 | 2.8 | 99% | 36% | 97% |
+| Redis | off | 16 | GET | 1,126,380 | 2.8% | 0.687 | 0.903 | 2.2 | 99% | 31% | 89% |
+
+## Kosh relative to Redis
+
+| AOF | Pipeline | Test | Kosh req/s | Redis req/s | Kosh / Redis |
+|---|---:|---|---:|---:|---:|
+| on | 16 | SET | 1,052,133 | 605,492 | 1.74x |
+| on | 16 | GET | 1,428,163 | 1,126,443 | 1.27x |
+| off | 16 | SET | 1,310,960 | 975,182 | 1.34x |
+| off | 16 | GET | 1,428,061 | 1,126,380 | 1.27x |
+
+PASS  clock: during one_core: lower in 0.43% of the seconds (needs below 1,595 MHz in at most 2%)
+
+==== scaling (21:01:11)
+/home/ubuntu/kosh/bench/shard_bench.py --out /home/ubuntu/loadlab-native/native/scaling --builds /home/ubuntu/loadlab-work/engines/builds --tools /home/ubuntu/loadlab-work/engines --redis8 /home/ubuntu/loadlab-work/engines/redis-8.10.3/src/redis-server --valkey /home/ubuntu/loadlab-work/engines/valkey-8.1.11/src/valkey-server --redis7 /home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-server --redis-benchmark /home/ubuntu/loadlab-work/engines/redis-7.0.15/src/redis-benchmark --rounds 3 --peak-only --server-cpus 0,1,3,6 --client-cpus 9,10,11,12,13,14,15 --longer 8
+69 cells, 3 rounds
+load before: 1.89 3.08 4.51 3/821 27420
+round 0 kosh, 1 core: GET P=1 aof=False: 188,044
+round 0 kosh, 1 core: GET P=16 aof=False: 903,138
+round 0 kosh, 1 core: SET P=16 aof=False: 878,252
+round 0 kosh, 1 core: SET P=16 aof=True: 573,408
+round 0 locked, 1 core: GET P=1 aof=False: 191,816
+round 0 locked, 1 core: GET P=16 aof=False: 938,453
+round 0 locked, 1 core: SET P=16 aof=False: 920,598
+round 0 redis8, 1 core, io-threads 1: GET P=1 aof=False: 168,232
+round 0 redis8, 1 core, io-threads 1: GET P=16 aof=False: 818,219
+round 0 redis8, 1 core, io-threads 1: SET P=16 aof=False: 709,052
+round 0 redis8, 1 core, io-threads 1: SET P=16 aof=True: 416,334
+round 0 valkey, 1 core, io-threads 1: GET P=1 aof=False: 171,245
+round 0 valkey, 1 core, io-threads 1: GET P=16 aof=False: 590,915
+round 0 valkey, 1 core, io-threads 1: SET P=16 aof=False: 525,993
+round 0 valkey, 1 core, io-threads 1: SET P=16 aof=True: 332,502
+round 0 kosh, 2 cores: GET P=1 aof=False: 354,820 (the client was busy)
+round 0 kosh, 2 cores: GET P=16 aof=False: 1,472,664
+round 0 kosh, 2 cores: SET P=16 aof=False: 1,428,572
+round 0 kosh, 2 cores: SET P=16 aof=True: 1,211,815
+round 0 locked, 2 cores: GET P=1 aof=False: 354,715 (the client was busy)
+round 0 locked, 2 cores: GET P=16 aof=False: 1,242,300
+round 0 locked, 2 cores: SET P=16 aof=False: 1,258,521
+round 0 redis8, 2 cores, io-threads 2: GET P=1 aof=False: 174,406
+round 0 redis8, 2 cores, io-threads 2: GET P=16 aof=False: 1,088,732
+round 0 redis8, 2 cores, io-threads 2: SET P=16 aof=False: 805,531
+round 0 redis8, 2 cores, io-threads 2: SET P=16 aof=True: 679,752
+round 0 valkey, 2 cores, io-threads 2: GET P=1 aof=False: 184,459
+round 0 valkey, 2 cores, io-threads 2: GET P=16 aof=False: 912,964
+round 0 valkey, 2 cores, io-threads 2: SET P=16 aof=False: 767,018
+round 0 valkey, 2 cores, io-threads 2: SET P=16 aof=True: 441,688
+round 0 nredis, 2 cores: GET P=1 aof=False: 342,516 (the client was busy)
+round 0 nredis, 2 cores: GET P=16 aof=False: 1,636,504
+round 0 nredis, 2 cores: SET P=16 aof=False: 1,519,324
+round 0 nredis, 2 cores: SET P=16 aof=True: 943,456
+round 0 kosh, 4 cores: GET P=1 aof=False: 367,703 (the client was busy)
+round 0 kosh, 4 cores: GET P=16 aof=False: 2,103,602
+round 0 kosh, 4 cores: SET P=16 aof=False: 2,054,970
+round 0 kosh, 4 cores: SET P=16 aof=True: 2,314,592
+round 0 locked, 4 cores: GET P=1 aof=False: 368,155 (the client was busy)
+round 0 locked, 4 cores: GET P=16 aof=False: 1,211,204
+round 0 locked, 4 cores: SET P=16 aof=False: 1,086,661
+round 0 redis8, 4 cores, io-threads 4: GET P=1 aof=False: 341,588 (the client was busy)
+round 0 redis8, 4 cores, io-threads 4: GET P=16 aof=False: 1,597,125
+round 0 redis8, 4 cores, io-threads 4: SET P=16 aof=False: 1,451,906
+round 0 redis8, 4 cores, io-threads 4: SET P=16 aof=True: 715,350
+round 0 redis8, 4 cores, io-threads 3: GET P=1 aof=False: 330,487 (the client was busy)
+round 0 redis8, 4 cores, io-threads 3: GET P=16 aof=False: 1,952,807
+round 0 redis8, 4 cores, io-threads 3: SET P=16 aof=False: 1,451,554
+round 0 redis8, 4 cores, io-threads 3: SET P=16 aof=True: 779,044
+round 0 valkey, 4 cores, io-threads 4: GET P=1 aof=False: 318,683 (the client was busy)
+round 0 valkey, 4 cores, io-threads 4: GET P=16 aof=False: 754,907
+round 0 valkey, 4 cores, io-threads 4: SET P=16 aof=False: 591,789
+round 0 valkey, 4 cores, io-threads 4: SET P=16 aof=True: 384,973
+round 0 valkey, 4 cores, io-threads 3: GET P=1 aof=False: 341,978 (the client was busy)
+round 0 valkey, 4 cores, io-threads 3: GET P=16 aof=False: 895,823
+round 0 valkey, 4 cores, io-threads 3: SET P=16 aof=False: 699,606
+round 0 valkey, 4 cores, io-threads 3: SET P=16 aof=True: 462,874
+round 0 nredis, 4 cores: GET P=1 aof=False: 372,915 (the client was busy)
+round 0 nredis, 4 cores: GET P=16 aof=False: 2,405,590
+round 0 nredis, 4 cores: SET P=16 aof=False: 2,090,247
+round 0 nredis, 4 cores: SET P=16 aof=True: 1,239,452
+round 0 kosh-main, 1 core: GET P=1 aof=False: 191,831
+round 0 kosh-main, 1 core: GET P=16 aof=False: 938,710
+round 0 kosh-main, 1 core: SET P=16 aof=False: 894,654
+round 0 kosh-main, 1 core: SET P=16 aof=True: 591,089
+round 0 redis7, 1 core: GET P=1 aof=False: 162,492
+round 0 redis7, 1 core: GET P=16 aof=False: 520,336
+round 0 redis7, 1 core: SET P=16 aof=False: 469,364
+round 0 redis7, 1 core: SET P=16 aof=True: 285,850
+round 1 redis8, 1 core, io-threads 1: GET P=1 aof=False: 168,185
+round 1 redis8, 1 core, io-threads 1: GET P=16 aof=False: 824,941
+round 1 redis8, 1 core, io-threads 1: SET P=16 aof=False: 703,833
+round 1 redis8, 1 core, io-threads 1: SET P=16 aof=True: 418,082
+round 1 valkey, 1 core, io-threads 1: GET P=1 aof=False: 171,245
+round 1 valkey, 1 core, io-threads 1: GET P=16 aof=False: 605,831
+round 1 valkey, 1 core, io-threads 1: SET P=16 aof=False: 528,856
+round 1 valkey, 1 core, io-threads 1: SET P=16 aof=True: 335,951
+round 1 kosh, 2 cores: GET P=1 aof=False: 354,925 (the client was busy)
+round 1 kosh, 2 cores: GET P=16 aof=False: 1,450,414
+round 1 kosh, 2 cores: SET P=16 aof=False: 1,450,414
+round 1 kosh, 2 cores: SET P=16 aof=True: 1,181,975
+round 1 locked, 2 cores: GET P=1 aof=False: 354,505 (the client was busy)
+round 1 locked, 2 cores: GET P=16 aof=False: 1,153,070
+round 1 locked, 2 cores: SET P=16 aof=False: 1,195,994
+round 1 redis8, 2 cores, io-threads 2: GET P=1 aof=False: 174,381
+round 1 redis8, 2 cores, io-threads 2: GET P=16 aof=False: 1,053,001
+round 1 redis8, 2 cores, io-threads 2: SET P=16 aof=False: 798,802
+round 1 redis8, 2 cores, io-threads 2: SET P=16 aof=True: 694,585
+round 1 valkey, 2 cores, io-threads 2: GET P=1 aof=False: 181,009
+round 1 valkey, 2 cores, io-threads 2: GET P=16 aof=False: 921,978
+round 1 valkey, 2 cores, io-threads 2: SET P=16 aof=False: 760,890
+round 1 valkey, 2 cores, io-threads 2: SET P=16 aof=True: 460,794
+round 1 nredis, 2 cores: GET P=1 aof=False: 342,783 (the client was busy)
+round 1 nredis, 2 cores: GET P=16 aof=False: 1,650,165
+round 1 nredis, 2 cores: SET P=16 aof=False: 1,507,351
+round 1 nredis, 2 cores: SET P=16 aof=True: 943,586
+round 1 kosh, 4 cores: GET P=1 aof=False: 367,760 (the client was busy)
+round 1 kosh, 4 cores: GET P=16 aof=False: 2,098,269
+round 1 kosh, 4 cores: SET P=16 aof=False: 2,153,432
+round 1 kosh, 4 cores: SET P=16 aof=True: 2,263,510
+round 1 locked, 4 cores: GET P=1 aof=False: 368,042 (the client was busy)
+round 1 locked, 4 cores: GET P=16 aof=False: 1,275,307
+round 1 locked, 4 cores: SET P=16 aof=False: 1,028,542
+round 1 redis8, 4 cores, io-threads 4: GET P=1 aof=False: 341,832 (the client was busy)
+round 1 redis8, 4 cores, io-threads 4: GET P=16 aof=False: 1,596,700
+round 1 redis8, 4 cores, io-threads 4: SET P=16 aof=False: 1,452,169
+round 1 redis8, 4 cores, io-threads 4: SET P=16 aof=True: 726,172
+round 1 redis8, 4 cores, io-threads 3: GET P=1 aof=False: 330,351 (the client was busy)
+round 1 redis8, 4 cores, io-threads 3: GET P=16 aof=False: 1,836,126
+round 1 redis8, 4 cores, io-threads 3: SET P=16 aof=False: 1,570,578
+round 1 redis8, 4 cores, io-threads 3: SET P=16 aof=True: 754,314
+round 1 valkey, 4 cores, io-threads 4: GET P=1 aof=False: 319,022 (the client was busy)
+round 1 valkey, 4 cores, io-threads 4: GET P=16 aof=False: 773,096
+round 1 valkey, 4 cores, io-threads 4: SET P=16 aof=False: 610,703
+round 1 valkey, 4 cores, io-threads 4: SET P=16 aof=True: 353,675
+round 1 valkey, 4 cores, io-threads 3: GET P=1 aof=False: 342,075 (the client was busy)
+round 1 valkey, 4 cores, io-threads 3: GET P=16 aof=False: 912,270
+round 1 valkey, 4 cores, io-threads 3: SET P=16 aof=False: 715,329
+round 1 valkey, 4 cores, io-threads 3: SET P=16 aof=True: 439,504
+round 1 nredis, 4 cores: GET P=1 aof=False: 347,446 (the client was busy)
+round 1 nredis, 4 cores: GET P=16 aof=False: 2,657,293
+round 1 nredis, 4 cores: SET P=16 aof=False: 2,102,502
+round 1 nredis, 4 cores: SET P=16 aof=True: 1,280,625
+round 1 kosh-main, 1 core: GET P=1 aof=False: 191,816
+round 1 kosh-main, 1 core: GET P=16 aof=False: 938,563
+round 1 kosh-main, 1 core: SET P=16 aof=False: 886,459
+round 1 kosh-main, 1 core: SET P=16 aof=True: 587,515
+round 1 redis7, 1 core: GET P=1 aof=False: 162,492
+round 1 redis7, 1 core: GET P=16 aof=False: 517,487
+round 1 redis7, 1 core: SET P=16 aof=False: 462,472
+round 1 redis7, 1 core: SET P=16 aof=True: 289,300
+round 1 kosh, 1 core: GET P=1 aof=False: 188,029
+round 1 kosh, 1 core: GET P=16 aof=False: 903,104
+round 1 kosh, 1 core: SET P=16 aof=False: 854,640
+round 1 kosh, 1 core: SET P=16 aof=True: 573,422
+round 1 locked, 1 core: GET P=1 aof=False: 191,816
+round 1 locked, 1 core: GET P=16 aof=False: 938,673
+round 1 locked, 1 core: SET P=16 aof=False: 911,993
+round 2 valkey, 1 core, io-threads 1: SET P=16 aof=True: 337,140
+round 2 kosh, 2 cores: GET P=1 aof=False: 354,820 (the client was busy)
+round 2 kosh, 2 cores: GET P=16 aof=False: 1,429,167
+round 2 kosh, 2 cores: SET P=16 aof=False: 1,428,912
+round 2 kosh, 2 cores: SET P=16 aof=True: 1,197,008
+round 2 locked, 2 cores: GET P=1 aof=False: 354,505 (the client was busy)
+round 2 locked, 2 cores: GET P=16 aof=False: 1,125,387
+round 2 locked, 2 cores: SET P=16 aof=False: 1,196,709
+round 2 redis8, 2 cores, io-threads 2: GET P=1 aof=False: 177,607
+round 2 redis8, 2 cores, io-threads 2: GET P=16 aof=False: 1,076,571
+round 2 redis8, 2 cores, io-threads 2: SET P=16 aof=False: 812,265
+round 2 redis8, 2 cores, io-threads 2: SET P=16 aof=True: 679,617
+round 2 valkey, 2 cores, io-threads 2: GET P=1 aof=False: 180,995
+round 2 valkey, 2 cores, io-threads 2: GET P=16 aof=False: 921,907
+round 2 valkey, 2 cores, io-threads 2: SET P=16 aof=False: 760,866
+round 2 valkey, 2 cores, io-threads 2: SET P=16 aof=True: 435,698
+round 2 nredis, 2 cores: GET P=1 aof=False: 342,769 (the client was busy)
+round 2 nredis, 2 cores: GET P=16 aof=False: 1,665,124
+round 2 nredis, 2 cores: SET P=16 aof=False: 1,531,741
+round 2 nredis, 2 cores: SET P=16 aof=True: 934,203
+round 2 kosh, 4 cores: GET P=1 aof=False: 367,929 (the client was busy)
+round 2 kosh, 4 cores: GET P=16 aof=False: 2,102,681
+round 2 kosh, 4 cores: SET P=16 aof=False: 2,151,502
+round 2 kosh, 4 cores: SET P=16 aof=True: 2,260,738
+round 2 locked, 4 cores: GET P=1 aof=False: 368,042 (the client was busy)
+round 2 locked, 4 cores: GET P=16 aof=False: 1,211,204
+round 2 locked, 4 cores: SET P=16 aof=False: 1,086,219
+round 2 redis8, 4 cores, io-threads 4: GET P=1 aof=False: 341,686 (the client was busy)
+round 2 redis8, 4 cores, io-threads 4: GET P=16 aof=False: 1,624,366
+round 2 redis8, 4 cores, io-threads 4: SET P=16 aof=False: 1,597,338
+round 2 redis8, 4 cores, io-threads 4: SET P=16 aof=True: 694,545
+round 2 redis8, 4 cores, io-threads 3: GET P=1 aof=False: 330,215 (the client was busy)
+round 2 redis8, 4 cores, io-threads 3: GET P=16 aof=False: 2,036,142
+round 2 redis8, 4 cores, io-threads 3: SET P=16 aof=False: 1,710,254
+round 2 redis8, 4 cores, io-threads 3: SET P=16 aof=True: 772,524
+round 2 valkey, 4 cores, io-threads 4: GET P=1 aof=False: 330,124 (the client was busy)
+round 2 valkey, 4 cores, io-threads 4: GET P=16 aof=False: 766,798
+round 2 valkey, 4 cores, io-threads 4: SET P=16 aof=False: 602,970
+round 2 valkey, 4 cores, io-threads 4: SET P=16 aof=True: 364,437
+round 2 valkey, 4 cores, io-threads 3: GET P=1 aof=False: 330,396 (the client was busy)
+round 2 valkey, 4 cores, io-threads 3: GET P=16 aof=False: 921,270
+round 2 valkey, 4 cores, io-threads 3: SET P=16 aof=False: 737,055
+round 2 valkey, 4 cores, io-threads 3: SET P=16 aof=True: 456,317
+round 2 nredis, 4 cores: GET P=1 aof=False: 346,172 (the client was busy)
+round 2 nredis, 4 cores: GET P=16 aof=False: 2,517,770
+round 2 nredis, 4 cores: SET P=16 aof=False: 2,114,352
+round 2 nredis, 4 cores: SET P=16 aof=True: 1,267,868
+round 2 kosh-main, 1 core: GET P=1 aof=False: 191,785
+round 2 kosh-main, 1 core: GET P=16 aof=False: 929,404
+round 2 kosh-main, 1 core: SET P=16 aof=False: 903,138
+round 2 kosh-main, 1 core: SET P=16 aof=True: 591,060
+round 2 redis7, 1 core: GET P=1 aof=False: 162,481
+round 2 redis7, 1 core: GET P=16 aof=False: 520,303
+round 2 redis7, 1 core: SET P=16 aof=False: 467,053
+round 2 redis7, 1 core: SET P=16 aof=True: 286,697
+round 2 kosh, 1 core: GET P=1 aof=False: 188,029
+round 2 kosh, 1 core: GET P=16 aof=False: 903,206
+round 2 kosh, 1 core: SET P=16 aof=False: 886,427
+round 2 kosh, 1 core: SET P=16 aof=True: 566,612
+round 2 locked, 1 core: GET P=1 aof=False: 191,770
+round 2 locked, 1 core: GET P=16 aof=False: 947,792
+round 2 locked, 1 core: SET P=16 aof=False: 920,528
+round 2 redis8, 1 core, io-threads 1: GET P=1 aof=False: 168,244
+round 2 redis8, 1 core, io-threads 1: GET P=16 aof=False: 832,495
+round 2 redis8, 1 core, io-threads 1: SET P=16 aof=False: 709,073
+round 2 redis8, 1 core, io-threads 1: SET P=16 aof=True: 423,721
+round 2 valkey, 1 core, io-threads 1: GET P=1 aof=False: 171,208
+round 2 valkey, 1 core, io-threads 1: GET P=16 aof=False: 591,133
+round 2 valkey, 1 core, io-threads 1: SET P=16 aof=False: 531,856
+
+median ops/s (fastest - slowest)
+kosh, 1 core                     GET P=1  aof=off:    188,029  (188,029 - 188,044)
+kosh, 1 core                     GET P=16 aof=off:    903,138  (903,104 - 903,206)
+kosh, 1 core                     SET P=16 aof=off:    878,252  (854,640 - 886,427)
+kosh, 1 core                     SET P=16 aof=on :    573,408  (566,612 - 573,422)
+locked, 1 core                   GET P=1  aof=off:    191,816  (191,770 - 191,816)
+locked, 1 core                   GET P=16 aof=off:    938,673  (938,453 - 947,792)
+locked, 1 core                   SET P=16 aof=off:    920,528  (911,993 - 920,598)
+redis8, 1 core, io-threads 1     GET P=1  aof=off:    168,232  (168,185 - 168,244)
+redis8, 1 core, io-threads 1     GET P=16 aof=off:    824,941  (818,219 - 832,495)
+redis8, 1 core, io-threads 1     SET P=16 aof=off:    709,052  (703,833 - 709,073)
+redis8, 1 core, io-threads 1     SET P=16 aof=on :    418,082  (416,334 - 423,721)
+valkey, 1 core, io-threads 1     GET P=1  aof=off:    171,245  (171,208 - 171,245)
+valkey, 1 core, io-threads 1     GET P=16 aof=off:    591,133  (590,915 - 605,831)
+valkey, 1 core, io-threads 1     SET P=16 aof=off:    528,856  (525,993 - 531,856)
+valkey, 1 core, io-threads 1     SET P=16 aof=on :    335,951  (332,502 - 337,140)
+kosh, 2 cores                    GET P=1  aof=off:    354,820  (354,820 - 354,925)
+kosh, 2 cores                    GET P=16 aof=off:  1,450,414  (1,429,167 - 1,472,664)
+kosh, 2 cores                    SET P=16 aof=off:  1,428,912  (1,428,572 - 1,450,414)
+kosh, 2 cores                    SET P=16 aof=on :  1,197,008  (1,181,975 - 1,211,815)
+locked, 2 cores                  GET P=1  aof=off:    354,505  (354,505 - 354,715)
+locked, 2 cores                  GET P=16 aof=off:  1,153,070  (1,125,387 - 1,242,300)
+locked, 2 cores                  SET P=16 aof=off:  1,196,709  (1,195,994 - 1,258,521)
+redis8, 2 cores, io-threads 2    GET P=1  aof=off:    174,406  (174,381 - 177,607)
+redis8, 2 cores, io-threads 2    GET P=16 aof=off:  1,076,571  (1,053,001 - 1,088,732)
+redis8, 2 cores, io-threads 2    SET P=16 aof=off:    805,531  (798,802 - 812,265)
+redis8, 2 cores, io-threads 2    SET P=16 aof=on :    679,752  (679,617 - 694,585)
+valkey, 2 cores, io-threads 2    GET P=1  aof=off:    181,009  (180,995 - 184,459)
+valkey, 2 cores, io-threads 2    GET P=16 aof=off:    921,907  (912,964 - 921,978)
+valkey, 2 cores, io-threads 2    SET P=16 aof=off:    760,890  (760,866 - 767,018)
+valkey, 2 cores, io-threads 2    SET P=16 aof=on :    441,688  (435,698 - 460,794)
+nredis, 2 cores                  GET P=1  aof=off:    342,769  (342,516 - 342,783)
+nredis, 2 cores                  GET P=16 aof=off:  1,650,165  (1,636,504 - 1,665,124)
+nredis, 2 cores                  SET P=16 aof=off:  1,519,324  (1,507,351 - 1,531,741)
+nredis, 2 cores                  SET P=16 aof=on :    943,456  (934,203 - 943,586)
+kosh, 4 cores                    GET P=1  aof=off:    367,760  (367,703 - 367,929)
+kosh, 4 cores                    GET P=16 aof=off:  2,102,681  (2,098,269 - 2,103,602)
+kosh, 4 cores                    SET P=16 aof=off:  2,151,502  (2,054,970 - 2,153,432)
+kosh, 4 cores                    SET P=16 aof=on :  2,263,510  (2,260,738 - 2,314,592)
+locked, 4 cores                  GET P=1  aof=off:    368,042  (368,042 - 368,155)
+locked, 4 cores                  GET P=16 aof=off:  1,211,204  (1,211,204 - 1,275,307)
+locked, 4 cores                  SET P=16 aof=off:  1,086,219  (1,028,542 - 1,086,661)
+redis8, 4 cores, io-threads 4    GET P=1  aof=off:    341,686  (341,588 - 341,832)
+redis8, 4 cores, io-threads 4    GET P=16 aof=off:  1,597,125  (1,596,700 - 1,624,366)
+redis8, 4 cores, io-threads 4    SET P=16 aof=off:  1,452,169  (1,451,906 - 1,597,338)
+redis8, 4 cores, io-threads 4    SET P=16 aof=on :    715,350  (694,545 - 726,172)
+redis8, 4 cores, io-threads 3    GET P=1  aof=off:    330,351  (330,215 - 330,487)
+redis8, 4 cores, io-threads 3    GET P=16 aof=off:  1,952,807  (1,836,126 - 2,036,142)
+redis8, 4 cores, io-threads 3    SET P=16 aof=off:  1,570,578  (1,451,554 - 1,710,254)
+redis8, 4 cores, io-threads 3    SET P=16 aof=on :    772,524  (754,314 - 779,044)
+valkey, 4 cores, io-threads 4    GET P=1  aof=off:    319,022  (318,683 - 330,124)
+valkey, 4 cores, io-threads 4    GET P=16 aof=off:    766,798  (754,907 - 773,096)
+valkey, 4 cores, io-threads 4    SET P=16 aof=off:    602,970  (591,789 - 610,703)
+valkey, 4 cores, io-threads 4    SET P=16 aof=on :    364,437  (353,675 - 384,973)
+valkey, 4 cores, io-threads 3    GET P=1  aof=off:    341,978  (330,396 - 342,075)
+valkey, 4 cores, io-threads 3    GET P=16 aof=off:    912,270  (895,823 - 921,270)
+valkey, 4 cores, io-threads 3    SET P=16 aof=off:    715,329  (699,606 - 737,055)
+valkey, 4 cores, io-threads 3    SET P=16 aof=on :    456,317  (439,504 - 462,874)
+nredis, 4 cores                  GET P=1  aof=off:    347,446  (346,172 - 372,915)
+nredis, 4 cores                  GET P=16 aof=off:  2,517,770  (2,405,590 - 2,657,293)
+nredis, 4 cores                  SET P=16 aof=off:  2,102,502  (2,090,247 - 2,114,352)
+nredis, 4 cores                  SET P=16 aof=on :  1,267,868  (1,239,452 - 1,280,625)
+kosh-main, 1 core                GET P=1  aof=off:    191,816  (191,785 - 191,831)
+kosh-main, 1 core                GET P=16 aof=off:    938,563  (929,404 - 938,710)
+kosh-main, 1 core                SET P=16 aof=off:    894,654  (886,459 - 903,138)
+kosh-main, 1 core                SET P=16 aof=on :    591,060  (587,515 - 591,089)
+redis7, 1 core                   GET P=1  aof=off:    162,492  (162,481 - 162,492)
+redis7, 1 core                   GET P=16 aof=off:    520,303  (517,487 - 520,336)
+redis7, 1 core                   SET P=16 aof=off:    467,053  (462,472 - 469,364)
+redis7, 1 core                   SET P=16 aof=on :    286,697  (285,850 - 289,300)
+DONE
+FAIL  clock: during scaling: lower in 23.94% of the seconds (needs below 1,595 MHz in at most 2%)
+PASS  scaling: every run gave a result: 0 failed (needs 0 failed)
+
+/home/ubuntu/loadlab-native/native/summary.md
+# The published benchmarks on native Linux
+
+Server CPUs 0,1,3,6, generator CPUs 9,10,11,12,13,14,15.
+
+| Check | Pass mark | Measured |  |
+| --- | --- | --- | --- |
+| health: latest request of the generator | < 5 ms | 20.8 µs | PASS |
+| health: generator lateness, p99 | < 500 µs | 387 ns | PASS |
+| health: request p99 | < 500 µs | 32.5 µs | PASS |
+| repeat: p99 of 5 identical runs | all stated, within 10% | 45.3 µs to 46.3 µs, 2.3% apart | PASS |
+| clock: during the repeats | within 5% of 1,595 (server) and 1,200 MHz (generator) in all | the same in 0 of 8 runs | **FAIL** |
+| clock: during one_core | below 1,595 MHz in at most 2% | lower in 0.43% of the seconds | PASS |
+| clock: during scaling | below 1,595 MHz in at most 2% | lower in 23.94% of the seconds | **FAIL** |
+| scaling: every run gave a result | 0 failed | 0 failed | PASS |
+
+These runs had another clock than the rest, so they can't be compared with them:
+
+- repeat-constant/001-kosh-4-200000-r1: the server ran at 2000 MHz
+- repeat-constant/002-kosh-4-200000-r2: the server ran at 2000 MHz
+- repeat-constant/003-kosh-4-200000-r3: the server ran at 2000 MHz
+- repeat-constant/004-kosh-4-200000-r4: the server ran at 2000 MHz
+- repeat-constant/005-kosh-4-200000-r5: the server ran at 2000 MHz
+- repeat-poisson/001-kosh-4-200000-r1: the server ran at 2000 MHz
+- repeat-poisson/002-kosh-4-200000-r2: the server ran at 2000 MHz
+- repeat-poisson/003-kosh-4-200000-r3: the server ran at 2000 MHz
+
+## Clock
+
+| Clock tried, MHz | For two minutes | Server's lowest, MHz | Generator's mean, MHz |
+| ---: | --- | ---: | ---: |
+| 2,000 | fell | 1,100 | 1,856 |
+| 1,800 | fell | 1,400 | 1,265 |
+| 1,600 | fell | 1,400 | 1,280 |
+| 1,400 | fell | 1,400 | 1,245 |
+| 1,200 | held | 1,500 | 1,197 |
+
+Every CPU was set to 1,200 MHz. The server's really ran at 1,595 and the generator's at 1,200.
+
+## Repeats
+
+| Arrivals | p99 of each run | Generator late, p99 | Runs that could state a p99 |
+| --- | ---: | ---: | ---: |
+| constant | 46.3 µs · 46.1 µs · 45.8 µs · 46.3 µs · 45.3 µs | 2.5 µs · 2.56 µs · 2.54 µs · 2.54 µs · 2.61 µs | 5 |
+| poisson | 71.7 µs · 69.1 µs · 68.6 µs | 14.7 µs · 14.1 µs · 14.1 µs | 0 |
+
+## One core, against Redis 7.0.15, pipeline 16
+
+Medians. *AOF on* writes to a file in RAM. The client has 2 CPUs.
+
+| Test | AOF | Kosh req/s | Redis req/s | Kosh / Redis | Kosh ahead in | CPU per request, Kosh / Redis | Client's CPUs, most | Server's clock, Kosh / Redis |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| SET | on | 1,052,133 | 605,492 | 1.74× | 3 of 3 | 0.58× | 0.8 | 2,000 / 2,000 |
+| GET | on | 1,428,163 | 1,126,443 | 1.27× | 3 of 3 | 0.78× | 1.0 | 1,900 / 2,000 |
+| SET | off | 1,310,960 | 975,182 | 1.34× | 3 of 3 | 0.75× | 0.9 | 1,900 / 2,000 |
+| GET | off | 1,428,061 | 1,126,380 | 1.27× | 3 of 3 | 0.79× | 1.0 | 1,900 / 2,000 |
+
+## Cores
+
+Thousands of requests per second, the median. \* The client was nearly full in at least one round, so the server may be faster.
+
+**GET, pipeline 1**
+
+| Server | 1 core | 2 cores | 4 cores |
+| --- | ---: | ---: | ---: |
+| kosh | 188 | 355\* | 368\* |
+| locked | 192 | 355\* | 368\* |
+| redis8 | 168 | 174 | 342\* |
+| valkey | 171 | 181 | 342\* |
+| nredis | – | 343\* | 347\* |
+| kosh-main | 192 | – | – |
+| redis7 | 162 | – | – |
+
+**GET, pipeline 16**
+
+| Server | 1 core | 2 cores | 4 cores |
+| --- | ---: | ---: | ---: |
+| kosh | 903 | 1,450 | 2,103 |
+| locked | 939 | 1,153 | 1,211 |
+| redis8 | 825 | 1,077 | 1,953 |
+| valkey | 591 | 922 | 912 |
+| nredis | – | 1,650 | 2,518 |
+| kosh-main | 939 | – | – |
+| redis7 | 520 | – | – |
+
+**SET, pipeline 16**
+
+| Server | 1 core | 2 cores | 4 cores |
+| --- | ---: | ---: | ---: |
+| kosh | 878 | 1,429 | 2,152 |
+| locked | 921 | 1,197 | 1,086 |
+| redis8 | 709 | 806 | 1,571 |
+| valkey | 529 | 761 | 715 |
+| nredis | – | 1,519 | 2,103 |
+| kosh-main | 895 | – | – |
+| redis7 | 467 | – | – |
+
+**SET, pipeline 16, AOF in RAM**
+
+| Server | 1 core | 2 cores | 4 cores |
+| --- | ---: | ---: | ---: |
+| kosh | 573 | 1,197 | 2,264 |
+| redis8 | 418 | 680 | 773 |
+| valkey | 336 | 442 | 456 |
+| nredis | – | 943 | 1,268 |
+| kosh-main | 591 | – | – |
+| redis7 | 287 | – | – |
+
+The server usually ran at 2,000 MHz, but not in these, which can't be compared with the others:
+
+- GET, pipeline 16, kosh, 1: 1,650 MHz
+- SET, pipeline 16, kosh, 1: 1,600 MHz
+- SET, pipeline 16, AOF in RAM, kosh, 1: 1,714 MHz
+- SET, pipeline 16, locked, 1: 1,688 MHz
+- GET, pipeline 16, redis8, 1: 1,852 MHz
+- GET, pipeline 16, valkey, 1: 1,500 MHz
+- SET, pipeline 16, valkey, 1: 1,500 MHz
+- GET, pipeline 16, kosh, 2: 1,667 MHz
+- SET, pipeline 16, kosh, 2: 1,700 MHz
+- SET, pipeline 16, AOF in RAM, kosh, 2: 1,800 MHz
+- GET, pipeline 16, locked, 2: 1,704 MHz
+- SET, pipeline 16, locked, 2: 1,700 MHz
+- SET, pipeline 16, valkey, 2: 1,832 MHz
+- SET, pipeline 16, AOF in RAM, kosh, 4: 1,813 MHz
+- GET, pipeline 16, locked, 4: 1,856 MHz
+- SET, pipeline 16, locked, 4: 1,300 MHz
+- GET, pipeline 1, redis8, 4: 1,600 MHz
+- SET, pipeline 16, redis8, 4: 1,801 MHz
+- GET, pipeline 1, nredis, 4: 1,500 MHz
+- GET, pipeline 16, nredis, 4: 1,100 MHz
+- SET, pipeline 16, nredis, 4: 1,100 MHz
+- SET, pipeline 16, AOF in RAM, nredis, 4: 1,100 MHz
+- GET, pipeline 16, kosh-main, 1: 1,582 MHz
+- SET, pipeline 16, kosh-main, 1: 1,600 MHz
+- GET, pipeline 16, redis7, 1: 1,350 MHz
+- SET, pipeline 16, redis7, 1: 1,400 MHz
+- SET, pipeline 16, AOF in RAM, redis7, 1: 1,799 MHz
+native ended at 22:32, exit status 1

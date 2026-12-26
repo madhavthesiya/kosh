@@ -33,7 +33,7 @@ connections failed on the terminal's limit of 1,024 open files:
   - The server's clock is kept for every run and shown. The CPU itself chooses
     1,800 or 2,000 MHz by the kind of work, so it can differ between servers.
 
-Usage: native.py --out DIR --engines DIR [--build DIR]      about 80 minutes
+Usage: native.py --out DIR --engines DIR [--build DIR]      about 2 hours
        native.py --out DIR --engines DIR --quick --server-cpus 0-3 --generator-cpus 8-14
                                       tries out the script; its numbers mean nothing
 --engines holds what sitting.sh put there: get_engines.sh's servers, and Kosh's
@@ -64,10 +64,11 @@ CLOCK_FELL = 0.02       # part of the seconds that may be below the reference be
 
 # ---------------------------------------------------------------- what the benchmarks wrote
 
-def clock_during(samples, start, seconds):
-    """The median clock of the server in a run. Of its CPUs the fastest speaks for
-    it: the others may have nothing to do. `samples`: [(time, {CPU: MHz})]"""
-    seen = [max(mhz.values()) for t, mhz in samples if start <= t < start + seconds and mhz]
+def clock_during(samples, start, seconds, cpus=None):
+    """The median clock of a server in a run, over the seconds, as the average of
+    its `cpus`: another server's, or none's, may run at any other clock at the
+    same time. `samples`: [(time, {CPU: MHz})]"""
+    seen = [statistics.mean(mhz[c] for c in cpus or mhz) for t, mhz in samples if start <= t < start + seconds and mhz]
     return round(statistics.median(seen)) if seen else None
 
 
@@ -101,9 +102,10 @@ def pairs(rows, samples=()):
     return found
 
 
-def cells(lines, samples=()):
+def cells(lines, samples=(), cpus=()):
     """shard_bench.py's peak.jsonl: {(workload, server, cores): the cell}. Of the
-    io-threads tried the best counts, as in the published table."""
+    io-threads tried the best counts, as in the published table. A server with C
+    cores has the last C of `cpus`."""
     runs = {}
     for r in lines:
         name, cores, io = r["config"]
@@ -121,7 +123,7 @@ def cells(lines, samples=()):
                               "cpu_us_per_op": statistics.median(r["cpu_us_per_op"] for r in good),
                               # One round in which the client was full is enough to doubt the median
                               "client_limited": any(r["client_limited"] for r in good),
-                              "mhz": middle(clock_during(samples, r["started_ns"] / 1e9, r["seconds"]) for r in good)})
+                              "mhz": middle(clock_during(samples, r["started_ns"] / 1e9, r["seconds"], [str(c) for c in cpus[-key[2]:]]) for r in good)})
         found[key] = max(tried, key=lambda t: t["ops"]) if tried else None
     return found
 
@@ -211,7 +213,7 @@ class NativeStudy(calibrate.Calibration):
             "--server-cpus", calibrate.as_cpus(self.server_cpus), "--client-cpus", calibrate.as_cpus(self.generator_cpus),
             *(["--trial"] if self.args.quick else ["--longer", LONGER["scaling"]])], self.server_cpus)
         with open(out / "peak.jsonl", encoding="utf-8") as f:
-            found = cells(map(json.loads, f), self.clocks.get("scaling", ()))
+            found = cells(map(json.loads, f), self.clocks.get("scaling", ()), self.server_cpus)
         rows = [{"workload": w, "server": s, "cores": c, **(cell or {"ops": None})} for (w, s, c), cell in found.items()]
         self.summary["stages"]["scaling"]["rows"] = rows
         failed = sum(r.get("failed", 0) for r in rows) + sum(r["ops"] is None for r in rows)
@@ -237,21 +239,16 @@ def sections(stages):
     rows = stages.get("scaling", {}).get("rows")
     if rows:
         cores = sorted({r["cores"] for r in rows})
-        out += ["## Cores", "Thousands of requests per second, the median. \\* The client was nearly full in at least one round, so the server may be faster."]
+        out += ["## Cores", "Thousands of requests per second, the median, and at what clock the server's cores ran on average, in GHz. The CPU chooses it by the load, so it differs between servers. "
+                "\\* The client was nearly full in at least one round, so the server may be faster."]
         for workload in dict.fromkeys(r["workload"] for r in rows):
             mine = {(r["server"], r["cores"]): r for r in rows if r["workload"] == workload}
 
             def shown(server, n):
                 r = mine.get((server, n))
-                return "–" if r is None else "failed" if r["ops"] is None else f"{r['ops'] / 1000:,.0f}" + ("\\*" if r["client_limited"] else "")
+                return "–" if r is None else "failed" if r["ops"] is None else f"{r['ops'] / 1000:,.0f}" + ("\\*" if r["client_limited"] else "") + (f" ({r['mhz'] / 1000:.2f})" if r["mhz"] else "")
             out += [f"**{workload}**", table(["Server", *(f"{n} core{'s' if n > 1 else ''}" for n in cores)],
                                              [(s, *(shown(s, n) for n in cores)) for s in dict.fromkeys(s for s, _ in mine)], "l" + "r" * len(cores))]
-        known = [r for r in rows if r["ops"] is not None and r["mhz"]]
-        if known:
-            usual = statistics.mode(r["mhz"] for r in known)
-            others = [r for r in known if abs(r["mhz"] - usual) > usual * calibrate.CLOCK_WITHIN]
-            out.append(f"The server usually ran at {usual:,} MHz" + (", but not in these, which can't be compared with the others:\n\n" if others else " in every cell.")
-                       + "\n".join(f"- {r['workload']}, {r['server']}, {r['cores']}: {r['mhz']:,} MHz" for r in others))
     return out
 
 
