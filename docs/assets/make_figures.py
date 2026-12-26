@@ -3,12 +3,12 @@
 
 Run from anywhere: python3 docs/assets/make_figures.py. Standard library only.
 The results chart reads its numbers from the published table in
-bench/results/shard-per-core/README.md, so it can't disagree with it.
+bench/results/native-linux/README.md, so it can't disagree with it.
 """
 import pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
-RESULTS = HERE.parent.parent / "bench/results/shard-per-core/README.md"
+RESULTS = HERE.parent.parent / "bench/results/native-linux/README.md"
 
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"
@@ -17,12 +17,12 @@ THEMES = {
     "light": {
         "ink": "#1f2328", "muted": "#59636e", "line": "#d1d9e0", "surface": "#ffffff", "box": "#f6f8fa",
         "accent": "#2a78d6", "wash": "#ddeafb", "grid": "#e8ebef",
-        "series": ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"],
+        "other": "#8c959f",
     },
     "dark": {
         "ink": "#f0f6fc", "muted": "#9198a1", "line": "#3d444d", "surface": "#0d1117", "box": "#151b23",
         "accent": "#3987e5", "wash": "#14304f", "grid": "#262c34",
-        "series": ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181"],
+        "other": "#6e7681",
     },
 }
 
@@ -91,62 +91,51 @@ def logo(t):
     return svg(290, 64, "Kosh", body)
 
 
-def read_get_table():
+def read_table(op):
+    """{server: (thousands of requests per second, GHz)} at 4 cores"""
     lines = RESULTS.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
-    start = lines.index("**GET, pipeline 16**")
+    start = lines.index(f"**`{op}`, pipeline 16**")
     table = {}
-    for line in lines[start + 1:]:
-        if line.startswith("**"):
+    for line in lines[start + 2:]:
+        if not line.startswith("|"):
             break
         cells = [c.strip().strip("*") for c in line.strip("|").split("|")]
-        if len(cells) == 5 and cells[0] not in ("Cores", "---"):
-            table[cells[0]] = [None if c == "–" else int(c) for c in cells[1:]]
+        if cells[0] not in ("Server", "---"):
+            rate, clock = cells[3].split()
+            table[cells[0]] = (int(rate.replace(",", "")), float(clock.strip("()")))
     return table
 
 
 def results(t):
-    data = read_get_table()
-    series = [
-        ("Kosh", "Kosh"),
-        ("N Redis processes", "N Redis processes"),
-        ("Redis 8 `io-threads`", "Redis 8 io-threads"),
+    """Two panels of bars, not lines over the cores: each server had another
+    clock, so its clock stands next to every number"""
+    servers = [
+        ("N Redis processes", "4 Redis processes"),
+        ("Kosh", "Kosh, 4 threads"),
+        ("Redis 8 `io-threads`", "Redis 8, io-threads"),
         ("One locked map", "One locked map"),
-        ("Valkey 8.1 `io-threads`", "Valkey 8.1 io-threads"),
+        ("Valkey 8.1 `io-threads`", "Valkey 8.1, io-threads"),
     ]
-    W, H = 880, 440
-    left, right, top, bottom = 72, 840, 130, 392
-    ymax = 800
-    xs = [left + 40 + i * (right - left - 80) / 3 for i in range(4)]
-    y = lambda v: bottom - v / ymax * (bottom - top)
+    W, H, top, step, thick = 880, 306, 112, 38, 18
     body = [
-        text(24, 32, "GET throughput as cores are added", t["ink"], 18, "start", 600),
-        text(24, 54, "Thousands of requests per second, pipeline 16, median of 3 interleaved rounds", t["muted"], 13, "start"),
+        text(24, 32, "Throughput on 4 cores, and the clock each server ran at", t["ink"], 18, "start", 600),
+        text(24, 54, "Thousands of requests per second, pipeline 16, native Linux, median of 3 interleaved rounds", t["muted"], 13, "start"),
     ]
-    lx = 24
-    for i, (_, name) in enumerate(series):
-        c = t["series"][i]
-        body.append(f'<line x1="{lx}" y1="81" x2="{lx + 20}" y2="81" stroke="{c}" stroke-width="2" stroke-linecap="round"/>')
-        body.append(f'<circle cx="{lx + 10}" cy="81" r="4" fill="{c}"/>')
-        body.append(text(lx + 27, 85.5, name, t["ink"], 13, "start"))
-        lx += 27 + len(name) * 7 + 24
-    for v in range(0, ymax + 1, 200):
-        colour = t["line"] if v == 0 else t["grid"]
-        body.append(f'<line x1="{left}" y1="{y(v)}" x2="{right}" y2="{y(v)}" stroke="{colour}"/>')
-        body.append(text(left - 12, y(v) + 4.5, f"{v}k" if v else "0", t["muted"], 12, "end"))
-    for x, cores in zip(xs, (1, 2, 4, 8)):
-        body.append(text(x, bottom + 22, f"{cores} core" + ("" if cores == 1 else "s"), t["muted"], 13))
-    for i in reversed(range(len(series))):
-        key, _ = series[i]
-        c = t["series"][i]
-        points = [(x, y(v)) for x, v in zip(xs, data[key]) if v is not None]
-        pts = " ".join(f"{a:.1f},{b:.1f}" for a, b in points)
-        body.append(f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>')
-        for a, b in points:
-            body.append(f'<circle cx="{a:.1f}" cy="{b:.1f}" r="4" fill="{c}" stroke="{t["surface"]}" stroke-width="2"/>')
-    kosh, redis = data["Kosh"][2], data["N Redis processes"][2]
-    body.append(text(xs[2], y(redis) - 13, f"{redis}k", t["muted"], 13))
-    body.append(text(xs[2], y(kosh) + 24, f"{kosh}k", t["ink"], 14, weight=600))
-    return svg(W, H, "GET throughput for Kosh, N Redis processes, Redis 8, one locked map and Valkey at 1, 2, 4 and 8 cores", body)
+    for i, (_, name) in enumerate(servers):
+        body.append(text(168, top + i * step + 13.5, name, t["ink"], 13, "end", 600 if name.startswith("Kosh") else 400))
+    for op, left in (("GET", 180), ("SET", 540)):
+        data = read_table(op)
+        scale = 200 / 2600
+        body.append(text(left, top - 14, op, t["ink"], 13, "start", 600))
+        body.append(f'<line x1="{left}" y1="{top - 5}" x2="{left}" y2="{top + len(servers) * step - 14}" stroke="{t["line"]}"/>')
+        for i, (key, _) in enumerate(servers):
+            rate, clock = data[key]
+            y, end = top + i * step, left + rate * scale
+            fill = t["accent"] if key == "Kosh" else t["other"]
+            body.append(f'<path d="M{left} {y}H{end - 4:.1f}a4 4 0 0 1 4 4V{y + thick - 4}a4 4 0 0 1 -4 4H{left}z" fill="{fill}"/>')
+            body.append(text(round(end + 8, 1), y + 13.5, f"{rate:,}", t["ink"], 13, "start", 600))
+            body.append(text(round(end + 8 + 7.6 * len(f"{rate:,}") + 4, 1), y + 13.5, f"{clock:.2f} GHz", t["muted"], 12, "start"))
+    return svg(W, H, "Throughput of Kosh, 4 Redis processes, Redis 8, one locked map and Valkey on 4 cores, with the clock of each", body)
 
 
 def threads(t):
@@ -239,9 +228,9 @@ def key_table(t):
 
 
 def stats(t):
-    kosh = read_get_table()["Kosh"][2]
+    kosh = read_table("GET")["Kosh"][0]
     items = [
-        (f"{kosh}k", "GET/s at 4 threads,", "pipeline 16"),
+        (f"{kosh / 1000:.1f}M", "GET/s at 4 threads,", "pipeline 16"),
         ("0", "heap allocations per", "request, on one thread"),
         ("113 B", "per key at 800,000 keys", "(Redis: 120)"),
         ("250 / 252", "replies byte-identical", "to Redis 7.0.15"),
