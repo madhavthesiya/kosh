@@ -6,6 +6,7 @@
 #include "InMemoryStorage.h"
 #include "RedisLite.h"
 #include "Commands.h"
+#include "Version.h"
 
 std::vector<std::string> split(const std::string& input) {
     std::vector<std::string> tokens;
@@ -76,7 +77,7 @@ int main() {
                   << loaded.truncated_bytes << " bytes\n";
     }
 
-    std::cout << "Kosh v2.0 (AOF enabled) — Type HELP for commands\n";
+    std::cout << "Kosh " << kKoshVersion << " (AOF enabled) — Type HELP for commands\n";
     std::cout << "kosh> ";
 
     while(std::getline(std::cin, line)) {

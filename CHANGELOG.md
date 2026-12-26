@@ -10,6 +10,10 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
 
 ## [Unreleased]
 
+### Fixed
+
+- `kosh-cli` prints Kosh's version when it starts, not "v2.0".
+
 ## [4.1.0] - 2026-12-26
 
 LoadLab: how much load a server takes before replies are late, measured on native
