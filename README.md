@@ -43,7 +43,7 @@ On a laptop with native Linux: faster than Redis 7 on one core in 24 of 24 paire
   <tr>
     <td width="50%" valign="top">
       <b>Shard-per-core, built and measured</b><br>
-      With <code>--threads N</code>, each thread owns its keys and sends commands for other threads through lock-free rings. At 4 cores: 1.7× the `GET`s of the same server over one locked map. <a href="docs/ARCHITECTURE.md#several-threads">How it works</a>
+      With <code>--threads N</code>, each thread owns its keys and sends commands for other threads through lock-free rings. At 4 cores: 1.7× the <code>GET</code> throughput of the same server over one locked map. <a href="docs/ARCHITECTURE.md#several-threads">How it works</a>
     </td>
     <td width="50%" valign="top">
       <b>No heap allocation per request</b><br>
