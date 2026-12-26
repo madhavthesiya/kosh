@@ -304,6 +304,10 @@ class RunTest(unittest.TestCase):
         self.assertGreater(max(shares), 0.99)       # the INFO before it may be the other thread's
         self.assertLessEqual(max(shares), 1)
 
+    def test_no_two_servers_get_the_same_port(self):
+        """The second server of a run couldn't start. Of 400 ports asked for one by one, some are nearly always equal"""
+        self.assertEqual(len(set(engines.free_ports(400))), 400)
+
     def test_a_program_keeps_the_name_it_is_called_by(self):
         """Ubuntu's redis-server is a link to redis-check-rdb, which decides by its name what it is"""
         link = self.dir / "link" / "redis-server"
