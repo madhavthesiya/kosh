@@ -54,6 +54,8 @@ From October 2026 the project went through a plan with one rule: nothing is clai
 
 **Several threads (4.0.0).** Shard-per-core with `--threads N`, in small steps: a lock-free ring, one event loop per thread, a wakeup protocol that can't lose a wakeup, forwarding with replies kept in order, one AOF per thread with a manifest, commands that span threads, and every test suite run at 4 threads. A first benchmark showed threads making things slower, which led to two findings: 48 connections hid the effect of threads, and sending a pipeline's replies in pieces wasted most of the gain. [Results](../bench/results/shard-per-core/README.md), [how it works](ARCHITECTURE.md#several-threads).
 
+**Load until replies are late (4.1.0).** LoadLab: scheduled traffic with hot keys and large values, one outcome for every request, and a search for the highest rate at which 99% are answered in time. Its studies ran on native Linux, with their hypotheses written down first. Hot keys didn't overload the thread that owns them, and a second thread didn't raise the capacity. The speeds published from WSL2 were measured again, and the lead over Redis 8 on `GET` didn't hold. [Findings](LOADLAB.md).
+
 ## What was left out on purpose
 
 - A background `fork()` for `BGREWRITEAOF`, and the multi-part AOF that goes with it.
