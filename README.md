@@ -148,6 +148,8 @@ A throughput number hides slow replies. [LoadLab](docs/LOADLAB.md) sends request
 - **Hot keys cost Kosh no capacity,** even with 74% of the commands on one of 2 threads. Two Redis processes lost 28%, but with even traffic they had 1.5 times Kosh's capacity. [Hot keys](bench/results/loadlab-skew/README.md)
 - **A few large values made the small ones next to them slower:** p99 rose 5.3 times with Kosh and 6.2 times with Redis, while everything was still answered. [Large values](bench/results/loadlab-large-values/README.md)
 
+**Why it has its own load generator:** with Redis frozen for 1 second of a 30-second run, `kosh-loadgen` reported a p99 of 713 ms, where arithmetic says 700. `memtier_benchmark` reported 1.4 ms, though its maximum did show the freeze. (WSL2, one run each. [Results](bench/results/open-loop/README.md))
+
 ## How it works
 
 <picture>
