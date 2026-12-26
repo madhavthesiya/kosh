@@ -26,6 +26,11 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/WtDxnOUFpXs"><img alt="Demo: 8 clients save shopping carts, the server is killed with kill -9 and started again. 15,227 carts were confirmed before the crash and 15,227 are found after it." src="docs/demo/preview.gif" width="100%"></a><br>
+  <sub>A real run, waits cut: <code>kill -9</code> while 8 clients write, then a restart. <a href="https://youtu.be/WtDxnOUFpXs"><b>Watch the 75-second demo</b></a> &nbsp;·&nbsp; <a href="https://youtu.be/-6gB5BGM1iM">the full 3 minutes</a></sub>
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/stats-dark.svg">
     <img alt="2.1 million GET/s at 4 threads and pipeline 16. 0 heap allocations per request on one thread. 113 bytes per key at 800,000 keys, against Redis's 120. 250 of 252 replies byte-identical to Redis 7.0.15." src="docs/assets/stats-light.svg" width="100%">
