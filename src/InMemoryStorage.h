@@ -278,6 +278,10 @@ class InMemoryStorage final : public StorageInterface {
         // Returns nullptr if valid, or a Result with the appropriate error
         CacheEntry* getValidEntry(const std::string& key, DataType expected);
 
+        // The live entry a read command asked for, or nullptr. Counts the hit or
+        // miss; the caller checks the type and calls markUsed().
+        CacheEntry* findForRead(const std::string& key);
+
         // Creates a new key with the given value type if it doesn't exist
         // If key exists with wrong type, returns error. If expired, removes and creates new.
         CacheEntry* getOrCreateEntry(const std::string& key, DataType expected);
@@ -321,8 +325,8 @@ class InMemoryStorage final : public StorageInterface {
         AOFLogger* aof_ = nullptr;          // optional — nullptr means no AOF
         bool loading_ = false;              // replaying the AOF (see setLoading)
 
-        // For stats(). Reads run under the shared lock, several at once, so
-        // theirs are atomic (relaxed: they are counts, not synchronisation);
+        // For stats(). TTL and TYPE run under the shared lock, several at
+        // once, so theirs are atomic (relaxed: they are counts, not synchronisation);
         // expiries and evictions happen under the exclusive lock.
         mutable std::atomic<uint64_t> keyspace_hits_{0};
         mutable std::atomic<uint64_t> keyspace_misses_{0};

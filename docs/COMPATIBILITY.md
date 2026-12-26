@@ -106,6 +106,7 @@ Found while reviewing the code. Each fix starts with a test that reproduces the 
 | `LPOP` and `RPOP` take no count (Redis 6.2's `LPOP key count`, popping several at once). | Implement it, with tests |
 | `WATCH` (optimistic locking for transactions) is not supported: it gets "unknown command", which inside `MULTI` aborts the transaction. | A hook that sees every change to a watched key: writes, deletes, expiry and eviction |
 | `BGREWRITEAOF` is refused inside `MULTI`, which Redis allows. | A background rewrite, which would also lift this |
+| `EXPIRE` and `PERSIST` don't count as a use of the key for eviction; in Redis they do. | Count them, but not while the AOF is replayed: there every key with a TTL would look used |
 | The key table never shrinks: after many deletes, its buckets stay allocated (64 bytes per 7 slots), and so do spare child buckets. | Shrink incrementally when it is mostly empty, as Redis does |
 | On systems other than Linux and macOS (Windows), the key table's big arrays come from `calloc` and are freed at once, so growth can stall for longer there (Challenge 15). | Map and release them with the OS's own calls |
 

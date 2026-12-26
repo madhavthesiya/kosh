@@ -12,6 +12,11 @@ Earlier milestones were tagged by name (`v1-correct`, `v2-fast`,
 
 ### Fixed
 
+- `HGET`, `HGETALL`, `HLEN`, `LRANGE`, `LLEN`, `SMEMBERS`, `SISMEMBER` and `SCARD`
+  count as a use of the key, as in Redis. Only `GET` and `MGET` did, so with
+  `--maxkeys` reached, a hash, list or set that was read all the time but not
+  written was evicted as if nobody used it. These reads now also remove a key
+  whose TTL has passed, as `GET` does.
 - `kosh-cli` prints Kosh's version when it starts, not "v2.0".
 
 ## [4.1.0] - 2026-12-26
