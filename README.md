@@ -28,11 +28,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/stats-dark.svg">
-    <img alt="694k GET/s at 4 threads and pipeline 16. 0 heap allocations per request on one thread. 113 bytes per key at 800,000 keys, against Redis's 120. 250 of 252 replies byte-identical to Redis 7.0.15." src="docs/assets/stats-light.svg" width="100%">
+    <img alt="2.1 million GET/s at 4 threads and pipeline 16. 0 heap allocations per request on one thread. 113 bytes per key at 800,000 keys, against Redis's 120. 250 of 252 replies byte-identical to Redis 7.0.15." src="docs/assets/stats-light.svg" width="100%">
   </picture>
 </p>
 
-On a laptop VM with 4 fast cores: 694,000 GET/s at 4 threads, 1.4× Redis 8 with `io-threads`. With the AOF on, SET beats Redis 8, Valkey and four separate Redis processes. Without the AOF, those four processes still win.
+On a laptop with native Linux: faster than Redis 7 on one core in 24 of 24 paired runs (1.27× on `GET`), and 2.1 million `GET`/s at 4 threads. Four separate Redis processes are still faster there, and against Redis 8 with `io-threads` `GET` is undecided.
 
 > [!IMPORTANT]
 > **Not a Redis replacement.** It has no replication, Lua, Pub/Sub, sorted sets or TLS. [What it doesn't do](docs/COMPATIBILITY.md#known-limitations). For production, use Redis or Valkey. Use Kosh to see how a server like this is built and proven, or run `kosh-loadgen` to test any Redis-compatible server.
@@ -43,7 +43,7 @@ On a laptop VM with 4 fast cores: 694,000 GET/s at 4 threads, 1.4× Redis 8 with
   <tr>
     <td width="50%" valign="top">
       <b>Shard-per-core, built and measured</b><br>
-      With <code>--threads N</code>, each thread owns its keys and sends commands for other threads through lock-free rings. At 4 cores: 2.3× the same server over one locked map. <a href="docs/ARCHITECTURE.md#several-threads">How it works</a>
+      With <code>--threads N</code>, each thread owns its keys and sends commands for other threads through lock-free rings. At 4 cores: 1.7× the `GET`s of the same server over one locked map. <a href="docs/ARCHITECTURE.md#several-threads">How it works</a>
     </td>
     <td width="50%" valign="top">
       <b>No heap allocation per request</b><br>
@@ -108,39 +108,31 @@ Linux and Windows binaries are on the [releases page](https://github.com/madhavt
 
 ## Results
 
+**One core, against Redis 7.0.15**, pipeline 16, native Linux. Kosh was ahead in every paired run of two sittings, 24 of 24:
+
+| Test | Kosh req/s | Redis req/s | Kosh / Redis | CPU time per request |
+|---|---:|---:|---:|---:|
+| `GET` | 1,428,000 | 1,126,000 | **1.27×** | 0.79× |
+| `SET` | 1,311,000 | 975,000 | **1.34×** | 0.75× |
+
+**Four cores:**
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-dark.svg">
-  <img alt="Line chart of GET throughput at 1, 2, 4 and 8 cores. At 4 cores, N Redis processes reach 778k, Kosh 694k, Redis 8 with io-threads 495k, one locked map 305k and Valkey 278k. The same numbers are in the table below." src="docs/assets/results-light.svg" width="100%">
+  <img alt="Bar chart of throughput on 4 cores with each server's clock. GET: 4 Redis processes 2,518k at 1.10 GHz, Kosh 2,103k at 1.86, Redis 8 with io-threads 1,953k at 1.70, one locked map 1,211k at 1.81, Valkey 912k at 1.70. SET: 4 Redis processes 2,103k at 1.10 GHz, Kosh 2,152k at 1.88, Redis 8 1,571k at 1.57, one locked map 1,086k at 1.30, Valkey 715k at 1.74." src="docs/assets/results-light.svg" width="100%">
 </picture>
 
-<details>
-<summary><b>The numbers behind the chart</b></summary>
-<br>
+The laptop's CPU gave every server another clock, whatever was set, so the bars alone can't be compared. What holds with and without the difference in clock:
 
-| Cores | 1 | 2 | 4 | 8 |
-|---|---:|---:|---:|---:|
-| **Kosh** | 412 | 395 | **694** | 600 |
-| The same server over one locked map | 412 | 358 | 305 | 284 |
-| Redis 8.10.3 with `io-threads` | 341 | 352 | 495 | 563 |
-| Valkey 8.1.11 with `io-threads` | 314 | 306 | 278 | 313 |
-| N separate Redis 8.10.3 processes | – | 434 | 778 | 750 |
+- **Kosh beats one locked map** (1.7× on `GET`), **and Redis 8 with `io-threads` on `SET`.**
+- **`GET` against Redis 8 is undecided:** 1.08×, but with a higher clock for Kosh. Under WSL2 it was 1.4×, which native Linux didn't confirm.
+- **Four separate Redis processes beat it on `GET`,** at a much lower clock. They pay no routing cost, but the client has to do the sharding itself.
 
-Peak GET throughput at pipeline 16, in thousands of requests per second, median of 3 interleaved rounds.
+**More threads help only when one core is the limit.** And a request that crosses threads costs more: at 20,000 requests/s under WSL2, p99 was 1.47 ms on one core and 2.28 ms on four.
 
-</details>
+**How it was measured.** `redis-benchmark` with 50 connections on one core and 1,600 on four, servers pinned to the same cores, the load generator on others, the same keys, values and persistence for every server. All on one laptop, over loopback.
 
-With the AOF on (`everysec`), SET at 4 cores: Kosh 435, four Redis processes 338, Redis 8 with `io-threads` 260, Valkey 158.
-
-**How it was measured.** `redis-benchmark` with 1,600 connections, servers pinned to the same cores, the load generator on others, the same keys, values and persistence for every server.
-
-**Where it doesn't win.**
-- N separate Redis processes beat it on these GETs at 4 and 8 cores. They pay no routing cost, but the client has to do the sharding itself.
-- More threads help only when one core is the limit. At pipeline 1 every server here stayed between 37,000 and 57,000 requests/s.
-- A request that crosses threads costs more. At 20,000 requests/s, p99 was 1.47 ms on one core and 2.28 ms on four.
-
-**Limits of these numbers.** A laptop, under WSL2, with 4 fast cores and mixed-speed others, which is likely why 8 cores does worse than 4. The load generator shares the machine, and most multi-core p99s were refused by the tool as unreliable. Runs vary: the same one-thread test gave 398,000 to 995,000.
-
-[Full results and method](bench/results/shard-per-core/README.md)
+[Full results on native Linux](bench/results/native-linux/README.md) &nbsp;·&nbsp; [under WSL2, with 8 cores and latency](bench/results/shard-per-core/README.md)
 
 ## How it works
 
