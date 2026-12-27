@@ -7,7 +7,7 @@
 # See "Run with Docker" in docs/RUNNING.md for passwords and keeping the data.
 
 # --- Build stage: compiler, CMake, sources. None of it ships. ---
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS build
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS build
 RUN apt-get update \
  && apt-get install -y --no-install-recommends g++ cmake make \
  && rm -rf /var/lib/apt/lists/*
